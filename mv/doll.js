@@ -1,5 +1,6 @@
-// The two people of the film as small 3D paper models (references/mechanisms.md section 12): every part a frontal card
-// with a profile card right behind it, limbs on hip and shoulder pivots beside the body, the head on a neck pivot.
+// The two people of the film as flat paper puppets: every part ONE frontal card, the layers (face, torso, legs) stacked a
+// hair apart like glued paper, so seen from the side the figure is a thin plate (no profile cards sticking out). Limbs
+// hang on hip and shoulder pivots beside the body, the head on a neck pivot.
 //   dreamer: the one who stays awake: coral hoodie with cream drawstrings, indigo jeans, cream sneakers, dark messy hair
 //   you:     the one in the memories: butter-yellow A-line coat, round cream collar, plum tights, red shoes, long
 //            chestnut hair and a coral beret
@@ -19,7 +20,7 @@ const LOOK = {
 export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
   const C = LOOK[kind], you = kind === 'you';
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const PROFILE = -Math.PI / 2, T = 0.05, GAP = 0.03, SIDE = 0.012;
+  const PROFILE = -Math.PI / 2, T = 0.035, GAP = 0.03, SIDE = 0.012;
   let sn = seed;
   const card = ([pts, paint], { x = 0, y = 0, z = 0, ry = 0, parent = body, back = 'mirror', name = '', cut = null } = {}) => {
     const m = makeCard(pts, { paint, paper: H.paper, thickness: T, edgeWidth: 0.035, pxPerUnit: ppu, seed: sn++, back, folds: [], geomPts: cut, contact: null });
@@ -33,7 +34,7 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
     return out;
   }, pts);
   const plainBack = (c) => (P) => { P.gradient(shade(c, 0.06), shade(c, -0.1), 0.5); P.felt(0.5); P.innerShade(shade(c, -0.5), { alpha: 0.25, blurPx: 8 }); };
-  const Z = { front: 0.16, face: 0.08, torso: 0, legs: -0.16 };
+  const Z = { front: 0.08, face: 0.04, torso: 0, legs: -0.04 };   // paper layers, one card thickness apart
 
   // ---- torso ----------------------------------------------------------------------------------------------------
   const TW = you ? 0.4 : 0.38, TH = you ? 1.34 : 1.2, HEM = you ? 0.5 : 0.38;   // half widths: shoulders / hem
@@ -67,7 +68,6 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
     if (!you) { gg.fillStyle = ink(C.topDark); D.ell(gg, -0.14, TH - 0.12, 0.14, 0.16); }
   }, { w: 0.6, h: TH + 0.05, name: `${kind} torso side` });
   const TORSO = 0.3, torsoSideZ = behind(torsoSide, Z.torso), torsoBack = Z.torso - T / 2 - GAP - TORSO;
-  card(torsoSide, { y: torsoY + 0.02, z: torsoSideZ, ry: PROFILE, name: 'torso side', cut: band(torsoSide[0], torsoBack - torsoSideZ, 9, 0) });
 
   // ---- legs: frontal + profile on hip pivots set apart --------------------------------------------------------------
   const LEG = you ? 0.62 : 0.9;
@@ -87,7 +87,6 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
     const hip = new THREE.Group(); hip.position.set(x * (you ? 0.9 : 1), hipY, Z.legs); body.add(hip);
     const side = legSide(i);
     card(legFront(i), { y: -hipY, parent: hip, name: `leg ${i}` });
-    card(side, { y: -hipY, z: behind(side, 0), ry: PROFILE, parent: hip, name: `leg ${i} side` });
     return hip;
   });
 
@@ -114,7 +113,6 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
     gg.fillStyle = ink(C.eye, 'print'); D.ell(gg, 0.26, HR - 0.04, 0.03, 0.045);
   }, { w: HR * 2, h: HR * 2 + 0.1, name: `${kind} head side` });
   const headSideZ = behind(headSide, Z.face);
-  card(headSide, { y: -0.02, z: headSideZ, ry: PROFILE, name: 'head side', parent: neck, cut: band(headSide[0], 0.13, 9) });
   // a hair cap in front (the dreamer's messy crown) or the beret (you), each with its own profile behind the face
   const capY = HR * 2 - 0.12;
   const capPiece = (c) => P2.drawnPiece((gg, ink) => {
@@ -124,12 +122,11 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
   }, { w: 0.95, h: 0.4, name: `${kind} cap` });
   card(capPiece(C.hair), { y: capY, z: Z.front, name: 'cap', parent: neck, back: plainBack(you ? C.beret : C.hair) });
   const capSide = capPiece(shade(C.hair, -0.05));
-  card(capSide, { y: capY, z: behind(capSide, Z.face), ry: PROFILE, name: 'cap side', parent: neck });
   if (you) {   // long hair down the back, a plane behind the torso's side card
     const hair = P2.drawnPiece((gg, ink) => { gg.fillStyle = ink(C.hair); D.ell(gg, 0, 0.78, 0.36, 0.26); D.rect(gg, -0.34, 0.1, 0.68, 0.72, 0.22);
       gg.fillStyle = ink(C.hairHi, 'print'); for (const x of [-0.2, -0.04, 0.12, 0.24]) D.rect(gg, x, 0.22, 0.03, 0.6, 0.015);
       gg.fillStyle = ink(C.beret); D.rect(gg, -0.12, 0.55, 0.24, 0.1, 0.04); }, { w: 0.8, h: 1.1, name: 'you hair' });
-    card(hair, { y: torsoTop - 0.86, z: torsoBack - GAP - T, name: 'long hair', back: plainBack(C.hair) });
+    card(hair, { y: torsoTop - 0.86, z: Z.torso - T - 0.01, name: 'long hair', back: plainBack(C.hair) });
   }
 
   // ---- arms on shoulder pivots just outside the torso ------------------------------------------------------------
@@ -141,7 +138,6 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
     const sh = new THREE.Group(); sh.position.set(x, shoulderY, Z.torso); body.add(sh);
     const side = armArt(C.topSide, `arm ${i} side`);
     card(armArt(C.top, `arm ${i}`), { y: -ARM, parent: sh, name: `arm ${i}` });
-    card(side, { y: -ARM, z: behind(side, 0), ry: PROFILE, parent: sh, name: `arm ${i} side` });
     return sh;
   });
 
