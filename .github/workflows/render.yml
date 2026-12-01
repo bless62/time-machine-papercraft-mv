@@ -121,10 +121,10 @@ jobs:
         run: |
           command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
           mkdir -p fonts
-          curl -sSL -o fonts/DancingScript.ttf 'https://github.com/google/fonts/raw/main/ofl/dancingscript/DancingScript%5Bwght%5D.ttf'
-          curl -sSL -o fonts/ZCOOLXiaoWei-Regular.ttf 'https://github.com/google/fonts/raw/main/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf'
-          # the Chinese lines in LXGW WenKai (a gentle hand-written kai with a full character set), a full serif behind it
-          curl -sSL -o fonts/LXGWWenKai-Regular.ttf 'https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf'
+          # English in Quicksand (rounded, easy to read), Chinese in ZCOOL KuaiLe (rounded and playful; it has every character
+          # the lyrics use), a full serif behind them for anything missing
+          curl -sSL -o fonts/Quicksand.ttf 'https://github.com/google/fonts/raw/main/ofl/quicksand/Quicksand%5Bwght%5D.ttf'
+          curl -sSL -o fonts/ZCOOLKuaiLe-Regular.ttf 'https://github.com/google/fonts/raw/main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf'
           curl -sSL -o fonts/NotoSerifSC.ttf 'https://github.com/google/fonts/raw/main/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf'
           mkdir -p ~/.fonts && cp fonts/*.ttf ~/.fonts/ && fc-cache -f > /dev/null && fc-list | grep -ci -e wenkai -e dancing -e noto
       - name: 拼接、压字幕、出成片

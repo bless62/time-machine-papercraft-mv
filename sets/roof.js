@@ -19,6 +19,7 @@ import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, lerp
 import * as K from '../mv/props.js';
 import { actor, pathOf } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
+import { building, gable, F } from '../mv/town.js';
 import { D, card, withGlow, rect, seg, starAt, plainP, wallpaperP, boardsP, facadeP, roomBox, put, lay, goldify, bird, lightStringArt, cardboardBox, ladderArt, photoArt, tableLampArt, nightWindowArt, shelfArt, scarfArt } from '../mv/kit.js';
 
 const PI = Math.PI;
@@ -149,18 +150,20 @@ export default async function roof(ctx) {
   let rnd = K.rnd(41);
   const roofs = ['#d9705f', '#6f86d6', '#3fb0a6', '#c977a6', '#e0a35a', '#8a7fd0'], walls = ['#fbf3e6', '#f9e3e3', '#e3eefb', '#f3e6c6', '#f4e8f6', '#e2f3ea'];
   const houses = [];
-  for (const [x, z, yaw, w, d, wallH, roofH] of [[13.5, -1.4, -0.25, 4.4, 3.6, 3.4, 2.4], [22.3, 4.7, -0.35, 4.0, 3.4, 4.6, 2.6], [31.1, -3.4, -0.4, 4.6, 3.6, 3.2, 2.2], [24.3, -13.5, -0.3, 4.2, 3.4, 3.4, 2.4],
-    [-9.5, -12.2, 0.15, 4.4, 3.6, 4.6, 2.5], [-18.9, -17.6, 0.2, 4.0, 3.4, 3.3, 2.3], [-3.4, -21.6, 0.05, 4.6, 3.8, 3.4, 2.6], [-28.4, -11.5, 0.3, 4.2, 3.4, 3.4, 2.4],
-    [-16.2, 29.7, 0.1, 4.6, 3.6, 3.4, 2.4], [12.2, 31.1, -0.1, 4.4, 3.6, 4.6, 2.6], [-33.8, 25.7, 0.25, 4.2, 3.4, 3.2, 2.2], [28.4, 27.0, -0.25, 4.4, 3.6, 3.4, 2.4], [-51.3, 2.7, 0.4, 4.4, 3.6, 3.4, 2.4], [40.5, 8.1, -0.5, 4.0, 3.4, 3.4, 2.3]]) {
-    const i = houses.length, node = K.makeHouse(H, x, z, { w, d, wallH, roofH, seed: 300 + i * 17, colors: { wall: walls[i % 6], roof: roofs[(i * 2 + 1) % 6], shutter: roofs[(i + 3) % 6], door: roofs[(i + 4) % 6], flower: ['#f29aa6', '#f6d36a', '#a8e0ff'][i % 3] } });
-    const h = popup(null, null, { node, height: wallH + roofH, x, z, yaw, level: true }); houses.push({ h, node, x, z });
-  }
-  // two round towers with cone roofs (a bakery tower and a bell tower)
-  for (const [x, z, col, roofC, hh] of [[17.6, -21.6, '#f3e6c6', '#d9705f', 7.5], [-37.8, -16.2, '#e3eefb', '#6f86d6', 8.5]]) {
-    const node = prismFold(P2.shape.ngon(10, 1.9), { h: hh, roof: 'pyramid', roofH: 3.2, center: true, paper: H.paper, seed: 800 + houses.length, print: H.cardOpts(x, z, 1, null, 1.2),
-      paints: { wall: facadeP(col, { trim: '#ffffff', wins: [[0.58, hh - 2.2, 0.5, 0.9, true], [0.58, 1.4, 0.5, 0.9]], bands: true }), roof: (P) => { base(P, roofC); P2.scallopTiles(P, P.box, { color: roofC, rows: 6 }); } } });
-    const h = popup(null, null, { node, height: hh + 3.2, x, z, yaw: 0, level: true }); houses.push({ h, node, x, z });
-  }
+  const KINDS = ['cottage', 'balcony', 'townhouse', 'twin', 'modern', 'cottage', 'balcony', 'townhouse', 'bakery', 'cafe', 'florist', 'books', 'twin', 'modern'];
+  const PALS = [{ wall: '#fbf3e6', roof: '#d9705f', accent: '#5ea6a0', door: '#e0766a' }, { wall: '#f9e3e3', roof: '#6f86d6', accent: '#c977a6', door: '#6f86d6' },
+    { wall: '#c97a62', roof: '#4a4560', accent: '#e9c46a', door: '#3c3f63' }, { wall: '#f3e6c6', roof: '#3fb0a6', accent: '#e0766a', door: '#3fb0a6', wall2: '#e3eefb', roof2: '#c977a6' },
+    { wall: '#eef1f6', roof: '#9a8a7a', accent: '#5ea6a0', door: '#3c3f63' }, { wall: '#f4e8f6', roof: '#8a7fd0', accent: '#7fb08a', door: '#c977a6' },
+    { wall: '#e2f3ea', roof: '#e0a35a', accent: '#e0766a', door: '#e0a35a' }, { wall: '#b98a6a', roof: '#3c3f63', accent: '#f6d36a', door: '#5ea6a0' },
+    { wall: '#fbf3e6', roof: '#d9705f', accent: '#e0766a', door: '#b07a58' }, { wall: '#e3eefb', roof: '#3fb0a6', accent: '#3fb0a6', door: '#3c3f63' },
+    { wall: '#f9e3e3', roof: '#c977a6', accent: '#f2a9b6', door: '#7fb08a' }, { wall: '#2f6b5e', roof: '#e0a35a', accent: '#8a5a48', door: '#e9c46a', trim: '#f3e6c6' },
+    { wall: '#f3e6c6', roof: '#6f86d6', accent: '#5ea6a0', door: '#e0766a', wall2: '#f9e3e3', roof2: '#3fb0a6' }, { wall: '#f6ead8', roof: '#8a7fd0', accent: '#e0766a', door: '#3c3f63' }];
+  [[13.5, -1.4], [22.3, 4.7], [31.1, -3.4], [24.3, -13.5], [-9.5, -12.2], [-18.9, -17.6], [-3.4, -21.6], [-28.4, -11.5], [-16.2, 29.7], [12.2, 31.1], [-33.8, 25.7], [28.4, 27.0], [-51.3, 2.7], [40.5, 8.1],
+   [17.6, -21.6], [-37.8, -16.2]].forEach(([x, z], i) => {
+    const kind = i < 14 ? KINDS[i] : 'tower', b = building(H, x, z, kind, { seed: 300 + i * 17, pal: i < 14 ? PALS[i] : [{ wall: '#f3e6c6', roof: '#d9705f' }, { wall: '#e3eefb', roof: '#6f86d6' }][i - 14] });
+    const yaw = Math.atan2(-x, -z) + (((i * 7) % 5) - 2) * 0.06;            // the front toward the middle of the town
+    const h = popup(null, null, { node: b.node, height: b.height, x, z, yaw, level: true }); houses.push({ h, node: b.node, x, z });
+  });
   // the dollhouses: each a room in section whose front folds down onto a different sleeping household
   const sleepers = [];
   const dollKinds = [
@@ -171,15 +174,16 @@ export default async function roof(ctx) {
   ];
   const dollhouses = DOLLS.map(([x, z], i) => {
     const k = dollKinds[i];
+    const outs = [{ bricks: true }, {}, {}, {}][i];
     const rb = roomBox(H, { w: 4.2, d: 3.4, h: 3.0, openFront: false, inside: wallpaperP(k.paper, k.motif, { kind: ['dots', 'stars', 'stripes', 'stars'][i] }), floor: boardsP(k.floor),
-      outside: facadeP(k.wall, { trim: '#ffffff', wins: [[0, 1.0, 1.0, 1.1]] }), front: facadeP(k.wall, { trim: '#ffffff', wins: [[-1.0, 1.2, 0.9, 1.1], [1.0, 1.2, 0.9, 1.1]], shutter: k.roof }),
-      roof: (P) => { base(P, k.roof); P2.scallopTiles(P, P.box, { color: k.roof, rows: 5 }); } });
+      outside: facadeP(k.wall, { trim: '#ffffff', wins: [[0, 1.0, 1.0, 1.1]], ...outs }), front: facadeP(k.wall, { trim: '#ffffff', wins: [[-1.0, 1.2, 0.9, 1.1], [1.0, 1.2, 0.9, 1.1]], shutter: k.roof, ...outs }),
+      roof: plainP(shade(k.roof, 0.2)) });
+    if (i !== 2) gable(H, rb.node, { w: 4.2 + 0.14, d: 3.4 + 0.14, h: 3.08, rh: [1.6, 1.9, 0, 1.4][i], col: k.roof, tiles: i === 1 ? 'lines' : 'scallop' });
+    else { put(H, rb.top, [rect(0.6, 1.2), plainP('#a9705a')], { x: 1.2, z: -0.8 }); put(H, rb.top, K.fenceArt({ w: 4.2, h: 0.5, n: 9, wood: '#f2ede4' }), { z: 1.7 }); }   // a flat roof with a chimney and a rail
     const In = rb.inside;
-    put(H, In, nightWindowArt({ w: 0.9, h: 1.0 }), { x: -1.2, y: 1.3, z: -1.62 });
-    const lampC = put(H, In, tableLampArt({ col: ['#f6c56a', '#f3d98a', '#f6b07a', '#f3c97a'][i] }), { x: 1.55, y: 0.6, z: -1.1 });
-    put(H, In, [rect(0.7, 0.6), plainP(shade(k.floor, -0.15))], { x: 1.55, z: -1.1 });
-    const bed = put(H, In, sleeperArt(k.kind), { z: -0.4, ppu: 100 }); bed.scale.setScalar(0.78);
-    const zz = put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3f0ff'); for (const [x, y, s] of [[0, 0, 0.22], [0.28, 0.32, 0.17], [0.5, 0.58, 0.13]]) { D.poly(g, [[x - s, y + s], [x + s, y + s], [x - s * 0.6, y], [x + s, y], [x + s, y - 0.06], [x - s, y - 0.06], [x + s * 0.6, y + s - 0.06], [x - s, y + s - 0.06]]); } }, { w: 0.9, h: 0.9, name: 'zzz' }), { x: -0.5, y: 1.2, z: -0.5, ppu: 90 }); zz.scale.setScalar(0.75);
+    const lampC = furnish(H, In, k.kind, k);
+    const bed = put(H, In, sleeperArt(k.kind), { x: k.kind === 'cat' ? -1.3 : 0, z: k.kind === 'cat' ? -1.35 : -0.55, ppu: 100 }); bed.scale.setScalar(k.kind === 'cat' ? 0.62 : 0.78);
+    const zz = put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3f0ff'); for (const [x, y, s] of [[0, 0, 0.22], [0.28, 0.32, 0.17], [0.5, 0.58, 0.13]]) { D.poly(g, [[x - s, y + s], [x + s, y + s], [x - s * 0.6, y], [x + s, y], [x + s, y - 0.06], [x - s, y - 0.06], [x + s * 0.6, y + s - 0.06], [x - s, y + s - 0.06]]); } }, { w: 0.9, h: 0.9, name: 'zzz' }), { x: k.kind === 'cat' ? -1.0 : -0.5, y: 1.2, z: -0.5, ppu: 90 }); zz.scale.setScalar(0.75);
     const h = popup(null, null, { node: rb.node, height: 3.6, x, z, yaw: DOLL_YAW, level: true });
     sleepers.push({ rb, lampC, zz, bed, h, i });
     return rb;
@@ -551,4 +555,31 @@ function moonMemoryArt() {
     seg(g, [-0.9, 3.90], [0.9, 3.90], 0.12);
   }, { w: 11, h: 7.2, name: 'moon memory' });
   return withGlow(piece, (g) => { seg(g, [-0.9, 3.90], [0.9, 3.90], 0.12); starAt(g, 0, 5.4, 0.35); }, 1);
+}
+/** furnish a dollhouse room for its household; returns the lamp card (its light goes out when they sleep) */
+function furnish(H, In, kind, k) {
+  const at = (piece, x, z, { y = 0, ry = 0, s = 1 } = {}) => { const m = put(H, In, piece, { x, y, z, ry, ppu: 90 }); m.scale.setScalar(s); return m; };
+  const back = -1.64, side = 2.04;
+  lay(H, In, F.rug(['#e0766a', '#7fb08a', '#c78ad0', '#6f86d6'][['couple', 'family', 'elders', 'cat'].indexOf(kind)], '#f6d36a'), { x: 0.1, z: 0.55 });
+  let lamp;
+  if (kind === 'couple') {
+    at(F.curtainWindow('#f2a9b6'), -1.15, back, { y: 1.15 }); at(F.frame(0), 0.45, back, { y: 1.85, s: 0.9 }); at(F.frame(1), 1.15, back, { y: 1.65, s: 0.8 });
+    at(F.wardrobe('#b07a58'), -side, -0.3, { ry: PI / 2, s: 0.9 }); at(F.dresser(), 1.45, back + 0.2, { s: 0.8 });
+    lamp = at(tableLampArt({ col: '#f6c56a' }), 1.45, back + 0.25, { y: 0.68, s: 0.8 });
+    at(F.guitar(), 1.85, 0.4, { ry: -0.4, s: 0.85 }); at(F.slippers(), -0.3, 0.55); at(F.plant('#4f8a6a'), 1.55, 1.15, { s: 0.75 });
+  } else if (kind === 'family') {
+    at(F.curtainWindow('#9ccfa9'), -1.2, back, { y: 1.15 }); at(F.drawing('#e0766a'), 0.3, back, { y: 1.9 }); at(F.drawing('#6f8fd0'), 0.95, back, { y: 1.75 }); at(F.clock(), 1.55, back, { y: 2.0, s: 0.8 });
+    at(F.toybox(), -1.55, 0.35, { s: 0.9 }); at(F.teddy(), -0.95, 0.9, { s: 0.8 }); at(F.rockinghorse(), 1.25, 0.55, { s: 0.8 }); at(F.dogbed(), 0.35, 1.15, { s: 0.75 });
+    lamp = at(tableLampArt({ col: '#f3d98a' }), 1.55, back + 0.3, { y: 0.55, s: 0.75 }); at([rect(0.6, 0.55), plainP(shade(k.floor, -0.15))], 1.55, back + 0.3, { s: 0.9 });
+  } else if (kind === 'elders') {
+    at(F.curtainWindow('#d6b98a'), -1.25, back, { y: 1.2 }); at(F.clock(), 0.25, back, { y: 2.15 }); at(F.frame(2), 1.1, back, { y: 1.8, s: 0.8 }); at(F.frame(0), 1.6, back, { y: 1.55, s: 0.65 });
+    at(shelfArt({ w: 1.2, h: 1.9 }), side, -0.4, { ry: -PI / 2, s: 0.85 }); at(F.armchair('#7fb08a'), -1.45, 0.45, { ry: 0.35, s: 0.85 }); at(F.knitting(), -0.85, 0.95, { s: 0.8 });
+    lamp = at(tableLampArt({ col: '#f6b07a' }), 0.0, back + 0.3, { y: 0.55, s: 0.75 }); at([rect(0.55, 0.55), plainP(shade(k.floor, -0.15))], 0.0, back + 0.3, { s: 0.9 });
+    at(F.slippers(), -0.6, 0.45); at(F.slippers(), 0.6, 0.45); at(F.plant('#5a8a6a'), 1.5, 1.1, { s: 0.7 });
+  } else {
+    at(F.curtainWindow('#a9bce6'), -1.3, back, { y: 1.05 }); at(F.frame(1), 0.6, back, { y: 1.95, s: 0.8 }); at(F.frame(2), 1.35, back, { y: 1.85, s: 0.8 });
+    at(F.sofa('#c78ad0'), 0.85, back + 0.35, { s: 0.85 }); lamp = at(F.floorlamp(), -0.25, back + 0.25, { s: 0.85 }); at(F.piano(), -side, 0.3, { ry: PI / 2, s: 0.8 });
+    at(F.plant('#4f8a6a'), 1.65, 1.0, { s: 0.8 }); at(F.teddy(), 0.2, 0.9, { s: 0.55 });
+  }
+  return lamp;
 }

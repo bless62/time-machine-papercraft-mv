@@ -53,10 +53,10 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: EN,Dancing Script,66,&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,-1,0,0,0,100,100,0.5,0,1,2.6,1.6,2,80,80,112,1
-Style: CN,LXGW WenKai,52,&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,0,0,0,0,100,100,2,0,1,2.4,1.4,2,80,80,50,1
-Style: TITLE,Dancing Script,168,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,-1,0,0,0,100,100,1,0,1,4,3,5,80,80,0,1
-Style: ARTIST,LXGW WenKai,58,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,0,0,0,0,100,100,6,0,1,2.6,2,5,80,80,0,1
+Style: EN,Quicksand,58,&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,-1,0,0,0,100,100,0.5,0,1,2.6,1.6,2,80,80,112,1
+Style: CN,ZCOOL KuaiLe,54,&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,0,0,0,0,100,100,2,0,1,2.4,1.4,2,80,80,50,1
+Style: TITLE,Quicksand,150,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,-1,0,0,0,100,100,1,0,1,4,3,5,80,80,0,1
+Style: ARTIST,Quicksand,56,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,0,0,0,0,100,100,6,0,1,2.6,2,5,80,80,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
