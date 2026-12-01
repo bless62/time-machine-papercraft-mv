@@ -21,7 +21,7 @@ def gh(*args, **kw):
 def run(a):
     since = time.time()
     fields = {'tag': a.tag, 'jobs': a.jobs, 'tabs': a.tabs, 'only': a.only, 'frames': a.frames, 'spec': a.spec,
-              'stills': a.stills, 'query': a.query, 'size': a.size}
+              'stills': a.stills, 'query': a.query, 'size': a.size, 'finish': 'true' if a.finish else 'false'}
     args = ['workflow', 'run', WF]
     for k, v in fields.items(): args += ['-f', f'{k}={v}']
     gh(*args)
@@ -61,6 +61,15 @@ def fetch(a):
             print(f'{os.path.basename(log)}: {f} frames in {float(s) / 60:.1f} min = {fps} fps; builds {b}; {gl}')
         else:
             print(f'{os.path.basename(log)}: no result line; builds {b}; {gl}')
+    finals = [f for f in ('final_1080.mp4', 'final_720.mp4') if os.path.exists(os.path.join(d, f))]
+    if finals:   # the cloud already joined the segments and burned the title and lyrics in: only the song is added here
+        start = float(open(os.path.join(d, 'final_start.txt')).read().strip() or 0)
+        for f in finals:
+            out = os.path.join(ROOT, 'out', f'cloud_{a.tag}_{f[6:]}')
+            subprocess.run([shutil.which('ffmpeg'), '-y', '-v', 'error', '-i', os.path.join(d, f), '-ss', f'{start:.4f}', '-i', os.path.join(ROOT, FILM['audio']),
+                            '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], check=True)
+            print('wrote', out)
+        return
     segs = sorted(glob.glob(os.path.join(d, 'seg_*.mp4')))
     if not segs:
         print('no segments (stills only?):', len(glob.glob(os.path.join(d, '*.png'))), 'png'); return
@@ -86,6 +95,7 @@ r = sub.add_parser('run'); r.add_argument('--tag', required=True)
 r.add_argument('--jobs', default='20'); r.add_argument('--tabs', default='2'); r.add_argument('--only', default='')
 r.add_argument('--frames', default=''); r.add_argument('--spec', default=''); r.add_argument('--stills', default='')
 r.add_argument('--query', default='taps=28&bs=8&fs=14&msaa=2'); r.add_argument('--size', default='1920x1080')
+r.add_argument('--finish', action='store_true', help='join, burn the title and lyrics, encode 1080p + 720p in the cloud')
 f = sub.add_parser('fetch'); f.add_argument('--tag', required=True); f.add_argument('--out', default='')
 f.add_argument('--no-audio', action='store_true')
 a = ap.parse_args()

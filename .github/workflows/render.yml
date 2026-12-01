@@ -33,6 +33,9 @@ on:
       size:
         description: 画面尺寸
         default: '1920x1080'
+      finish:
+        description: 渲完后拼接、压片头和双语字幕、出 1080p 与 720p 成片（true / false）
+        default: 'false'
 
 permissions:
   contents: write
@@ -97,3 +100,36 @@ jobs:
       - name: 上传到草稿 Release
         if: always()
         run: gh release upload "${{ inputs.tag }}" cloud/* --clobber
+
+  finish:
+    needs: render
+    if: ${{ always() && inputs.finish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 装 ffmpeg 和字幕字体
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          mkdir -p fonts
+          curl -sSL -o fonts/DancingScript.ttf 'https://github.com/google/fonts/raw/main/ofl/dancingscript/DancingScript%5Bwght%5D.ttf'
+          curl -sSL -o fonts/ZCOOLXiaoWei-Regular.ttf 'https://github.com/google/fonts/raw/main/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf'
+      - name: 拼接、压字幕、出成片
+        env:
+          LYRICS_ASS: ${{ secrets.LYRICS_ASS }}
+        run: |
+          mkdir -p segs out
+          gh release download "${{ inputs.tag }}" -p 'seg_*.mp4' -D segs
+          ls segs/seg_*.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > segs/list.txt
+          ffmpeg -v error -f concat -safe 0 -i segs/list.txt -c copy segs/video.mp4
+          first=$(ls segs/seg_*.mp4 | sort | head -1 | sed -E 's/.*seg_0*([0-9]+)\.mp4/\1/')
+          start=$(python3 -c "print(${first:-0}/24)")
+          vf="null"
+          if [ -n "$LYRICS_ASS" ]; then echo "$LYRICS_ASS" | base64 -d > lyrics.ass; vf="setpts=PTS+${start}/TB,subtitles=lyrics.ass:fontsdir=fonts,setpts=PTS-STARTPTS"; fi
+          ffmpeg -v error -y -i segs/video.mp4 -vf "$vf" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p             -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart out/final_1080.mp4
+          ffmpeg -v error -y -i out/final_1080.mp4 -vf scale=1280:720:flags=lanczos -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -movflags +faststart out/final_720.mp4
+          echo "$start" > out/final_start.txt
+          ls -la out
+          gh release upload "${{ inputs.tag }}" out/* --clobber
