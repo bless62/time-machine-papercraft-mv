@@ -21,6 +21,9 @@ on:
       frames:
         description: 只渲这个全局帧范围，如 1320-1560（空 = 全部）
         default: ''
+      piece:
+        description: 每个片段的帧数（0 = 自动；片段越短，分到的机器越多）
+        default: '0'
       spec:
         description: 直接指定每台机器的队列（用 | 分隔机器）
         default: ''
@@ -50,7 +53,7 @@ jobs:
       - id: plan
         run: |
           m=$(python3 tools/plan.py --jobs "${{ inputs.jobs }}" --tabs "${{ inputs.tabs }}" --only "${{ inputs.only }}" \
-              --frames "${{ inputs.frames }}" --spec "${{ inputs.spec }}" --stills "${{ inputs.stills }}")
+              --frames "${{ inputs.frames }}" --piece "${{ inputs.piece }}" --spec "${{ inputs.spec }}" --stills "${{ inputs.stills }}")
           echo "$m"
           echo "matrix=$m" >> "$GITHUB_OUTPUT"
       - name: 建草稿 Release

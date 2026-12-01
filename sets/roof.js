@@ -179,7 +179,7 @@ export default async function roof(ctx) {
     put(H, In, nightWindowArt({ w: 0.9, h: 1.0 }), { x: -1.2, y: 1.3, z: -1.62 });
     const lampC = put(H, In, tableLampArt({ col: ['#f6c56a', '#f3d98a', '#f6b07a', '#f3c97a'][i] }), { x: 1.55, y: 0.6, z: -1.1 });
     put(H, In, [rect(0.7, 0.6), plainP(shade(k.floor, -0.15))], { x: 1.55, z: -1.1 });
-    const bed = put(H, In, sleeperArt(k.kind), { z: -0.35, ppu: 80 }); bed.scale.setScalar(1.2);
+    const bed = put(H, In, sleeperArt(k.kind), { z: -0.2, ppu: 90 }); bed.scale.setScalar(1.45);
     const zz = put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3f0ff'); for (const [x, y, s] of [[0, 0, 0.22], [0.28, 0.32, 0.17], [0.5, 0.58, 0.13]]) { D.poly(g, [[x - s, y + s], [x + s, y + s], [x - s * 0.6, y], [x + s, y], [x + s, y - 0.06], [x - s, y - 0.06], [x + s * 0.6, y + s - 0.06], [x - s, y + s - 0.06]]); } }, { w: 0.9, h: 0.9, name: 'zzz' }), { x: -0.6, y: 1.6, z: -0.5, ppu: 90 });
     const h = popup(null, null, { node: rb.node, height: 3.6, x, z, yaw: DOLL_YAW, level: true });
     sleepers.push({ rb, lampC, zz, bed, h, i });
@@ -195,8 +195,9 @@ export default async function roof(ctx) {
   popup(...K.treeArt(K.rnd(4242), { w: 10, h: 13, crown: '#5a7fa6', acc: ['#b7d9e6', '#f2dfc0'], trunk: '#5e5068', blossom: ['#fbeef2', '#f6cfd9', '#f6e0a6'], leaves: 26 }), { x: TREE[0], z: TREE[1], cross: true, sway: 0.4, res: 2 });
   popup(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e8dcc6'); D.rect(g, -0.75, 0, 0.05, 5.2); D.rect(g, 0.7, 0, 0.05, 5.2); g.fillStyle = ink('#b07a58'); D.rect(g, -0.9, 0.9, 1.8, 0.18, 0.05); }, { w: 1.9, h: 5.3, name: 'swing' }), { x: TREE[0] + 1.6, z: TREE[1] + 1.2, yaw: -0.4, res: 1.6 });
   // the sky flat and three rows of far hills
-  popup(...K.skyArt(rnd, { w: 260, h: 80, top: '#1f2a66', low: '#4b56a6', cloud: '#5d63b0', star: '#f6e1a0', stars: 150 }), { x: 0, z: -94, yaw: 0, res: 0.3, effects: 0 });
-  for (let k = 0; k < 3; k++) for (let j = 0; j < 7; j++) { const w = 42 + rnd() * 14, x = -120 + j * 40 + (k % 2) * 16; popup(...K.hillArt(rnd, { w, h: 15 - k * 4 + rnd() * 2, col: ['#4b5fa6', '#5870b0', '#6c82bb'][k], crest: ['#6577b8', '#7a8cc4', '#8b9dcc'][k], marks: '#c8d3f0', bumps: 2 }), { x, z: -80 + k * 6, yaw: (rnd() - 0.5) * 0.08, res: 0.45 }); }
+  const far = [];
+  far.push(popup(...K.skyArt(rnd, { w: 260, h: 80, top: '#1f2a66', low: '#4b56a6', cloud: '#5d63b0', star: '#f6e1a0', stars: 150 }), { x: 0, z: -94, yaw: 0, res: 0.3, effects: 0 }));
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 7; j++) { const w = 42 + rnd() * 14, x = -120 + j * 40 + (k % 2) * 16; far.push(popup(...K.hillArt(rnd, { w, h: 15 - k * 4 + rnd() * 2, col: ['#4b5fa6', '#5870b0', '#6c82bb'][k], crest: ['#6577b8', '#7a8cc4', '#8b9dcc'][k], marks: '#c8d3f0', bumps: 2 }), { x, z: -80 + k * 6, yaw: (rnd() - 0.5) * 0.08, res: 0.45 })); }
   // trees and small groups wherever the plan is free
   const tree = (x, z, s = 1, kind = 0) => { const ci = Math.floor(rnd() * 4), art = kind ? K.cypressArt(rnd, { w: 2.2 * s, h: 7 * s, col: C.crowns[ci], acc: C.leafAcc[ci][0] }) : K.treeArt(rnd, { w: 5 * s, h: 7 * s, crown: C.crowns[ci], acc: C.leafAcc[ci], trunk: C.trunk, blossom: rnd() < 0.35 ? ['#fbeef2', '#f6cfd9', '#f6e0a6'] : null }); return popup(...art, { x, z, cross: true, sway: 0.5 }); };
   const occupied = [...houses.map((h) => [h.x, h.z, 3.5]), ...LAMPS.map(([x, z]) => [x, z, 1.2]), ...trailLamps.map(([x, z]) => [x, z, 1.2])];
@@ -269,7 +270,7 @@ export default async function roof(ctx) {
   const memYou = actor(H, 'you', { x: 0.2, z: 0.6, yaw: 0.2, seed: 720 });
   const fairYou = actor(H, 'you', { x: 6.5, z: 15.5, yaw: 0, seed: 740 });
   const treeYou = actor(H, 'you', { x: TREE[0] - 2.4, z: TREE[1] + 3.4, yaw: -2.4, seed: 760 });
-  for (const a of [memMe, memYou, fairYou, treeYou]) goldify(a.doll, 0.22, 0.14);
+  for (const a of [memMe, memYou, fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
   const earphone = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e0'); for (let t = 0; t < 1; t += 0.05) { const x0 = lerp(-0.5, 0.5, t), x1 = lerp(-0.5, 0.5, t + 0.05), y0 = 0.5 - Math.sin(t * PI) * 0.45, y1 = 0.5 - Math.sin((t + 0.05) * PI) * 0.45; seg(g, [x0, y0], [x1, y1], 0.04); } }, { w: 1.1, h: 0.6, name: 'earphone' }), { ppu: 120 });
   earphone.visible = false; H.scene.add(earphone);
 
@@ -357,13 +358,13 @@ export default async function roof(ctx) {
   ], 'inout');
   const tracePose = (T) => { const s = Math.sin((T - 36.8) * 0.9) * 0.28, u = sstep(38.6, 39.6, T); return { spread: [0.4, lerp(-0.1 + s, -0.25, u)] }; };
   const mPose = track([[15.6, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0.05, 0] })], [16.4, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0, -0.35] })]]);
-  const yPose = track([[15.6, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0, 0.3] })], [16.4, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 2.6], spread: [0, 0.2], head: [-0.35, 0.2] })]]);
+  const yPose = track([[15.6, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0, 0.3] })], [16.4, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 2.9], spread: [0, 0.35], lean: -0.12, head: [-0.4, 0.25] })]]);
   const hide = (a) => { a.h.reset(0); a.h.group.visible = false; }, show = (a) => { a.h.group.visible = true; a.h.reset(0); H.fold(a.h, true); };
-  at(0, () => { me.h.reset(1); [memMe, memYou, fairYou, treeYou].forEach(hide); fair.forEach((f) => f.h.reset(0)); pathStars.forEach((h) => h.reset(0)); sleepers.forEach((s) => (s.rb.front.rotation.x = 0)); photo.visible = false; handStar.visible = false; shawl.visible = false; });
+  at(0, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); [memMe, memYou, fairYou, treeYou].forEach(hide); fair.forEach((f) => f.h.reset(0)); pathStars.forEach((h) => h.reset(0)); sleepers.forEach((s) => (s.rb.front.rotation.x = 0)); photo.visible = false; handStar.visible = false; shawl.visible = false; });
   at(6.2, () => { photo.visible = true; });
   at(8.2, () => { photo.visible = false; });                   // into his pocket
   at(15.95, () => { photo.visible = true; });
-  at(15.8, () => { memMe.place(0.35, -1.35, PI, RF); memYou.place(-0.6, -1.35, PI, RF); show(memMe); show(memYou); earphone.visible = true; });
+  at(15.8, () => { memMe.place(0.45, -1.2, -0.35, RF); memYou.place(-0.55, -1.25, 0.35, RF); show(memMe); show(memYou); earphone.visible = true; });
   at(17.7, () => { H.fold(memMe.h, false); H.fold(memYou.h, false); });
   at(18.3, () => { hide(memMe); hide(memYou); earphone.visible = false; photo.visible = false; });
   at(18.6, () => pathStars.forEach((h, i) => H.fold(h, true, 0.9 + i * 0.17)));
@@ -382,7 +383,7 @@ export default async function roof(ctx) {
   const fall = new THREE.Group(); H.scene.add(fall); fall.visible = false;
   fall.add(card(H, K.starArt(1.15, { col: '#f8dc8a', inner: '#fff2c8' }), { ppu: 100, glow: 2.8 }));
   const tail = ['#f2a9b6', '#a8d8f0', '#f6d36a', '#c6e6b0', '#d9c2f0', '#f6b07a'].map((c, i) => { const m = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink(c); for (let t = 0; t < 1; t += 0.05) seg(g, [lerp(-0.8, 0.8, t), Math.sin(t * 6 + i) * 0.12], [lerp(-0.8, 0.8, t + 0.05), Math.sin((t + 0.05) * 6 + i) * 0.12], 0.12 - t * 0.06); }, { w: 1.8, h: 0.5, name: 'ribbon' }), { ppu: 70, glow: 1.6 }); m.visible = false; H.scene.add(m); return m; });
-  const fallFrom = new THREE.Vector3(-40, 28, -60), ctrl = new THREE.Vector3(-10, 30, -24), fallTo = new THREE.Vector3(1.0, RF + 3.0, 0.05);
+  const fallFrom = new THREE.Vector3(-30, 18, -50), ctrl = new THREE.Vector3(-12, 18, -20), fallTo = new THREE.Vector3(1.0, RF + 3.0, 0.05);
   const fallPos = (u, out) => { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; return out.set(a * fallFrom.x + b * ctrl.x + c * fallTo.x, a * fallFrom.y + b * ctrl.y + c * fallTo.y, a * fallFrom.z + b * ctrl.z + c * fallTo.z); };
   const _p = new THREE.Vector3();
 
@@ -464,19 +465,19 @@ export default async function roof(ctx) {
     // 5 the nights go by: moon phases behind him, the calendar, the jars, his poses
     { t0: 23.98, t1: 26.72, a: { tgt: [-1.6, 9.2, -1.8], az: -24, pitch: 4, dist: 16 }, b: { tgt: [-1.5, 9.2, -1.9], az: -20, pitch: 4, dist: 15 }, ease: 'sine', focus: [-1.6, RF + 1, -1.2], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     // 6 the falling star, the run along the roof, the catch
-    { t0: 26.72, t1: 29.6, a: { tgt: [-4, 12, -10], az: -16, pitch: 8, dist: 26 }, b: { tgt: [0.6, 8.3, -0.2], az: 26, pitch: 12, dist: 16 }, ease: 'inout', focus: () => (fall.visible ? [fall.position.x, fall.position.y, fall.position.z] : [me.x, RF + 2, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 12 } },
+    { t0: 26.72, t1: 29.6, a: { tgt: [-8, 13, -16], az: -16, pitch: 4, dist: 28 }, b: { tgt: [0.6, 8.3, -0.2], az: 26, pitch: 12, dist: 16 }, ease: 'inout', focus: () => (fall.visible ? [fall.position.x, fall.position.y, fall.position.z] : [me.x, RF + 2, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 12 } },
     // 7 the wish (close on him), then the street turns into the fair of their first date
     { t0: 29.6, t1: 31.2, a: { tgt: [0.9, 8.6, 0], az: 20, pitch: 10, dist: 13 }, b: { tgt: [1.1, 8.9, 0.2], az: 10, pitch: 8, dist: 10 }, ease: 'inout', focus: meAt(2.3), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
     { t0: 31.2, t1: 35.6, a: { tgt: [0.5, 4.5, 8], az: 6, pitch: 20, dist: 34 }, b: { tgt: [0, 4.5, 9], az: -8, pitch: 18, dist: 36 }, ease: 'sine', focus: [1.5, 5, 8], lens: { focusBand: 0.52, ramp: 0.38, maxBlur: 11 } },
     // 8 lying on the roof under the constellations of their memories
     { t0: 35.6, t1: 41.42, a: { pos: [-2.6, 9.3, 14.5], tgt: [0, 11, -40] }, b: { pos: [-1.6, 9.1, 13.2], tgt: [2, 11.5, -40] }, ease: 'sine', focus: (T) => (T < 37 ? [me.x, RF + 0.6, me.z] : [4, 22, -82]), lens: { focusBand: 0.6, ramp: 0.42, maxBlur: 10 } },
     // 9 past the open dollhouses, to his lit attic, into the photo on his knees
-    { t0: 41.42, t1: 45.8, a: { tgt: [-39, 1.9, -1.6], az: 14, pitch: 12, dist: 15 }, b: { tgt: [-12, 1.9, 3.2], az: 14, pitch: 12, dist: 15 }, ease: 'sine', lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
+    { t0: 41.42, t1: 45.8, a: { tgt: [-39, 1.7, -1.6], az: 14, pitch: 10, dist: 11 }, b: { tgt: [-12, 1.7, 3.2], az: 14, pitch: 10, dist: 11 }, ease: 'sine', lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     { t0: 45.8, t1: 47.65, a: { tgt: [-4, 4.6, 2], az: 10, pitch: 16, dist: 16 }, b: { tgt: [-0.15, AT + 1.05, 1.35], az: 4, pitch: 30, dist: 5.5 }, ease: 'inout', focus: [-0.15, AT + 1.05, 1.35], lens: { focusBand: 0.34, ramp: 0.3, maxBlur: 14 } },
   ], { fov: 42 }));
 
   // ---- 9. the pencil page and its reveal (from his house outward) --------------------------------------------------------
-  const rv = sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, 0], t0: 0.7, speed: 3.6, R: 9, wobble: 1.0 }), cell: 5.0, flatOnly: pathStars, keepUp: [me.h], ignore: [memMe.h, memYou.h, fairYou.h, treeYou.h, ...fair.map((f) => f.h)] });
+  const rv = sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, 0], t0: 0.7, speed: 4.8, R: 9, wobble: 1.0 }), cell: 5.0, flatOnly: pathStars, keepUp: [me.h], ignore: [memMe.h, memYou.h, fairYou.h, treeYou.h, ...fair.map((f) => f.h), ...far] });
   window.__dbg = { me, houses, sleepers, rv };
   H.start();
 }
