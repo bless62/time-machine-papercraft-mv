@@ -39,6 +39,9 @@ on:
       finish:
         description: 渲完后拼接、压片头和双语字幕、出 1080p 与 720p 成片（true / false）
         default: 'false'
+      finish_only:
+        description: 不渲画面，只用草稿 Release 里已有的片段重新合成（true / false）
+        default: 'false'
 
 permissions:
   contents: write
@@ -63,6 +66,7 @@ jobs:
 
   render:
     needs: plan
+    if: ${{ inputs.finish_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -119,6 +123,8 @@ jobs:
           mkdir -p fonts
           curl -sSL -o fonts/DancingScript.ttf 'https://github.com/google/fonts/raw/main/ofl/dancingscript/DancingScript%5Bwght%5D.ttf'
           curl -sSL -o fonts/ZCOOLXiaoWei-Regular.ttf 'https://github.com/google/fonts/raw/main/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf'
+          # a full Chinese font behind it, for any character the art font lacks
+          curl -sSL -o fonts/NotoSerifSC.ttf 'https://github.com/google/fonts/raw/main/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf'
       - name: 拼接、压字幕、出成片
         env:
           LYRICS_ASS: ${{ secrets.LYRICS_ASS }}

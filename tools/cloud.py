@@ -21,7 +21,7 @@ def gh(*args, **kw):
 def run(a):
     since = time.time()
     fields = {'tag': a.tag, 'jobs': a.jobs, 'tabs': a.tabs, 'only': a.only, 'frames': a.frames, 'spec': a.spec,
-              'stills': a.stills, 'piece': a.piece, 'query': a.query, 'size': a.size, 'finish': 'true' if a.finish else 'false'}
+              'stills': a.stills, 'piece': a.piece, 'query': a.query, 'size': a.size, 'finish': 'true' if a.finish or a.finish_only else 'false', 'finish_only': 'true' if a.finish_only else 'false'}
     args = ['workflow', 'run', WF]
     for k, v in fields.items(): args += ['-f', f'{k}={v}']
     gh(*args)
@@ -95,6 +95,7 @@ r = sub.add_parser('run'); r.add_argument('--tag', required=True)
 r.add_argument('--jobs', default='20'); r.add_argument('--tabs', default='2'); r.add_argument('--only', default='')
 r.add_argument('--frames', default=''); r.add_argument('--piece', default='0'); r.add_argument('--spec', default=''); r.add_argument('--stills', default='')
 r.add_argument('--query', default='taps=28&bs=8&fs=14&msaa=2'); r.add_argument('--size', default='1920x1080')
+r.add_argument('--finish-only', action='store_true', help='skip rendering: rebuild the finals from the segments already in the release')
 r.add_argument('--finish', action='store_true', help='join, burn the title and lyrics, encode 1080p + 720p in the cloud')
 f = sub.add_parser('fetch'); f.add_argument('--tag', required=True); f.add_argument('--out', default='')
 f.add_argument('--no-audio', action='store_true')

@@ -68,8 +68,8 @@ ev.append(f'Dialogue: 1,{ts(1.6)},{ts(9.6)},ARTIST,,0,0,0,,{{\\fad(900,700)\\pos
 for n, ((e, c), (t0, t1)) in enumerate(zip(pairs, times)):
     nxt = times[n + 1][0] if n + 1 < len(times) else t1 + 3
     s0, s1 = t0 - 0.2, min(max(t1 + 1.1, t0 + 2.2), nxt - 0.12)
-    ev.append(f'Dialogue: 0,{ts(s0)},{ts(s1)},EN,,0,0,0,,{{\\fad(260,320)\\blur0.9}}{e}')
-    ev.append(f'Dialogue: 0,{ts(s0)},{ts(s1)},CN,,0,0,0,,{{\\fad(260,320)\\blur0.9}}{c}')
+    # one event, two lines: the English always above the Chinese (two events can trade places when they collide)
+    ev.append(f'Dialogue: 0,{ts(s0)},{ts(s1)},CN,,0,0,0,,{{\\rEN\\fad(260,320)\\blur0.9}}{e}\\N{{\\rCN\\fad(260,320)\\blur0.9}}{c}')
 ass = head + '\n'.join(ev) + '\n'
 out = os.path.join(ROOT, a.out); os.makedirs(os.path.dirname(out), exist_ok=True)
 io.open(out, 'w', encoding='utf-8', newline='\n').write(ass)
