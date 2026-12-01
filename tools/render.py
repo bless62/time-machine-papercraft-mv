@@ -116,6 +116,7 @@ async def main():
     ap.add_argument('--out', required=True); ap.add_argument('--crf', type=int, default=17)
     ap.add_argument('--preset', default='medium'); ap.add_argument('--q', type=float, default=0.95)
     ap.add_argument('--channel', default='chrome', help="'chrome' = installed Google Chrome; '' = Playwright's Chromium")
+    ap.add_argument('--gl', default='auto', help="auto (software: WARP / SwiftShader) | vulkan | egl (a real GPU)")
     a = ap.parse_args()
     w, h = map(int, a.size.lower().split('x'))
     srv = serve()
@@ -123,8 +124,10 @@ async def main():
     async with async_playwright() as p:
         args = ['--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
                 '--disable-backgrounding-occluded-windows']
-        if sys.platform == 'win32': args += ['--enable-gpu', '--use-angle=d3d11']                   # this PC: WARP (no GPU)
-        else: args += ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']                  # Linux cloud: SwiftShader
+        if a.gl == 'vulkan': args += ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface']   # a real GPU (Colab T4)
+        elif a.gl == 'egl': args += ['--enable-gpu', '--use-gl=angle', '--use-angle=gl-egl']                                          # a real GPU through EGL
+        elif sys.platform == 'win32': args += ['--enable-gpu', '--use-angle=d3d11']                   # this PC: WARP (no GPU)
+        else: args += ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']                    # Linux CPU cloud: SwiftShader
         browser = await p.chromium.launch(channel=a.channel or None, headless=True, args=args)
         if a.stills:
             await stills(browser, base, a, w, h)
