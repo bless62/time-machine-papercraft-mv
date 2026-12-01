@@ -123,8 +123,10 @@ jobs:
           mkdir -p fonts
           curl -sSL -o fonts/DancingScript.ttf 'https://github.com/google/fonts/raw/main/ofl/dancingscript/DancingScript%5Bwght%5D.ttf'
           curl -sSL -o fonts/ZCOOLXiaoWei-Regular.ttf 'https://github.com/google/fonts/raw/main/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf'
-          # a full Chinese font behind it, for any character the art font lacks
+          # the Chinese lines in LXGW WenKai (a gentle hand-written kai with a full character set), a full serif behind it
+          curl -sSL -o fonts/LXGWWenKai-Regular.ttf 'https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf'
           curl -sSL -o fonts/NotoSerifSC.ttf 'https://github.com/google/fonts/raw/main/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf'
+          mkdir -p ~/.fonts && cp fonts/*.ttf ~/.fonts/ && fc-cache -f > /dev/null && fc-list | grep -ci -e wenkai -e dancing -e noto
       - name: 拼接、压字幕、出成片
         env:
           LYRICS_ASS: ${{ secrets.LYRICS_ASS }}

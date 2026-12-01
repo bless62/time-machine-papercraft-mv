@@ -93,35 +93,34 @@ export default async function roof(ctx) {
   const atticLamp = put(H, I, tableLampArt(), { x: 0.9, y: 0.55, z: 0.4 });
   put(H, I, [rect(0.8, 0.55), plainP('#9a7b66')], { x: 0.9, z: 0.4 });                                       // the stool under it
   lay(H, I, [circlePts(1.0, 28), (P) => { base(P, '#d77f86'); P.layer((g) => { g.fillStyle = '#f3d9a0'; D.ell(g, 0, 0, 0.7, 0.7); g.fillStyle = '#d77f86'; D.ell(g, 0, 0, 0.45, 0.45); }, '#f3d9a0'); }], { x: -0.6, z: 0.5 });
-  const box = cardboardBox(H, { w: 1.2, d: 0.9, h: 0.7, label: 'us' }); box.group.position.set(-1.9, 0, 0.6); box.group.rotation.y = 0.3; I.add(box.group);
+  const box = cardboardBox(H, { w: 0.85, d: 0.62, h: 0.5, label: 'us' }); box.group.position.set(-1.9, 0, 0.6); box.group.rotation.y = 0.3; I.add(box.group);
   put(H, I, ladderArt({ h: H2 + 0.5 }), { x: 1.3, z: -1.62 });
   // the roof deck: a railing, the weathervane, the light string, plants
   const R = attic.top;
-  for (const [x, z, ry, w] of [[0, -HD / 2 - 0.05, 0, HW], [-HW / 2 - 0.05, 0, PI / 2, HD], [HW / 2 + 0.05, 0, PI / 2, HD]]) put(H, R, K.fenceArt({ w, h: 0.8, n: Math.round(w * 1.6), wood: '#f2ede4' }), { x, z, ry });
+  for (const [x, z, ry, w] of [[0, -HD / 2 - 0.05, 0, HW], [-HW / 2 - 0.05, 0, PI / 2, HD], [HW / 2 + 0.05, 0, PI / 2, HD]]) put(H, R, K.fenceArt({ w, h: 0.75, n: Math.round(w * 1.6), wood: '#f2ede4' }), { x, z, ry });
   const vane = new THREE.Group(); vane.position.set(-2.2, 0, -1.9); R.add(vane);
   put(H, vane, [rect(0.1, 2.3), plainP('#4a4560')], {});
   const vaneHead = new THREE.Group(); vaneHead.position.y = 2.25; vane.add(vaneHead);
   put(H, vaneHead, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e9c46a'); D.poly(g, [[-0.6, 0], [0.4, 0], [0.55, 0.35], [0.35, 0.75], [0.1, 0.6], [-0.2, 0.75], [-0.7, 0.45]]); D.ell(g, 0.45, 0.62, 0.14, 0.14);
     g.fillStyle = ink('#e0766a'); D.poly(g, [[0.4, 0.78], [0.5, 0.95], [0.58, 0.76]]); seg(g, [-1.0, -0.1], [1.0, -0.1], 0.06); }, { w: 2.1, h: 1.1, name: 'rooster' }), { y: 0 });
-  put(H, R, lightStringArt({ w: HW, h: 1.9, sag: 0.45, n: 11 }), { z: HD / 2 + 0.05 });
+  put(H, R, lightStringArt({ w: HW, h: 2.5, sag: 0.45, n: 11 }), { z: HD / 2 + 0.05 });
   for (const [x, z, c] of [[2.15, -1.95, '#e0766a'], [-2.2, 1.5, '#f2c45a']]) put(H, R, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#4f8a6a'); D.ell(g, 0, 0.8, 0.45, 0.4); D.ell(g, -0.25, 0.55, 0.25, 0.25); D.ell(g, 0.25, 0.6, 0.25, 0.25);
     g.fillStyle = ink(c, 'print'); for (const [a, b] of [[-0.2, 0.9], [0.15, 0.75], [0.05, 1.05]]) D.ell(g, a, b, 0.08, 0.08); g.fillStyle = ink('#c7785a'); D.poly(g, [[-0.3, 0], [0.3, 0], [0.38, 0.45], [-0.38, 0.45]]); }, { w: 1.0, h: 1.25, name: 'pot' }), { x, z });
   // the blanket (its far half folds over until he spreads it), two cushions, his and her (with a star)
-  const BL = [-1.35, -0.2], blanket = new THREE.Group(); blanket.position.set(BL[0], 0.02, BL[1]); R.add(blanket);
+  const BL = [-1.2, 0.95], blanket = new THREE.Group(); blanket.position.set(BL[0], 0.02, BL[1]); R.add(blanket);
   const plaid = (P) => { base(P, '#d9665a', { k: 0.05 }); P.layer((g) => { const { x0, x1, y0, y1 } = P.box; g.fillStyle = 'rgba(255,236,200,0.55)'; for (let x = x0 + 0.15; x < x1; x += 0.5) g.fillRect(x, y0, 0.14, y1 - y0); for (let y = y0 + 0.15; y < y1; y += 0.5) g.fillRect(x0, y, x1 - x0, 0.14); }, '#ffecc8', { depth: 0.4 }); };
-  const blA = card(H, [rect(2.6, 1.7, -1.3, 0), plaid]); blA.rotation.x = -PI / 2; blanket.add(blA);                     // the near half, z 0 .. -1.7
-  const blPiv = new THREE.Group(); blPiv.position.z = -1.7; blanket.add(blPiv);
-  const blB = card(H, [rect(2.6, 1.7, -1.3, 0), plaid]); blB.rotation.x = -PI / 2; blPiv.add(blB);                       // the far half, folded over on top
-  blanket.position.z = BL[1] + 1.7;
+  const blA = card(H, [rect(2.0, 1.2, -1.0, 0), plaid]); blA.rotation.x = -PI / 2; blanket.add(blA);                     // the near half, z 0 .. -1.7
+  const blPiv = new THREE.Group(); blPiv.position.z = -1.2; blanket.add(blPiv);
+  const blB = card(H, [rect(2.0, 1.2, -1.0, 0), plaid]); blB.rotation.x = -PI / 2; blPiv.add(blB);                       // the far half, folded over on top
   const cushion = (col, star) => P2.drawnPiece((g, ink) => { g.fillStyle = ink(col); D.rect(g, -0.55, 0, 1.1, 0.75, 0.25); if (star) { g.fillStyle = ink('#f6d36a'); starAt(g, 0, 0.38, 0.2); } else { g.fillStyle = ink(shade(col, 0.2), 'print'); D.rect(g, -0.4, 0.33, 0.8, 0.06); } }, { w: 1.15, h: 0.8, name: 'cushion' });
-  put(H, R, cushion('#6f8fd0', false), { x: -1.75, z: 1.45, ry: PI, rx: -0.5 });
-  put(H, R, cushion('#f2a9b6', true), { x: -0.6, z: 1.45, ry: PI, rx: -0.5 });
+  put(H, R, cushion('#6f8fd0', false), { x: -1.6, z: 0.95, ry: PI, rx: -0.5 }).scale.setScalar(0.62);
+  put(H, R, cushion('#f2a9b6', true), { x: -0.75, z: 0.95, ry: PI, rx: -0.5 }).scale.setScalar(0.62);
   // the hatch door (hinged at its back edge), the calendar, the tea, the jars of paper stars (they pile up over the nights)
   const hatchPiv = new THREE.Group(); hatchPiv.position.set(1.3, 0.02, -1.6); R.add(hatchPiv);
   const hatchDoor = card(H, [rect(1.0, 1.0), boardsP('#a58468')]); hatchPiv.add(hatchDoor);
   const setHatch = (k) => { hatchPiv.rotation.x = lerp(PI / 2, -0.35, k); };
   setHatch(0);
-  const cal = new THREE.Group(); cal.position.set(-0.2, 0, 0.95); R.add(cal);
+  const cal = new THREE.Group(); cal.position.set(0.1, 0, 1.25); cal.scale.setScalar(0.55); R.add(cal);
   put(H, cal, [rect(0.9, 1.0), plainP('#4a4560')], { rx: -0.15 });
   const pages = [];
   for (let i = 0; i < 6; i++) {
@@ -130,7 +129,7 @@ export default async function roof(ctx) {
       printText(g, String(day), 0, -0.75, 0.42, { color: '#3c3f63', style: 'normal', weight: 'bold' }); }, { w: 0.82, h: 0.92, name: 'page' });
     const m = card(H, pc, { ppu: 120 }); p.add(m); pages.push(p);
   }
-  const cup = new THREE.Group(); cup.position.set(0.45, 0, 0.75); R.add(cup);
+  const cup = new THREE.Group(); cup.position.set(-0.05, 0, 0.5); cup.scale.setScalar(0.55); R.add(cup);
   put(H, cup, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3efe6'); D.ell(g, 0, 0.04, 0.4, 0.06); D.poly(g, [[-0.26, 0.06], [0.26, 0.06], [0.3, 0.42], [-0.3, 0.42]]); D.ell(g, 0.34, 0.25, 0.1, 0.1);
     g.fillStyle = ink('#7fb08a', 'print'); D.rect(g, -0.28, 0.2, 0.56, 0.06); }, { w: 0.9, h: 0.5, name: 'cup' }), {});
   const steamAt = new THREE.Object3D(); steamAt.position.set(0, 0.5, 0); cup.add(steamAt);
@@ -139,7 +138,7 @@ export default async function roof(ctx) {
     put(H, p, withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#bfe2ee'); D.rect(g, -0.28, 0, 0.56, 0.7, 0.12); g.fillStyle = ink('#8c6d5a'); D.rect(g, -0.22, 0.68, 0.44, 0.12, 0.03);
       for (let k = 0; k < 5; k++) { g.fillStyle = ink(['#f6d36a', '#f2a9b6', '#a8e0ff', '#c6f29a', '#f6b07a'][(k + i) % 5], 'print'); starAt(g, -0.14 + (k % 3) * 0.14, 0.15 + Math.floor(k / 3) * 0.2 + (k % 2) * 0.06, 0.08); } }, { w: 0.6, h: 0.82, name: 'jar' }),
       (g) => D.rect(g, -0.28, 0, 0.56, 0.68, 0.12), 0.6), {});
-    p.rotation.x = -PI / 2; return p;
+    p.scale.setScalar(0.6); p.rotation.x = -PI / 2; return p;
   });
   // three pigeons on the back railing (they take off when the star falls)
   const pigeons = [[-0.6, -2.3], [0.5, -2.35], [1.4, -2.3]].map(([x, z], i) => { const b = bird(H, { col: ['#7a7f98', '#8a8fa6', '#6c7190'][i], s: 0.55, seed: i }); b.group.position.set(x, 0.85, z); b.group.rotation.y = i % 2 ? 0.4 : -0.3; R.add(b.group); b.home = [x, 0.85, z]; return b; });
@@ -179,8 +178,8 @@ export default async function roof(ctx) {
     put(H, In, nightWindowArt({ w: 0.9, h: 1.0 }), { x: -1.2, y: 1.3, z: -1.62 });
     const lampC = put(H, In, tableLampArt({ col: ['#f6c56a', '#f3d98a', '#f6b07a', '#f3c97a'][i] }), { x: 1.55, y: 0.6, z: -1.1 });
     put(H, In, [rect(0.7, 0.6), plainP(shade(k.floor, -0.15))], { x: 1.55, z: -1.1 });
-    const bed = put(H, In, sleeperArt(k.kind), { z: -0.2, ppu: 90 }); bed.scale.setScalar(1.45);
-    const zz = put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3f0ff'); for (const [x, y, s] of [[0, 0, 0.22], [0.28, 0.32, 0.17], [0.5, 0.58, 0.13]]) { D.poly(g, [[x - s, y + s], [x + s, y + s], [x - s * 0.6, y], [x + s, y], [x + s, y - 0.06], [x - s, y - 0.06], [x + s * 0.6, y + s - 0.06], [x - s, y + s - 0.06]]); } }, { w: 0.9, h: 0.9, name: 'zzz' }), { x: -0.6, y: 1.6, z: -0.5, ppu: 90 });
+    const bed = put(H, In, sleeperArt(k.kind), { z: -0.4, ppu: 100 }); bed.scale.setScalar(0.78);
+    const zz = put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3f0ff'); for (const [x, y, s] of [[0, 0, 0.22], [0.28, 0.32, 0.17], [0.5, 0.58, 0.13]]) { D.poly(g, [[x - s, y + s], [x + s, y + s], [x - s * 0.6, y], [x + s, y], [x + s, y - 0.06], [x - s, y - 0.06], [x + s * 0.6, y + s - 0.06], [x - s, y + s - 0.06]]); } }, { w: 0.9, h: 0.9, name: 'zzz' }), { x: -0.5, y: 1.2, z: -0.5, ppu: 90 }); zz.scale.setScalar(0.75);
     const h = popup(null, null, { node: rb.node, height: 3.6, x, z, yaw: DOLL_YAW, level: true });
     sleepers.push({ rb, lampC, zz, bed, h, i });
     return rb;
@@ -238,7 +237,7 @@ export default async function roof(ctx) {
   const moonPaint = (pts) => (P) => { base(P, moonCol, { k: 0.06, shadeAlpha: 0.2 }); P.layer((g) => { g.fillStyle = shade(moonCol, -0.12); for (const [x, y, s] of [[-0.3, 0.3, 0.16], [0.2, -0.35, 0.12], [-0.45, -0.3, 0.1], [0.35, 0.4, 0.08]]) D.ell(g, x * MOON_R, y * MOON_R, s * MOON_R, s * MOON_R); }, shade(moonCol, -0.12), { depth: 0.6 });
     P.glow((g) => { g.globalAlpha = 0.7; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); }); };
   const half = [...Array.from({ length: 25 }, (_, i) => { const a = -PI / 2 + i / 24 * PI; return [Math.cos(a) * MOON_R, Math.sin(a) * MOON_R]; })];
-  const phasePts = [crescentPts(MOON_R, { open: 60, off: 0.38 }), half, circlePts(MOON_R, 48), crescentPts(MOON_R, { open: 60, off: 0.38 }).map(([x, y]) => [-x, y])];
+  const phasePts = [circlePts(MOON_R, 48), half, crescentPts(MOON_R, { open: 60, off: 0.38 }), crescentPts(MOON_R, { open: 60, off: 0.38 }).map(([x, y]) => [-x, y])];
   const phases = phasePts.map((pts, i) => { const p = new THREE.Group(); phaseHolder.add(p); const m = card(H, [pts, moonPaint(pts)], { ppu: 40, glow: 1.4 }); p.add(m); p.rotation.y = i ? PI / 2 : 0; p.visible = i === 0; return p; });
   const setPhase = (T) => {   // flips: 0 -> 1 at 24.7, 1 -> 2 at 25.4, 2 -> 3 at 26.1 (each a quarter turn out, a quarter turn in)
     const cuts = [24.7, 25.4, 26.1];
@@ -260,19 +259,19 @@ export default async function roof(ctx) {
   const milkyCard = card(H, milkyWayArt(), { ppu: 18, glow: 0 }); milkyCard.position.y = 15; milky.add(milkyCard);
 
   // ---- 4. the people: him, and the gold of the memories (the two of them on the roof; her at the fair and under the tree) ------
-  const me = actor(H, 'dreamer', { x: -0.9, z: 0.5, yaw: -0.3 });
+  const PS = 0.75;                                                                  // people ~2.06 tall: two thirds of a storey
+  const me = actor(H, 'dreamer', { x: -0.9, z: 0.5, yaw: -0.3, scale: PS });
   const photo = card(H, photoArt(), { ppu: 140 }); photo.position.set(0, -0.92, 0.07); photo.rotation.x = -0.4; photo.visible = false; me.doll.userData.arms[1].add(photo);
   const handStar = card(H, K.starArt(0.38, { col: '#f8dc8a', inner: '#fff2c8' }), { ppu: 150, glow: 2.4 }); handStar.position.set(0, -0.95, 0.12); handStar.visible = false; me.doll.userData.arms[1].add(handStar);
   const shawl = new THREE.Group(); shawl.position.set(0, 1.95, -0.07); me.doll.userData.body.add(shawl);
   { const m = card(H, [[[-0.62, 0], [0.62, 0], [0.5, -1.1], [-0.5, -1.1]], plaid]); m.rotation.y = PI; shawl.add(m); }
   shawl.rotation.x = -PI / 2; shawl.visible = false;
-  const memMe = actor(H, 'dreamer', { x: 1.2, z: 0.6, yaw: -0.2, seed: 520 });
-  const memYou = actor(H, 'you', { x: 0.2, z: 0.6, yaw: 0.2, seed: 720 });
-  const fairYou = actor(H, 'you', { x: 6.5, z: 15.5, yaw: 0, seed: 740 });
-  const treeYou = actor(H, 'you', { x: TREE[0] - 2.4, z: TREE[1] + 3.4, yaw: -2.4, seed: 760 });
-  for (const a of [memMe, memYou, fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
-  const earphone = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e0'); for (let t = 0; t < 1; t += 0.05) { const x0 = lerp(-0.5, 0.5, t), x1 = lerp(-0.5, 0.5, t + 0.05), y0 = 0.5 - Math.sin(t * PI) * 0.45, y1 = 0.5 - Math.sin((t + 0.05) * PI) * 0.45; seg(g, [x0, y0], [x1, y1], 0.04); } }, { w: 1.1, h: 0.6, name: 'earphone' }), { ppu: 120 });
-  earphone.visible = false; H.scene.add(earphone);
+  const fairYou = actor(H, 'you', { x: 6.5, z: 15.5, yaw: 0, seed: 740, scale: PS });
+  const treeYou = actor(H, 'you', { x: TREE[0] - 2.4, z: TREE[1] + 3.4, yaw: -2.4, seed: 760, scale: PS });
+  for (const a of [fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
+  const moonMem = new THREE.Group(); moonMem.position.z = 0.25; phaseHolder.add(moonMem);
+  moonMem.add(card(H, moonMemoryArt(), { ppu: 40, glow: 1.6 }));
+  moonMem.rotation.y = PI / 2; moonMem.visible = false;
 
   // ---- 5. the fair of their first date (rises gold out of the street during the wish) ----------------------------------------
   const fair = [];
@@ -310,7 +309,7 @@ export default async function roof(ctx) {
   const { at, each } = F, cam = H.camera.position;
   // his moves (house-local = world; py = height of the floor he stands on); yaws kept continuous
   const AT = ATTIC_Y, RF = ROOF_Y;
-  const lieAt = [-1.75, -1.55, 0], wishAt = [1.1, 0.1];
+  const lieAt = [-1.6, -1.15, 0], wishAt = [1.1, 0.1];
   const dPos = track([
     [0, [-0.9, AT, 0.5, -0.3]], [8.0, [-0.9, AT, 0.5, -0.3]],
     [8.4, [-0.5, AT, 0.25, 1.6]], [9.1, [1.3, AT, -1.05, PI]], [9.4, [1.3, AT, -1.1, PI]],                    // up, over to the ladder
@@ -357,16 +356,12 @@ export default async function roof(ctx) {
     [44.8, POSE({ sit: 1, legs: [0.9, 0.9], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.3, head: [0.35, 0] })], [47.6, POSE({ sit: 1, legs: [0.9, 0.9], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.32, head: [0.45, 0] })],
   ], 'inout');
   const tracePose = (T) => { const s = Math.sin((T - 36.8) * 0.9) * 0.28, u = sstep(38.6, 39.6, T); return { spread: [0.4, lerp(-0.1 + s, -0.25, u)] }; };
-  const mPose = track([[15.6, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0.05, 0] })], [16.4, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0, -0.35] })]]);
-  const yPose = track([[15.6, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0, 0.3] })], [16.4, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 2.9], spread: [0, 0.35], lean: -0.12, head: [-0.4, 0.25] })]]);
   const hide = (a) => { a.h.reset(0); a.h.group.visible = false; }, show = (a) => { a.h.group.visible = true; a.h.reset(0); H.fold(a.h, true); };
-  at(0, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); [memMe, memYou, fairYou, treeYou].forEach(hide); fair.forEach((f) => f.h.reset(0)); pathStars.forEach((h) => h.reset(0)); sleepers.forEach((s) => (s.rb.front.rotation.x = 0)); photo.visible = false; handStar.visible = false; shawl.visible = false; });
+  at(0, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); [fairYou, treeYou].forEach(hide); moonMem.visible = false; fair.forEach((f) => f.h.reset(0)); pathStars.forEach((h) => h.reset(0)); sleepers.forEach((s) => (s.rb.front.rotation.x = 0)); photo.visible = false; handStar.visible = false; shawl.visible = false; });
   at(6.2, () => { photo.visible = true; });
   at(8.2, () => { photo.visible = false; });                   // into his pocket
   at(15.95, () => { photo.visible = true; });
-  at(15.8, () => { memMe.place(0.45, -1.2, -0.35, RF); memYou.place(-0.55, -1.25, 0.35, RF); show(memMe); show(memYou); earphone.visible = true; });
-  at(17.7, () => { H.fold(memMe.h, false); H.fold(memYou.h, false); });
-  at(18.3, () => { hide(memMe); hide(memYou); earphone.visible = false; photo.visible = false; });
+  at(18.3, () => { photo.visible = false; });
   at(18.6, () => pathStars.forEach((h, i) => H.fold(h, true, 0.9 + i * 0.17)));
   at(21.4, () => { treeYou.place(TREE[0] - 2.4, TREE[1] + 3.4, -2.4); show(treeYou); });
   at(23.6, () => H.fold(treeYou.h, false));
@@ -383,7 +378,7 @@ export default async function roof(ctx) {
   const fall = new THREE.Group(); H.scene.add(fall); fall.visible = false;
   fall.add(card(H, K.starArt(1.15, { col: '#f8dc8a', inner: '#fff2c8' }), { ppu: 100, glow: 2.8 }));
   const tail = ['#f2a9b6', '#a8d8f0', '#f6d36a', '#c6e6b0', '#d9c2f0', '#f6b07a'].map((c, i) => { const m = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink(c); for (let t = 0; t < 1; t += 0.05) seg(g, [lerp(-0.8, 0.8, t), Math.sin(t * 6 + i) * 0.12], [lerp(-0.8, 0.8, t + 0.05), Math.sin((t + 0.05) * 6 + i) * 0.12], 0.12 - t * 0.06); }, { w: 1.8, h: 0.5, name: 'ribbon' }), { ppu: 70, glow: 1.6 }); m.visible = false; H.scene.add(m); return m; });
-  const fallFrom = new THREE.Vector3(-30, 18, -50), ctrl = new THREE.Vector3(-12, 18, -20), fallTo = new THREE.Vector3(1.0, RF + 3.0, 0.05);
+  const fallFrom = new THREE.Vector3(-30, 18, -50), ctrl = new THREE.Vector3(-12, 18, -20), fallTo = new THREE.Vector3(1.05, RF + 1.85, 0.1);
   const fallPos = (u, out) => { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; return out.set(a * fallFrom.x + b * ctrl.x + c * fallTo.x, a * fallFrom.y + b * ctrl.y + c * fallTo.y, a * fallFrom.z + b * ctrl.z + c * fallTo.z); };
   const _p = new THREE.Vector3();
 
@@ -402,7 +397,7 @@ export default async function roof(ctx) {
     sleepers.forEach((s, i) => {
       const t0 = 41.7 + (3 - i) * 0.95;
       s.rb.front.rotation.x = (PI / 2 - 0.02) * clamp01(lift(T, t0, 0.9)) ;
-      s.zz.rotation.z = Math.sin(T * 1.6 + i) * 0.15; s.zz.position.y = 1.6 + Math.sin(T * 1.1 + i * 2) * 0.08;
+      s.zz.rotation.z = Math.sin(T * 1.6 + i) * 0.15; s.zz.position.y = 1.2 + Math.sin(T * 1.1 + i * 2) * 0.06;
       s.lampC.userData.setGlow?.(2.0 * (1 - sstep(t0 + 1.4, t0 + 1.6, T)));
       s.rb.cards.forEach((c) => c.userData.setGlow?.(1.3 * (1 - sstep(t0 + 1.4, t0 + 1.6, T))));
     });
@@ -442,7 +437,8 @@ export default async function roof(ctx) {
     if (walking) { const [a, b] = walking, sp = T > 27.4 && T < 29 ? 3.2 : 1.8; me.stride((T - a) * sp, sstep(a, a + 0.25, T) * (1 - sstep(b - 0.25, b, T)), { ...p, legs: undefined, arms: T > 28.2 && T < 29 ? p.arms : undefined }); }
     else me.pose(T > 36.6 && T < 41 ? { ...p, ...tracePose(T) } : { ...p, y: (p.y || 0) + Math.sin(T * 2.1) * 0.012 });
     // the memory of the two of them on this roof: she points at the moon; the fair: she spins
-    if (memYou.h.group.visible) { memMe.pose(mPose(T)); memYou.pose(yPose(T)); earphone.position.set(-0.12, RF + 2.45, -1.35); earphone.lookAt(cam); }
+    // the memory on the full moon: flips in as he holds the photo up, flips away as the line ends
+    { const a = T < 15.95 ? PI / 2 : T < 16.35 ? (1 - (T - 15.95) / 0.4) * PI / 2 : T < 17.6 ? 0 : -(T - 17.6) / 0.35 * PI / 2; moonMem.rotation.y = Math.max(-PI / 2, a); moonMem.visible = T > 15.95 && T < 17.95; }
     if (fairYou.h.group.visible) { fairYou.place(6.5, 15.5, (T - 31) * 4.2); fairYou.pose(POSE({ arms: [0.4, 0.4], spread: [1.3, 1.3], head: [-0.15, 0], lean: -0.05 })); }
     if (treeYou.h.group.visible) { treeYou.place(TREE[0] - 2.4, TREE[1] + 3.4, lerp(-2.4, -0.9, sstep(22.2, 23.0, T))); treeYou.pose(POSE({ arms: [0.1, lerp(0.1, 0.5, sstep(22.6, 23.2, T))], head: [0, 0.2] })); }
   });
@@ -452,32 +448,32 @@ export default async function roof(ctx) {
   F.camera(cameraRig([
     // a wide lens (42 deg): room round him and depth between near and far; he stays 20-30 % of the frame where he acts
     // 1 the pencil town, the title, the push in to his attic; the box, the photo; up the ladder
-    { t0: 0, t1: 4.6, a: { tgt: [0, 3, 6], az: 8, pitch: 30, dist: 54 }, b: { tgt: [-0.5, 4.9, 0.4], az: 6, pitch: 12, dist: 14 }, ease: 'inout', focus: [-0.7, 4.9, 0.4], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
-    { t0: 4.6, t1: 8.6, a: { tgt: [-0.5, 4.9, 0.4], az: 6, pitch: 12, dist: 14 }, b: { tgt: [-0.6, 4.8, 0.3], az: 14, pitch: 12, dist: 11.5 }, ease: 'sine', focus: meAt(1.1), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
-    { t0: 8.6, t1: 11.88, a: { tgt: [-0.6, 4.8, 0.3], az: 14, pitch: 12, dist: 11.5 }, b: { tgt: [0.2, 8.0, -0.6], az: 26, pitch: 20, dist: 16 }, ease: 'inout', focus: meAt(1.6), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
+    { t0: 0, t1: 4.6, a: { tgt: [0, 3, 6], az: 8, pitch: 30, dist: 54 }, b: { tgt: [-0.6, 4.5, 0.4], az: 6, pitch: 12, dist: 10 }, ease: 'inout', focus: [-0.7, 4.4, 0.4], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
+    { t0: 4.6, t1: 8.6, a: { tgt: [-0.6, 4.5, 0.4], az: 6, pitch: 12, dist: 10 }, b: { tgt: [-0.6, 4.4, 0.3], az: 14, pitch: 12, dist: 8 }, ease: 'sine', focus: meAt(1.1), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
+    { t0: 8.6, t1: 11.88, a: { tgt: [-0.6, 4.4, 0.3], az: 14, pitch: 12, dist: 8 }, b: { tgt: [0.2, 7.5, -0.6], az: 26, pitch: 20, dist: 12 }, ease: 'inout', focus: meAt(1.6), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
     // 2 the blanket, lying down, the empty cushion; the stars let down above the town
-    { t0: 11.88, t1: 15.5, a: { tgt: [0.2, 8.0, -0.6], az: 26, pitch: 20, dist: 16 }, b: { tgt: [-1.2, 7.9, -0.4], az: 44, pitch: 26, dist: 15 }, ease: 'sine', focus: meAt(0.6), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
+    { t0: 11.88, t1: 15.5, a: { tgt: [0.2, 7.5, -0.6], az: 26, pitch: 20, dist: 12 }, b: { tgt: [-1.2, 7.2, -0.4], az: 44, pitch: 26, dist: 11 }, ease: 'sine', focus: meAt(0.6), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     // 3 the moon rises behind him; the photo against it; the gold memory of the two of them beside him
-    { t0: 15.5, t1: 17.94, a: { tgt: [-1.2, 10, -4], az: -10, pitch: 6, dist: 19 }, b: { tgt: [-1.0, 10.2, -4.2], az: -6, pitch: 6, dist: 17 }, ease: 'sine', focus: meAt(1.4), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 11 } },
+    { t0: 15.5, t1: 17.94, a: { tgt: [-1.3, 9.6, -4], az: -10, pitch: 5, dist: 15 }, b: { tgt: [-1.2, 9.7, -4.2], az: -7, pitch: 5, dist: 13 }, ease: 'sine', focus: meAt(1.4), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 11 } },
     // 4 to the back corner, the star steps; then back along the star path to the lone tree and her
-    { t0: 17.94, t1: 21.0, a: { tgt: [0.0, 8.2, -1.4], az: -58, pitch: 16, dist: 17 }, b: { tgt: [1.8, 8.0, -2.4], az: -48, pitch: 14, dist: 18 }, ease: 'sine', focus: meAt(1.6), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
+    { t0: 17.94, t1: 21.0, a: { tgt: [0.0, 7.6, -1.4], az: -58, pitch: 16, dist: 13 }, b: { tgt: [1.8, 7.5, -2.4], az: -48, pitch: 14, dist: 14 }, ease: 'sine', focus: meAt(1.6), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
     { t0: 21.0, t1: 23.98, a: { tgt: [6, 5, -9], az: -42, pitch: 20, dist: 26 }, b: { tgt: [21, 2.8, -31], az: -34, pitch: 18, dist: 40 }, ease: 'inout', focus: (T) => (T < 22.0 ? [me.x, RF + 1.6, me.z] : [TREE[0] - 2.4, 2.2, TREE[1] + 3.4]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
     // 5 the nights go by: moon phases behind him, the calendar, the jars, his poses
-    { t0: 23.98, t1: 26.72, a: { tgt: [-1.6, 9.2, -1.8], az: -24, pitch: 4, dist: 16 }, b: { tgt: [-1.5, 9.2, -1.9], az: -20, pitch: 4, dist: 15 }, ease: 'sine', focus: [-1.6, RF + 1, -1.2], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
+    { t0: 23.98, t1: 26.72, a: { tgt: [-1.5, 8.8, -1.6], az: -24, pitch: 4, dist: 12.5 }, b: { tgt: [-1.4, 8.8, -1.7], az: -20, pitch: 4, dist: 11.5 }, ease: 'sine', focus: [-1.6, RF + 1, -1.2], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     // 6 the falling star, the run along the roof, the catch
-    { t0: 26.72, t1: 29.6, a: { tgt: [-8, 13, -16], az: -16, pitch: 4, dist: 28 }, b: { tgt: [0.6, 8.3, -0.2], az: 26, pitch: 12, dist: 16 }, ease: 'inout', focus: () => (fall.visible ? [fall.position.x, fall.position.y, fall.position.z] : [me.x, RF + 2, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 12 } },
+    { t0: 26.72, t1: 29.6, a: { tgt: [-8, 13, -16], az: -16, pitch: 4, dist: 28 }, b: { tgt: [0.6, 7.8, -0.2], az: 26, pitch: 12, dist: 12 }, ease: 'inout', focus: () => (fall.visible ? [fall.position.x, fall.position.y, fall.position.z] : [me.x, RF + 2, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 12 } },
     // 7 the wish (close on him), then the street turns into the fair of their first date
-    { t0: 29.6, t1: 31.2, a: { tgt: [0.9, 8.6, 0], az: 20, pitch: 10, dist: 13 }, b: { tgt: [1.1, 8.9, 0.2], az: 10, pitch: 8, dist: 10 }, ease: 'inout', focus: meAt(2.3), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
+    { t0: 29.6, t1: 31.2, a: { tgt: [0.9, 7.9, 0], az: 20, pitch: 10, dist: 10 }, b: { tgt: [1.1, 8.1, 0.2], az: 10, pitch: 8, dist: 7.5 }, ease: 'inout', focus: meAt(1.5), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
     { t0: 31.2, t1: 35.6, a: { tgt: [0.5, 4.5, 8], az: 6, pitch: 20, dist: 34 }, b: { tgt: [0, 4.5, 9], az: -8, pitch: 18, dist: 36 }, ease: 'sine', focus: [1.5, 5, 8], lens: { focusBand: 0.52, ramp: 0.38, maxBlur: 11 } },
     // 8 lying on the roof under the constellations of their memories
-    { t0: 35.6, t1: 41.42, a: { pos: [-2.6, 9.3, 14.5], tgt: [0, 11, -40] }, b: { pos: [-1.6, 9.1, 13.2], tgt: [2, 11.5, -40] }, ease: 'sine', focus: (T) => (T < 37 ? [me.x, RF + 0.6, me.z] : [4, 22, -82]), lens: { focusBand: 0.6, ramp: 0.42, maxBlur: 10 } },
+    { t0: 35.6, t1: 41.42, a: { pos: [-2.4, 8.7, 10.5], tgt: [0, 11, -40] }, b: { pos: [-1.6, 8.6, 9.5], tgt: [2, 11.5, -40] }, ease: 'sine', focus: (T) => (T < 37 ? [me.x, RF + 0.6, me.z] : [4, 22, -82]), lens: { focusBand: 0.6, ramp: 0.42, maxBlur: 10 } },
     // 9 past the open dollhouses, to his lit attic, into the photo on his knees
-    { t0: 41.42, t1: 45.8, a: { tgt: [-39, 1.7, -1.6], az: 14, pitch: 10, dist: 11 }, b: { tgt: [-12, 1.7, 3.2], az: 14, pitch: 10, dist: 11 }, ease: 'sine', lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
-    { t0: 45.8, t1: 47.65, a: { tgt: [-4, 4.6, 2], az: 10, pitch: 16, dist: 16 }, b: { tgt: [-0.15, AT + 1.05, 1.35], az: 4, pitch: 30, dist: 5.5 }, ease: 'inout', focus: [-0.15, AT + 1.05, 1.35], lens: { focusBand: 0.34, ramp: 0.3, maxBlur: 14 } },
+    { t0: 41.42, t1: 45.8, a: { tgt: [-39, 1.3, -1.6], az: 14, pitch: 10, dist: 8.5 }, b: { tgt: [-12, 1.3, 3.2], az: 14, pitch: 10, dist: 8.5 }, ease: 'sine', lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
+    { t0: 45.8, t1: 47.65, a: { tgt: [-4, 4.6, 2], az: 10, pitch: 16, dist: 16 }, b: { tgt: [-0.05, AT + 0.75, 1.05], az: 4, pitch: 30, dist: 4.2 }, ease: 'inout', focus: [-0.05, AT + 0.75, 1.05], lens: { focusBand: 0.34, ramp: 0.3, maxBlur: 14 } },
   ], { fov: 42 }));
 
   // ---- 9. the pencil page and its reveal (from his house outward) --------------------------------------------------------
-  const rv = sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, 0], t0: 0.7, speed: 4.8, R: 9, wobble: 1.0 }), cell: 5.0, flatOnly: pathStars, keepUp: [me.h], ignore: [memMe.h, memYou.h, fairYou.h, treeYou.h, ...fair.map((f) => f.h), ...far] });
+  const rv = sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, 0], t0: 0.7, speed: 4.8, R: 9, wobble: 1.0 }), cell: 5.0, flatOnly: pathStars, keepUp: [me.h], ignore: [fairYou.h, treeYou.h, ...fair.map((f) => f.h), ...far] });
   window.__dbg = { me, houses, sleepers, rv };
   H.start();
 }
@@ -541,4 +537,18 @@ function milkyWayArt() {
   const piece = P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3a4690'); const top = [], bot = []; for (let x = -w / 2; x <= w / 2; x += 1) { top.push([x, band(x) + 2.2]); bot.push([x, band(x) - 2.2]); } D.poly(g, [...top, ...bot.reverse()]);
     g.fillStyle = ink('#5b68b8', 'print'); for (let x = -w / 2 + 1; x < w / 2; x += 2.3) D.ell(g, x, band(x) + Math.sin(x * 1.7), 1.1, 0.7); }, { w: w + 1, h: 9.5, res: 20, name: 'milky way' });
   return withGlow(piece, (g) => { for (let x = -w / 2 + 0.5; x < w / 2; x += 0.7) { const y = band(x) + Math.sin(x * 3.1) * 1.6; g.globalAlpha = 0.35 + 0.4 * ((x * 7) % 1 + 1) % 1; D.ell(g, x, y, 0.12, 0.12); } }, 1);
+}
+/** the memory on the full moon: the two of them on a roof ridge sharing earphones, her hand up toward the moon */
+function moonMemoryArt() {
+  const ink0 = '#2a336e';
+  const piece = P2.drawnPiece((g, ink) => {
+    g.fillStyle = ink(ink0);
+    D.poly(g, [[-5.2, -4.6], [5.2, -4.6], [5.2, -4.0], [0, -3.2], [-5.2, -4.0]]);                                   // the roof ridge
+    const person = (x, you) => { D.ell(g, x, -0.6, 0.62, 0.66); if (you) D.ell(g, x - 0.18, -0.4, 0.7, 0.62);      // head (her hair)
+      D.poly(g, [[x - 0.8, -3.4], [x + 0.8, -3.4], [x + 0.6, -1.2], [x - 0.6, -1.2]]); };                            // body sitting on the ridge
+    person(-1.3, true); person(1.3, false);
+    D.poly(g, [[-1.95, -1.6], [-2.3, -1.5], [-2.9, 1.6], [-2.55, 1.75]]);                                            // her arm up to the moon
+    seg(g, [-0.9, -0.9], [0.9, -0.9], 0.12);
+  }, { w: 11, h: 7.2, name: 'moon memory' });
+  return withGlow(piece, (g) => { seg(g, [-0.9, -0.9], [0.9, -0.9], 0.12); starAt(g, 0, 0.6, 0.35); }, 1);
 }
