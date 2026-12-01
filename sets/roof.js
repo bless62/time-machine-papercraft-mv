@@ -104,7 +104,7 @@ export default async function roof(ctx) {
   put(H, vaneHead, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e9c46a'); D.poly(g, [[-0.6, 0], [0.4, 0], [0.55, 0.35], [0.35, 0.75], [0.1, 0.6], [-0.2, 0.75], [-0.7, 0.45]]); D.ell(g, 0.45, 0.62, 0.14, 0.14);
     g.fillStyle = ink('#e0766a'); D.poly(g, [[0.4, 0.78], [0.5, 0.95], [0.58, 0.76]]); seg(g, [-1.0, -0.1], [1.0, -0.1], 0.06); }, { w: 2.1, h: 1.1, name: 'rooster' }), { y: 0 });
   put(H, R, lightStringArt({ w: HW, h: 2.5, sag: 0.45, n: 11 }), { z: HD / 2 + 0.05 });
-  for (const [x, z, c] of [[2.15, -1.95, '#e0766a'], [-2.2, 1.5, '#f2c45a']]) put(H, R, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#4f8a6a'); D.ell(g, 0, 0.8, 0.45, 0.4); D.ell(g, -0.25, 0.55, 0.25, 0.25); D.ell(g, 0.25, 0.6, 0.25, 0.25);
+  for (const [x, z, c] of [[2.15, -1.95, '#e0766a'], [0.55, -1.95, '#f2c45a']]) put(H, R, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#4f8a6a'); D.ell(g, 0, 0.8, 0.45, 0.4); D.ell(g, -0.25, 0.55, 0.25, 0.25); D.ell(g, 0.25, 0.6, 0.25, 0.25);
     g.fillStyle = ink(c, 'print'); for (const [a, b] of [[-0.2, 0.9], [0.15, 0.75], [0.05, 1.05]]) D.ell(g, a, b, 0.08, 0.08); g.fillStyle = ink('#c7785a'); D.poly(g, [[-0.3, 0], [0.3, 0], [0.38, 0.45], [-0.38, 0.45]]); }, { w: 1.0, h: 1.25, name: 'pot' }), { x, z });
   // the blanket (its far half folds over until he spreads it), two cushions, his and her (with a star)
   const BL = [-1.2, 0.95], blanket = new THREE.Group(); blanket.position.set(BL[0], 0.02, BL[1]); R.add(blanket);
@@ -231,7 +231,7 @@ export default async function roof(ctx) {
   { const L = Math.hypot(TREE[0] - CORNER[0], TREE[1] - CORNER[1]) - 3; for (let s = 7.2, i = 0; s < L; s += 1.75, i++) { const [x, z] = along(s); pathStars.push(popup(...withGlow(K.starArt(0.55, { standing: true, col: '#f8dc8a', inner: '#fff2c8' }), (g) => { g.globalAlpha = 0.7; g.beginPath(); starPts(0.55, { standing: true }).forEach(([px, py], q) => (q ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); g.fill(); }), { x: x + (i % 2 ? 0.35 : -0.35), z, res: 2, level: true })); } }
   // the moon on its stick behind the hills: four phase cards on a turning holder
   const moon = new THREE.Group(); moon.position.set(12, -70, -86); H.scene.add(moon);
-  { const stick = card(H, [rect(0.9, 52), plainP('#3b3f66')]); moon.add(stick); }
+  { const stick = card(H, [rect(0.9, 52), plainP('#3b3f66')]); stick.position.z = -0.4; moon.add(stick); }
   const phaseHolder = new THREE.Group(); phaseHolder.position.y = 52; moon.add(phaseHolder);
   const MOON_R = 7.5, moonCol = '#f8e7a8';
   const moonPaint = (pts) => (P) => { base(P, moonCol, { k: 0.06, shadeAlpha: 0.2 }); P.layer((g) => { g.fillStyle = shade(moonCol, -0.12); for (const [x, y, s] of [[-0.3, 0.3, 0.16], [0.2, -0.35, 0.12], [-0.45, -0.3, 0.1], [0.35, 0.4, 0.08]]) D.ell(g, x * MOON_R, y * MOON_R, s * MOON_R, s * MOON_R); }, shade(moonCol, -0.12), { depth: 0.6 });
@@ -270,7 +270,7 @@ export default async function roof(ctx) {
   const treeYou = actor(H, 'you', { x: TREE[0] - 2.4, z: TREE[1] + 3.4, yaw: -2.4, seed: 760, scale: PS });
   for (const a of [fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
   const moonMem = new THREE.Group(); moonMem.position.z = 0.25; phaseHolder.add(moonMem);
-  moonMem.add(card(H, moonMemoryArt(), { ppu: 40, glow: 1.6 }));
+  { const mm = card(H, moonMemoryArt(), { ppu: 40, glow: 1.6 }); mm.scale.setScalar(1.15); moonMem.add(mm); }
   moonMem.rotation.y = PI / 2; moonMem.visible = false;
 
   // ---- 5. the fair of their first date (rises gold out of the street during the wish) ----------------------------------------
@@ -452,14 +452,14 @@ export default async function roof(ctx) {
     { t0: 4.6, t1: 8.6, a: { tgt: [-0.6, 4.5, 0.4], az: 6, pitch: 12, dist: 10 }, b: { tgt: [-0.6, 4.4, 0.3], az: 14, pitch: 12, dist: 8 }, ease: 'sine', focus: meAt(1.1), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
     { t0: 8.6, t1: 11.88, a: { tgt: [-0.6, 4.4, 0.3], az: 14, pitch: 12, dist: 8 }, b: { tgt: [0.2, 7.5, -0.6], az: 26, pitch: 20, dist: 12 }, ease: 'inout', focus: meAt(1.6), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
     // 2 the blanket, lying down, the empty cushion; the stars let down above the town
-    { t0: 11.88, t1: 15.5, a: { tgt: [0.2, 7.5, -0.6], az: 26, pitch: 20, dist: 12 }, b: { tgt: [-1.2, 7.2, -0.4], az: 44, pitch: 26, dist: 11 }, ease: 'sine', focus: meAt(0.6), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
+    { t0: 11.88, t1: 15.5, a: { tgt: [0.2, 7.5, -0.6], az: 26, pitch: 20, dist: 12 }, b: { tgt: [-1.3, 7.0, -0.3], az: 40, pitch: 38, dist: 10 }, ease: 'sine', focus: meAt(0.6), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     // 3 the moon rises behind him; the photo against it; the gold memory of the two of them beside him
-    { t0: 15.5, t1: 17.94, a: { tgt: [-1.3, 9.6, -4], az: -10, pitch: 5, dist: 15 }, b: { tgt: [-1.2, 9.7, -4.2], az: -7, pitch: 5, dist: 13 }, ease: 'sine', focus: meAt(1.4), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 11 } },
+    { t0: 15.5, t1: 17.94, a: { tgt: [-1.3, 9.6, -4], az: -10, pitch: 5, dist: 15 }, b: { tgt: [-1.2, 9.7, -4.2], az: -7, pitch: 5, dist: 13 }, ease: 'sine', focus: (T) => (T > 16.0 && T < 17.75 ? [12, 24, -86] : [me.x, RF + 1.0, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 11 } },
     // 4 to the back corner, the star steps; then back along the star path to the lone tree and her
     { t0: 17.94, t1: 21.0, a: { tgt: [0.0, 7.6, -1.4], az: -58, pitch: 16, dist: 13 }, b: { tgt: [1.8, 7.5, -2.4], az: -48, pitch: 14, dist: 14 }, ease: 'sine', focus: meAt(1.6), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
     { t0: 21.0, t1: 23.98, a: { tgt: [6, 5, -9], az: -42, pitch: 20, dist: 26 }, b: { tgt: [21, 2.8, -31], az: -34, pitch: 18, dist: 40 }, ease: 'inout', focus: (T) => (T < 22.0 ? [me.x, RF + 1.6, me.z] : [TREE[0] - 2.4, 2.2, TREE[1] + 3.4]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
     // 5 the nights go by: moon phases behind him, the calendar, the jars, his poses
-    { t0: 23.98, t1: 26.72, a: { tgt: [-1.5, 8.8, -1.6], az: -24, pitch: 4, dist: 12.5 }, b: { tgt: [-1.4, 8.8, -1.7], az: -20, pitch: 4, dist: 11.5 }, ease: 'sine', focus: [-1.6, RF + 1, -1.2], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
+    { t0: 23.98, t1: 26.72, a: { tgt: [-1.5, 9.8, -1.6], az: -24, pitch: 12, dist: 12.5 }, b: { tgt: [-1.4, 9.8, -1.7], az: -20, pitch: 12, dist: 11.5 }, ease: 'sine', focus: [-1.6, RF + 1, -1.2], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     // 6 the falling star, the run along the roof, the catch
     { t0: 26.72, t1: 29.6, a: { tgt: [-8, 13, -16], az: -16, pitch: 4, dist: 28 }, b: { tgt: [0.6, 7.8, -0.2], az: 26, pitch: 12, dist: 12 }, ease: 'inout', focus: () => (fall.visible ? [fall.position.x, fall.position.y, fall.position.z] : [me.x, RF + 2, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 12 } },
     // 7 the wish (close on him), then the street turns into the fair of their first date
@@ -540,7 +540,7 @@ function milkyWayArt() {
 }
 /** the memory on the full moon: the two of them on a roof ridge sharing earphones, her hand up toward the moon */
 function moonMemoryArt() {
-  const ink0 = '#2a336e';
+  const ink0 = '#1b2150';
   const piece = P2.drawnPiece((g, ink) => {
     g.fillStyle = ink(ink0);
     D.poly(g, [[-5.2, -4.6], [5.2, -4.6], [5.2, -4.0], [0, -3.2], [-5.2, -4.0]]);                                   // the roof ridge
