@@ -1,0 +1,14 @@
+{
+  "fps": 24,
+  "duration": 225.88,
+  "audio": "audio/song.mp3",
+  "instances": [
+    { "name": "town-night",   "set": "town",  "from": 0,      "to": 47.60 },
+    { "name": "dream-clock",  "set": "dream", "from": 47.60,  "to": 71.94 },
+    { "name": "lane",         "set": "lane",  "from": 71.94,  "to": 95.94 },
+    { "name": "lies",         "set": "lies",  "from": 95.94,  "to": 118.32 },
+    { "name": "dream-trip",   "set": "dream", "from": 118.32, "to": 141.95 },
+    { "name": "town-machine", "set": "town",  "from": 141.95, "to": 166.64 },
+    { "name": "town-dawn",    "set": "town",  "from": 166.64, "to": 225.88 }
+  ]
+}

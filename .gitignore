@@ -1,0 +1,14 @@
+# 依赖与缓存
+node_modules/
+__pycache__/
+*.pyc
+
+# 渲染产物
+out/
+frames/
+*.log
+
+# 歌曲音频与歌词转写（版权内容，只留在本机）
+audio/
+analysis/*.wav
+analysis/words.json

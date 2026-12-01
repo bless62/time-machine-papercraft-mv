@@ -1,0 +1,97 @@
+name: 云端渲染
+
+# 手动触发：把整片（或指定的段、帧、静帧）分给多台 GitHub 云服务器同时渲染，
+# 每台跑一个独立的 Chrome（tools/render.py），输出上传到一个草稿 Release（只有仓库成员能看到）。
+# 本机用 tools/cloud.py 触发、下载、无损拼接并混入音轨（音频不进仓库）。
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 草稿 Release 的标签名（存放输出）
+        required: true
+      jobs:
+        description: 同时开几台机器
+        default: '20'
+      tabs:
+        description: 每台机器开几个标签页
+        default: '2'
+      only:
+        description: 只渲这些段（逗号分隔，空 = 全部）
+        default: ''
+      frames:
+        description: 只渲这个全局帧范围，如 1320-1560（空 = 全部）
+        default: ''
+      spec:
+        description: 直接指定每台机器的队列（用 | 分隔机器）
+        default: ''
+      stills:
+        description: 只出静帧，如 town-night:3.2,10;lane:80
+        default: ''
+      query:
+        description: 页面参数
+        default: 'taps=28&bs=8&fs=14&msaa=2'
+      size:
+        description: 画面尺寸
+        default: '1920x1080'
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          m=$(python3 tools/plan.py --jobs "${{ inputs.jobs }}" --tabs "${{ inputs.tabs }}" --only "${{ inputs.only }}" \
+              --frames "${{ inputs.frames }}" --spec "${{ inputs.spec }}" --stills "${{ inputs.stills }}")
+          echo "$m"
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
+      - name: 建草稿 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ inputs.tag }}" --draft --title "${{ inputs.tag }}" --notes "云端渲染输出（草稿）" || true
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 机器信息
+        run: nproc; free -g | head -2; lscpu | grep 'Model name'; google-chrome --version
+      - name: 装依赖（three.js、Playwright、ffmpeg、片名字体）
+        run: |
+          npm ci --no-audit --no-fund
+          pip install -q playwright==1.65.2
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          # 片名用 Georgia；Linux 上用字宽相同的免费字体 Gelasio 代替
+          mkdir -p ~/.fonts ~/.config/fontconfig
+          curl -sSL -o ~/.fonts/Gelasio.ttf 'https://github.com/google/fonts/raw/main/ofl/gelasio/Gelasio%5Bwght%5D.ttf'
+          curl -sSL -o ~/.fonts/Gelasio-Italic.ttf 'https://github.com/google/fonts/raw/main/ofl/gelasio/Gelasio-Italic%5Bwght%5D.ttf'
+          printf '%s\n' '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>' \
+            '<alias binding="same"><family>Georgia</family><prefer><family>Gelasio</family></prefer></alias></fontconfig>' \
+            > ~/.config/fontconfig/fonts.conf
+          fc-cache -f > /dev/null; fc-match 'Georgia:italic'
+      - name: 渲染
+        run: |
+          mkdir -p cloud
+          if [ -n "${{ matrix.stills }}" ]; then
+            python tools/render.py --inst "${{ matrix.inst }}" --stills "${{ matrix.stills }}" --size "${{ inputs.size }}" \
+              --query "${{ inputs.query }}" --out "cloud/still_${{ matrix.inst }}" 2>&1 | tee "cloud/log_${{ matrix.id }}.txt"
+          else
+            python tools/render.py --queue "${{ matrix.spec }}" --size "${{ inputs.size }}" --query "${{ inputs.query }}" \
+              --out cloud/seg 2>&1 | tee "cloud/log_${{ matrix.id }}.txt"
+          fi
+      - name: 上传到草稿 Release
+        if: always()
+        run: gh release upload "${{ inputs.tag }}" cloud/* --clobber
