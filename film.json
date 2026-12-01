@@ -9,6 +9,6 @@
     { "name": "garden",       "set": "garden", "from": 95.94, "to": 118.32 },
     { "name": "dreamland",    "set": "dreamland", "from": 118.32, "to": 142.30 },
     { "name": "sleepless",    "set": "sleepless", "from": 142.30, "to": 166.64 },
-    { "name": "town-dawn",    "set": "town",  "from": 166.64, "to": 225.88 }
+    { "name": "dawn",         "set": "dawn",  "from": 166.64, "to": 225.88 }
   ]
 }
