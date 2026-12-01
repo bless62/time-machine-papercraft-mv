@@ -270,7 +270,7 @@ export default async function roof(ctx) {
   const treeYou = actor(H, 'you', { x: TREE[0] - 2.4, z: TREE[1] + 3.4, yaw: -2.4, seed: 760, scale: PS });
   for (const a of [fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
   const moonMem = new THREE.Group(); moonMem.position.z = 0.25; phaseHolder.add(moonMem);
-  { const mm = card(H, moonMemoryArt(), { ppu: 40, glow: 1.6 }); mm.scale.setScalar(1.15); moonMem.add(mm); }
+  { const mm = card(H, moonMemoryArt(), { ppu: 40, glow: 1.6 }); mm.scale.setScalar(1.15); mm.position.y = -4.8 * 1.15; moonMem.add(mm); }
   moonMem.rotation.y = PI / 2; moonMem.visible = false;
 
   // ---- 5. the fair of their first date (rises gold out of the street during the wish) ----------------------------------------
@@ -543,12 +543,12 @@ function moonMemoryArt() {
   const ink0 = '#1b2150';
   const piece = P2.drawnPiece((g, ink) => {
     g.fillStyle = ink(ink0);
-    D.poly(g, [[-5.2, -4.6], [5.2, -4.6], [5.2, -4.0], [0, -3.2], [-5.2, -4.0]]);                                   // the roof ridge
-    const person = (x, you) => { D.ell(g, x, -0.6, 0.62, 0.66); if (you) D.ell(g, x - 0.18, -0.4, 0.7, 0.62);      // head (her hair)
-      D.poly(g, [[x - 0.8, -3.4], [x + 0.8, -3.4], [x + 0.6, -1.2], [x - 0.6, -1.2]]); };                            // body sitting on the ridge
+    D.poly(g, [[-5.2, 0.20], [5.2, 0.20], [5.2, 0.80], [0, 1.60], [-5.2, 0.80]]);                                   // the roof ridge
+    const person = (x, you) => { D.ell(g, x, 4.2, 0.62, 0.66); if (you) D.ell(g, x - 0.18, 4.4, 0.7, 0.62);      // head (her hair)
+      D.poly(g, [[x - 0.8, 1.4], [x + 0.8, 1.4], [x + 0.6, 3.6], [x - 0.6, 3.6]]); };                            // body sitting on the ridge
     person(-1.3, true); person(1.3, false);
-    D.poly(g, [[-1.95, -1.6], [-2.3, -1.5], [-2.9, 1.6], [-2.55, 1.75]]);                                            // her arm up to the moon
-    seg(g, [-0.9, -0.9], [0.9, -0.9], 0.12);
+    D.poly(g, [[-1.95, 3.20], [-2.3, 3.30], [-2.9, 6.40], [-2.55, 6.55]]);                                            // her arm up to the moon
+    seg(g, [-0.9, 3.90], [0.9, 3.90], 0.12);
   }, { w: 11, h: 7.2, name: 'moon memory' });
-  return withGlow(piece, (g) => { seg(g, [-0.9, -0.9], [0.9, -0.9], 0.12); starAt(g, 0, 0.6, 0.35); }, 1);
+  return withGlow(piece, (g) => { seg(g, [-0.9, 3.90], [0.9, 3.90], 0.12); starAt(g, 0, 5.4, 0.35); }, 1);
 }
