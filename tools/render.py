@@ -51,8 +51,14 @@ async def open_page(browser, url, w, h, tag):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: (m.type == 'error') and print(f'[{tag}] console.error: {m.text[:300]}', flush=True))
     t0 = time.time()
+    print(f'[{tag}] loading {url.split("?", 1)[-1]}', flush=True)
     await page.goto(url)
-    await page.wait_for_function('window.__papercraft && window.__papercraft.ready', timeout=1800000, polling=250)
+    while True:   # report every minute while the set builds (a cloud log is the only window into a slow build)
+        try:
+            await page.wait_for_function('window.__papercraft && window.__papercraft.ready', timeout=60000, polling=250); break
+        except Exception:
+            if time.time() - t0 > 1800: raise
+            print(f'[{tag}] still building after {time.time() - t0:.0f}s; errors so far: {errors[:3]}', flush=True)
     info = await page.evaluate(RENDERER)
     print(f'[{tag}] built in {time.time() - t0:.1f}s ({info["pieces"]} pieces, WebGL: {info["gl"]})', flush=True)
     if errors: print(f'[{tag}] PAGE ERRORS: {errors}', flush=True)

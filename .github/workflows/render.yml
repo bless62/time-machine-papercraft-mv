@@ -85,6 +85,8 @@ jobs:
       - name: 渲染
         run: |
           mkdir -p cloud
+          # 日志每分钟同步到草稿 Release 一次，渲染途中就能在本机看到进度
+          ( while sleep 60; do gh release upload "${{ inputs.tag }}" cloud/log_*.txt --clobber > /dev/null 2>&1 || true; done ) &
           if [ -n "${{ matrix.stills }}" ]; then
             python tools/render.py --inst "${{ matrix.inst }}" --stills "${{ matrix.stills }}" --size "${{ inputs.size }}" \
               --query "${{ inputs.query }}" --out "cloud/still_${{ matrix.inst }}" 2>&1 | tee "cloud/log_${{ matrix.id }}.txt"

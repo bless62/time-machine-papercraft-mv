@@ -15,7 +15,7 @@ WF = 'render.yml'
 
 
 def gh(*args, **kw):
-    return subprocess.run(['gh', *args], cwd=ROOT, check=True, text=True, capture_output=True, **kw).stdout
+    return subprocess.run(['gh', *args], cwd=ROOT, check=True, text=True, encoding='utf-8', errors='replace', capture_output=True, **kw).stdout
 
 
 def run(a):
