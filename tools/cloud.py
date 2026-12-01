@@ -22,7 +22,11 @@ def run(a):
     since = time.time()
     fields = {'tag': a.tag, 'jobs': a.jobs, 'tabs': a.tabs, 'only': a.only, 'frames': a.frames, 'spec': a.spec,
               'stills': a.stills, 'piece': a.piece, 'query': a.query, 'size': a.size, 'finish': 'true' if a.finish or a.finish_only else 'false', 'finish_only': 'true' if a.finish_only else 'false'}
-    args = ['workflow', 'run', WF]
+    # render the code of the branch we are on (it must be pushed): every session works on its own branch
+    branch = subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip() or 'main'
+    ahead = subprocess.run(['git', 'status', '-sb'], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()[0]
+    if '[ahead' in ahead: print(f'warning: {branch} has commits that are not pushed; the cloud renders what is on GitHub', flush=True)
+    args = ['workflow', 'run', WF, '--ref', branch]
     for k, v in fields.items(): args += ['-f', f'{k}={v}']
     gh(*args)
     rid = None
@@ -43,6 +47,15 @@ def run(a):
 
 def repo():
     return json.loads(gh('repo', 'view', '--json', 'nameWithOwner'))['nameWithOwner']
+
+
+def song():
+    """the song lives only in the main checkout (it is not in git): find it from any worktree"""
+    p = os.path.join(ROOT, FILM['audio'])
+    if os.path.exists(p): return p
+    common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    main = os.path.dirname(os.path.abspath(os.path.join(ROOT, common)))
+    return os.path.join(main, FILM['audio'])
 
 
 def fetch(a):
@@ -66,7 +79,7 @@ def fetch(a):
         start = float(open(os.path.join(d, 'final_start.txt')).read().strip() or 0)
         for f in finals:
             out = os.path.join(ROOT, 'out', f'cloud_{a.tag}_{f[6:]}')
-            subprocess.run([shutil.which('ffmpeg'), '-y', '-v', 'error', '-i', os.path.join(d, f), '-ss', f'{start:.4f}', '-i', os.path.join(ROOT, FILM['audio']),
+            subprocess.run([shutil.which('ffmpeg'), '-y', '-v', 'error', '-i', os.path.join(d, f), '-ss', f'{start:.4f}', '-i', song(),
                             '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], check=True)
             print('wrote', out)
         return
@@ -83,7 +96,7 @@ def fetch(a):
         shutil.copy(video, out)
     else:
         start = int(re.search(r'seg_(\d+)', os.path.basename(segs[0])).group(1)) / FILM['fps']
-        subprocess.run([shutil.which('ffmpeg'), '-y', '-v', 'error', '-i', video, '-ss', f'{start:.4f}', '-i', os.path.join(ROOT, FILM['audio']),
+        subprocess.run([shutil.which('ffmpeg'), '-y', '-v', 'error', '-i', video, '-ss', f'{start:.4f}', '-i', song(),
                         '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-shortest',
                         '-movflags', '+faststart', out], check=True)
     print(f'{len(segs)} segments, {total_f} frames -> {out}')
