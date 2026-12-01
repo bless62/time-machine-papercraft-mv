@@ -31,6 +31,12 @@ def inst_of(name):
     return round(i['from'] * FILM['fps']), round(i['to'] * FILM['fps'])
 
 
+def clock0(name):
+    """the global frame where an instance's page starts its clock: one second before the instance (the overlap the
+    transitions are cut from), so every piece and still of an instance runs the same simulation from the same start"""
+    return max(0, inst_of(name)[0] - FILM['fps'])
+
+
 GRAB = """(a) => {
   const P = window.__papercraft;
   if (a.seek !== null) { P.restart(); P.step(a.seek, a.fps); }
@@ -66,9 +72,9 @@ async def open_page(browser, url, w, h, tag):
 
 
 async def piece(browser, base, a, inst, f0, f1, tag, w, h):
-    F0, _ = inst_of(inst)
-    page, errors = await open_page(browser, f'{base}&inst={inst}', w, h, tag)
-    out = f'{a.out}_{f0:05d}.mp4'
+    F0 = clock0(inst); assert f0 >= F0, f'{inst}: piece starts before its clock ({f0} < {F0})'
+    page, errors = await open_page(browser, f'{base}&inst={inst}&f0={F0}', w, h, tag)
+    out = f'{a.out}_{f0:05d}_{inst}.mp4'   # sorted by first frame; the instance in the name (sections overlap for transitions)
     vf = 'scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p'
     cmd = [shutil.which('ffmpeg'), '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(a.fps), '-c:v', 'mjpeg', '-i', '-',
            '-vf', vf, '-c:v', 'libx264', '-preset', a.preset, '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-threads', '3',
@@ -96,8 +102,8 @@ async def queue(browser, base, a, items, tag, w, h):
 
 
 async def stills(browser, base, a, w, h):
-    page, errors = await open_page(browser, f'{base}&inst={a.inst}', w, h, 'stills')
-    F0, F1 = inst_of(a.inst); fps = FILM['fps']
+    F0 = clock0(a.inst); F1 = inst_of(a.inst)[1] + FILM['fps']; fps = FILM['fps']
+    page, errors = await open_page(browser, f'{base}&inst={a.inst}&f0={F0}', w, h, 'stills')
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
     for t in sorted(float(t) for t in a.stills.split(',')):
         t1 = time.time(); f = max(F0, min(F1 - 1, round(t * fps)))
