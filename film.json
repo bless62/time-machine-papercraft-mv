@@ -7,7 +7,7 @@
     { "name": "station",      "set": "station", "from": 47.60, "to": 71.94 },
     { "name": "album",        "set": "album", "from": 71.94,  "to": 95.94 },
     { "name": "garden",       "set": "garden", "from": 95.94, "to": 118.32 },
-    { "name": "dream-trip",   "set": "dream", "from": 118.32, "to": 141.95 },
+    { "name": "dreamland",    "set": "dreamland", "from": 118.32, "to": 142.30 },
     { "name": "town-machine", "set": "town",  "from": 141.95, "to": 166.64 },
     { "name": "town-dawn",    "set": "town",  "from": 166.64, "to": 225.88 }
   ]
