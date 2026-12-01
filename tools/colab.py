@@ -18,6 +18,22 @@ SESSIONS = os.path.expanduser('~/.config/colab-cli/sessions-time-machine.json')
 
 from colab_cli.cli import main  # noqa: E402  (after the patch, so every token read and write uses this entry)
 
+def release_orphans():
+    """Unassign this account's runtimes that our session file does not know (an assignment whose reply was lost to a
+    timeout keeps the account's one free GPU busy). Touches only this project's account and file."""
+    import json
+    from colab_cli.common import state
+    known = set()
+    if os.path.exists(SESSIONS):
+        try: known = {v.get('endpoint') for v in json.load(open(SESSIONS)).get('sessions', {}).values()}
+        except Exception: pass
+    for a in state.client.list_assignments():
+        if a.endpoint not in known:
+            print(f'[colab] releasing orphaned runtime {a.endpoint}'); state.client.unassign(a.endpoint)
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['release-orphans']:
+        release_orphans(); sys.exit(0)
     sys.argv = [sys.argv[0], '--config', SESSIONS, *sys.argv[1:]]
     sys.exit(main())

@@ -4,7 +4,7 @@
   "audio": "audio/song.mp3",
   "instances": [
     { "name": "roof",         "set": "roof",  "from": 0,      "to": 47.60 },
-    { "name": "dream-clock",  "set": "dream", "from": 47.60,  "to": 71.94 },
+    { "name": "station",      "set": "station", "from": 47.60, "to": 71.94 },
     { "name": "lane",         "set": "lane",  "from": 71.94,  "to": 95.94 },
     { "name": "lies",         "set": "lies",  "from": 95.94,  "to": 118.32 },
     { "name": "dream-trip",   "set": "dream", "from": 118.32, "to": 141.95 },
