@@ -12,6 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
 ap.add_argument('--lyrics', default=r'D:\Music\time machine歌词.txt'); ap.add_argument('--out', default='out/lyrics.ass')
 ap.add_argument('--secret', action='store_true', help='also store it as the repository secret LYRICS_ASS')
+ap.add_argument('--en', default='Quicksand', help='English font'); ap.add_argument('--en-bold', type=int, default=1)
+ap.add_argument('--cn', default='ZCOOL KuaiLe', help='Chinese font')
 a = ap.parse_args()
 
 raw = [l.strip().rstrip('，,').strip() for l in io.open(a.lyrics, encoding='utf-8').read().split('\n') if l.strip()]
@@ -44,7 +46,9 @@ def ts(t):
     t = max(0, t); h = int(t // 3600); m = int(t % 3600 // 60); s = t % 60
     return f'{h}:{m:02d}:{s:05.2f}'
 
-head = """[Script Info]
+# every line sits at the same place, a little below the lower third (tools/font_preview.py uses the same numbers)
+EN_Y, CN_Y, EN_SIZE, CN_SIZE = 860, 936, 72, 66
+head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920
 PlayResY: 1080
@@ -53,10 +57,10 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: EN,Quicksand,58,&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,-1,0,0,0,100,100,0.5,0,1,2.6,1.6,2,80,80,112,1
-Style: CN,ZCOOL KuaiLe,54,&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,0,0,0,0,100,100,2,0,1,2.4,1.4,2,80,80,50,1
-Style: TITLE,Quicksand,150,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,-1,0,0,0,100,100,1,0,1,4,3,5,80,80,0,1
-Style: ARTIST,Quicksand,56,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,0,0,0,0,100,100,6,0,1,2.6,2,5,80,80,0,1
+Style: EN,{a.en},{EN_SIZE},&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,{-1 if a.en_bold else 0},0,0,0,100,100,1,0,1,3,1.8,5,0,0,0,1
+Style: CN,{a.cn},{CN_SIZE},&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,0,0,0,0,100,100,3,0,1,2.8,1.6,5,0,0,0,1
+Style: TITLE,{a.en},156,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,{-1 if a.en_bold else 0},0,0,0,100,100,1,0,1,4,3,5,80,80,0,1
+Style: ARTIST,{a.en},60,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,0,0,0,0,100,100,4,0,1,2.6,2,5,80,80,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -68,8 +72,9 @@ ev.append(f'Dialogue: 1,{ts(1.6)},{ts(9.6)},ARTIST,,0,0,0,,{{\\fad(900,700)\\pos
 for n, ((e, c), (t0, t1)) in enumerate(zip(pairs, times)):
     nxt = times[n + 1][0] if n + 1 < len(times) else t1 + 3
     s0, s1 = t0 - 0.2, min(max(t1 + 1.1, t0 + 2.2), nxt - 0.12)
-    # one event, two lines: the English always above the Chinese (two events can trade places when they collide)
-    ev.append(f'Dialogue: 0,{ts(s0)},{ts(s1)},CN,,0,0,0,,{{\\rEN\\fad(260,320)\\blur0.9}}{e}\\N{{\\rCN\\fad(260,320)\\blur0.9}}{c}')
+    # two lines pinned at fixed places (\pos: never moved by collision handling): English above, Chinese below
+    ev.append(f'Dialogue: 0,{ts(s0)},{ts(s1)},EN,,0,0,0,,{{\\pos(960,{EN_Y})\\fad(260,320)\\blur0.9}}{e}')
+    ev.append(f'Dialogue: 0,{ts(s0)},{ts(s1)},CN,,0,0,0,,{{\\pos(960,{CN_Y})\\fad(260,320)\\blur0.9}}{c}')
 ass = head + '\n'.join(ev) + '\n'
 out = os.path.join(ROOT, a.out); os.makedirs(os.path.dirname(out), exist_ok=True)
 io.open(out, 'w', encoding='utf-8', newline='\n').write(ass)
