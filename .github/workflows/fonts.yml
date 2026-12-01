@@ -1,7 +1,7 @@
 name: 字幕字体对比
 
-# 手动触发：在一帧成片画面上，用几组候选字体排出字幕样张（示例文字，不是歌词），
-# 并检查每款中文字体是否收全了歌词里用到的字（只在日志里报数量），样张放进草稿 Release。
+# 手动触发：把几组候选字体按成片里真实的字号和位置排在一帧画面上（示例文字，不是歌词），2x2 拼成一张样张；
+# 并检查每款中文字体是否收全了歌词里用到的字（只在日志里报数量）。样张放进草稿 Release。
 on:
   workflow_dispatch:
     inputs:
@@ -9,11 +9,14 @@ on:
         description: 存放样张的草稿 Release
         required: true
       frame_from:
-        description: 取背景画面的草稿 Release（里面要有 final_1080.mp4）
-        default: 'roofv2'
-      at:
-        description: 取第几秒的画面
-        default: '17'
+        description: 取背景画面的草稿 Release
+        default: 'roofv3'
+      seg:
+        description: 用作背景的片段文件名（片段里没有字幕）
+        default: 'seg_00580.mp4'
+      options:
+        description: 要排的选项字母（tools/font_preview.py 里定义）
+        default: 'EFGH'
 
 permissions:
   contents: write
@@ -31,8 +34,8 @@ jobs:
           pip install -q fonttools
           mkdir -p fonts && cd fonts
           base=https://github.com/google/fonts/raw/main/ofl
-          for f in quicksand/Quicksand%5Bwght%5D.ttf zcoolkuaile/ZCOOLKuaiLe-Regular.ttf patrickhand/PatrickHand-Regular.ttf mashanzheng/MaShanZheng-Regular.ttf \
-                   playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf nunito/Nunito%5Bwght%5D.ttf longcang/LongCang-Regular.ttf; do
+          for f in quicksand/Quicksand%5Bwght%5D.ttf pacifico/Pacifico-Regular.ttf zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf courgette/Courgette-Regular.ttf \
+                   mashanzheng/MaShanZheng-Regular.ttf caveatbrush/CaveatBrush-Regular.ttf zhimangxing/ZhiMangXing-Regular.ttf kalam/Kalam-Bold.ttf longcang/LongCang-Regular.ttf; do
             curl -sSL -O "$base/$f"
           done
           ls -la
@@ -43,21 +46,24 @@ jobs:
         run: |
           echo "$LYRICS_ASS" | base64 -d > lyrics.ass
           python3 - <<'PY'
-          import glob, re
+          import glob
           from fontTools.ttLib import TTFont
           txt = open('lyrics.ass', encoding='utf-8').read()
           chars = sorted({c for c in txt if '一' <= c <= '鿿'})
           for f in sorted(glob.glob('fonts/*.ttf')):
               cmap = TTFont(f).getBestCmap()
-              miss = sum(1 for c in chars if ord(c) not in cmap)
-              print(f'{f}: {len(chars)} Chinese characters in the lyrics, {miss} missing')
+              print(f'{f}: {len(chars)} Chinese characters in the lyrics, {sum(1 for c in chars if ord(c) not in cmap)} missing')
           PY
       - name: 排样张
         run: |
-          gh release download "${{ inputs.frame_from }}" -p final_1080.mp4 -D bg
-          ffmpeg -v error -y -ss "${{ inputs.at }}" -i bg/final_1080.mp4 -frames:v 1 bg.png
-          python3 tools/font_preview.py > preview.ass
-          ffmpeg -v error -y -loop 1 -i bg.png -vf "subtitles=preview.ass:fontsdir=fonts" -frames:v 1 preview.png
-          mkdir -p cloud && cp preview.png cloud/font_preview.png
+          gh release download "${{ inputs.frame_from }}" -p "${{ inputs.seg }}" -D bg
+          ffmpeg -v error -y -i "bg/${{ inputs.seg }}" -frames:v 1 bg.png
+          opts="${{ inputs.options }}"; files=""
+          for (( i=0; i<${#opts}; i++ )); do L=${opts:$i:1}
+            python3 tools/font_preview.py "$L" > "p_$L.ass"
+            ffmpeg -v error -y -loop 1 -i bg.png -vf "subtitles=p_$L.ass:fontsdir=fonts" -frames:v 1 "p_$L.png"; files="$files -i p_$L.png"
+          done
+          ffmpeg -v error -y $files -filter_complex "[0]scale=960:540[a];[1]scale=960:540[b];[2]scale=960:540[c];[3]scale=960:540[d];[a][b]hstack[t];[c][d]hstack[u];[t][u]vstack" grid.png
+          mkdir -p cloud && cp grid.png cloud/font_grid.png && cp p_*.png cloud/
           gh release create "${{ inputs.tag }}" --draft --title "${{ inputs.tag }}" --notes "字幕字体样张" || true
-          gh release upload "${{ inputs.tag }}" cloud/font_preview.png --clobber
+          gh release upload "${{ inputs.tag }}" cloud/* --clobber
