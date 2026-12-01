@@ -322,38 +322,38 @@ export default async function roof(ctx) {
     [44.8, [-0.2, AT, 0.7, PI * 2]], [47.6, [-0.2, AT, 0.7, PI * 2]],
   ], 'inout');
   const WALKS = [[8.0, 9.1], [11.4, 13.6], [18.0, 21.0], [23.98, 24.5], [27.5, 28.9], [35.6, 36.0]];
-  const SIT = POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.5, 0.5], head: [0.1, 0] });
+  const SIT = POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 0.5], head: [0.1, 0] });
   const dPose = track([
-    [0, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.3, 0.2], lean: 0.2, head: [0.3, -0.4], twist: -0.3 })],
-    [4.8, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.3, 0.9], spread: [0, -0.3], lean: 0.35, head: [0.45, -0.5], twist: -0.5 })],   // reaching into the box
-    [6.0, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.3, 1.2], spread: [0, -0.4], lean: 0.4, head: [0.5, -0.5], twist: -0.55 })],
-    [6.8, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.6, 1.35], lean: 0.1, head: [0.45, 0], twist: 0 })],                            // the photo in front of him
-    [7.6, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.6, 1.3], lean: 0.12, head: [0.5, 0.15], twist: 0 })],
+    [0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.2], lean: 0.2, head: [0.3, -0.4], twist: -0.3 })],
+    [4.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.9], spread: [0, -0.3], lean: 0.35, head: [0.45, -0.5], twist: -0.5 })],   // reaching into the box
+    [6.0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 1.2], spread: [0, -0.4], lean: 0.4, head: [0.5, -0.5], twist: -0.55 })],
+    [6.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.6, 1.35], lean: 0.1, head: [0.45, 0], twist: 0 })],                            // the photo in front of him
+    [7.6, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.6, 1.3], lean: 0.12, head: [0.5, 0.15], twist: 0 })],
     [8.0, POSE({ arms: [0.2, 0.3], head: [0.1, 0] })],
     [9.1, POSE({ arms: [0.2, 0.2], head: [-0.2, 0] })], [9.4, POSE({ arms: [2.6, 2.2], legs: [0.6, 0], head: [-0.35, 0] })],                // climbing
     [10.1, POSE({ arms: [2.2, 2.7], legs: [0, 0.6], head: [-0.35, 0] })], [10.9, POSE({ arms: [2.6, 2.2], legs: [0.5, 0], head: [-0.2, 0] })],
     [11.4, POSE({ arms: [0.3, 0.3] })],
-    [13.6, POSE({ arms: [1.2, 1.2], lean: 0.6, head: [0.4, 0] })], [14.1, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], head: [0.1, 0] })],
+    [13.6, POSE({ arms: [1.2, 1.2], lean: 0.6, head: [0.4, 0] })], [14.1, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 0.4], head: [0.1, 0] })],
     [14.6, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, 0] })], [15.1, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, -0.7] })],   // looks at the empty cushion
     [15.5, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, 0] })],
-    [16.1, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.5, 1.2], lean: 0.05, head: [0.1, 0] })], [16.7, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.5, 2.5], lean: -0.1, head: [-0.45, 0] })],   // the photo held up to the moon
-    [17.8, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.5, 2.5], lean: -0.1, head: [-0.45, 0.1] })],
+    [16.1, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 1.2], lean: 0.05, head: [0.1, 0] })], [16.7, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 2.5], lean: -0.1, head: [-0.45, 0] })],   // the photo held up to the moon
+    [17.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 2.5], lean: -0.1, head: [-0.45, 0.1] })],
     [18.4, POSE({ arms: [0.3, 0.3], head: [-0.1, 0] })], [21.0, POSE({ arms: [0.3, 0.3], head: [-0.1, 0] })],
     [21.6, POSE({ arms: [0.3, 1.55], lean: 0.25, head: [-0.1, 0] })], [23.0, POSE({ arms: [0.3, 1.6], lean: 0.3, head: [-0.05, 0.1] })], [23.98, POSE({ arms: [0.3, 1.5], lean: 0.25, head: [0, 0] })],
-    [24.5, POSE({ sit: 1, legs: [1.0, 1.0], arms: [1.3, 1.3], spread: [-0.3, -0.3], lean: 0.35, head: [0.25, 0] })],               // night 1: hugging his knees
-    [24.95, POSE({ sit: 1, legs: [1.0, 1.0], arms: [1.3, 1.3], spread: [-0.3, -0.3], lean: 0.35, head: [0.1, 0.2] })],
+    [24.5, POSE({ sit: 1, legs: [0.35, 0.35], lspread: [0.75, 0.75], arms: [1.3, 1.3], spread: [-0.3, -0.3], lean: 0.35, head: [0.25, 0] })],               // night 1: hugging his knees
+    [24.95, POSE({ sit: 1, legs: [0.35, 0.35], lspread: [0.75, 0.75], arms: [1.3, 1.3], spread: [-0.3, -0.3], lean: 0.35, head: [0.1, 0.2] })],
     [25.2, POSE({ lie: 1, arms: [1.6, 1.7], legs: [0, 0], head: [-0.6, 0] })],                                                  // night 2: (on his back) holding the photo up
     [25.65, POSE({ lie: 1, arms: [1.7, 1.6], head: [-0.5, 0.1] })],
-    [25.9, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.25, head: [0.5, 0] })],            // night 3: dozing in the blanket
-    [26.3, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.3, head: [0.7, 0.1] })],
-    [26.72, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.32, head: [0.75, 0.1] })],
-    [27.0, POSE({ sit: 1, legs: [1.45, 1.35], arms: [0.4, 0.4], lean: -0.05, head: [-0.45, 0.3] })], [27.5, POSE({ arms: [0.3, 0.3], head: [-0.4, 0.3] })],   // startled, up
+    [25.9, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.25, head: [0.5, 0] })],            // night 3: dozing in the blanket
+    [26.3, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.3, head: [0.7, 0.1] })],
+    [26.72, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.32, head: [0.75, 0.1] })],
+    [27.0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 0.4], lean: -0.05, head: [-0.45, 0.3] })], [27.5, POSE({ arms: [0.3, 0.3], head: [-0.4, 0.3] })],   // startled, up
     [28.9, POSE({ arms: [1.6, 1.6], spread: [0.4, 0.4], head: [-0.5, 0] })], [29.3, POSE({ arms: [2.7, 2.7], spread: [0.1, 0.1], head: [-0.6, 0], y: 0.15 })],   // arms open, the catch
     [29.8, POSE({ arms: [1.0, 1.1], spread: [-0.35, -0.35], head: [0.2, 0] })], [30.5, POSE({ arms: [0.95, 1.05], spread: [-0.42, -0.42], head: [0.45, 0] })],   // star to his chest, eyes down: the wish
     [34.2, POSE({ arms: [0.95, 1.05], spread: [-0.42, -0.42], head: [0.42, 0.05] })], [34.9, POSE({ arms: [0.6, 0.7], spread: [-0.2, -0.2], head: [0.1, 0.4] })],
     [35.6, POSE({ arms: [0.4, 0.5], head: [0.05, 0.3] })], [36.2, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4] })],
     [36.8, POSE({ lie: 1, arms: [0.3, 2.9], spread: [0.4, -0.1] })], [40.4, POSE({ lie: 1, arms: [0.3, 2.9], spread: [0.4, -0.1] })], [41.2, POSE({ lie: 1, arms: [0.3, 0.4], spread: [0.4, 0.3] })],
-    [44.8, POSE({ sit: 1, legs: [0.9, 0.9], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.3, head: [0.35, 0] })], [47.6, POSE({ sit: 1, legs: [0.9, 0.9], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.32, head: [0.45, 0] })],
+    [44.8, POSE({ sit: 1, legs: [0.3, 0.3], lspread: [0.8, 0.8], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.3, head: [0.35, 0] })], [47.6, POSE({ sit: 1, legs: [0.3, 0.3], lspread: [0.8, 0.8], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.32, head: [0.45, 0] })],
   ], 'inout');
   const tracePose = (T) => { const s = Math.sin((T - 36.8) * 0.9) * 0.28, u = sstep(38.6, 39.6, T); return { spread: [0.4, lerp(-0.1 + s, -0.25, u)] }; };
   const hide = (a) => { a.h.reset(0); a.h.group.visible = false; }, show = (a) => { a.h.group.visible = true; a.h.reset(0); H.fold(a.h, true); };

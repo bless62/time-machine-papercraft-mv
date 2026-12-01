@@ -1,0 +1,63 @@
+name: 字幕字体对比
+
+# 手动触发：在一帧成片画面上，用几组候选字体排出字幕样张（示例文字，不是歌词），
+# 并检查每款中文字体是否收全了歌词里用到的字（只在日志里报数量），样张放进草稿 Release。
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 存放样张的草稿 Release
+        required: true
+      frame_from:
+        description: 取背景画面的草稿 Release（里面要有 final_1080.mp4）
+        default: 'roofv2'
+      at:
+        description: 取第几秒的画面
+        default: '17'
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 装 ffmpeg、fonttools 和候选字体
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          pip install -q fonttools
+          mkdir -p fonts && cd fonts
+          base=https://github.com/google/fonts/raw/main/ofl
+          for f in quicksand/Quicksand%5Bwght%5D.ttf zcoolkuaile/ZCOOLKuaiLe-Regular.ttf patrickhand/PatrickHand-Regular.ttf mashanzheng/MaShanZheng-Regular.ttf \
+                   playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf nunito/Nunito%5Bwght%5D.ttf longcang/LongCang-Regular.ttf; do
+            curl -sSL -O "$base/$f"
+          done
+          ls -la
+          mkdir -p ~/.fonts && cp *.ttf ~/.fonts/ && fc-cache -f > /dev/null
+      - name: 检查中文字体是否收全歌词用字
+        env:
+          LYRICS_ASS: ${{ secrets.LYRICS_ASS }}
+        run: |
+          echo "$LYRICS_ASS" | base64 -d > lyrics.ass
+          python3 - <<'PY'
+          import glob, re
+          from fontTools.ttLib import TTFont
+          txt = open('lyrics.ass', encoding='utf-8').read()
+          chars = sorted({c for c in txt if '一' <= c <= '鿿'})
+          for f in sorted(glob.glob('fonts/*.ttf')):
+              cmap = TTFont(f).getBestCmap()
+              miss = sum(1 for c in chars if ord(c) not in cmap)
+              print(f'{f}: {len(chars)} Chinese characters in the lyrics, {miss} missing')
+          PY
+      - name: 排样张
+        run: |
+          gh release download "${{ inputs.frame_from }}" -p final_1080.mp4 -D bg
+          ffmpeg -v error -y -ss "${{ inputs.at }}" -i bg/final_1080.mp4 -frames:v 1 bg.png
+          python3 tools/font_preview.py > preview.ass
+          ffmpeg -v error -y -loop 1 -i bg.png -vf "subtitles=preview.ass:fontsdir=fonts" -frames:v 1 preview.png
+          mkdir -p cloud && cp preview.png cloud/font_preview.png
+          gh release create "${{ inputs.tag }}" --draft --title "${{ inputs.tag }}" --notes "字幕字体样张" || true
+          gh release upload "${{ inputs.tag }}" cloud/font_preview.png --clobber

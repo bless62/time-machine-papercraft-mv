@@ -147,7 +147,7 @@ export function track(keys, ease = 'inout') {
   };
 }
 /** a pose record with every field the dolls take (so tracks can blend any two) */
-export const POSE = (o = {}) => ({ legs: [0, 0], arms: [0, 0], spread: [0, 0], lean: 0, head: [0, 0], sit: 0, lie: 0, y: 0, twist: 0, ...o });
+export const POSE = (o = {}) => ({ legs: [0, 0], lspread: [0, 0], arms: [0, 0], spread: [0, 0], lean: 0, head: [0, 0], sit: 0, lie: 0, y: 0, twist: 0, ...o });
 
 // ---- small print helpers (paint functions take the kit's P) -----------------------------------------------------
 export const { shade, mix, rgba } = P2;

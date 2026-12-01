@@ -143,8 +143,9 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
 
   // ---- poses ---------------------------------------------------------------------------------------------------
   const height = shoulderY + 0.9;
-  const pose = ({ legs: lg = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0 } = {}) => {
-    legs[0].rotation.x = -lg[0]; legs[1].rotation.x = -lg[1];          // + forward
+  const pose = ({ legs: lg = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0 } = {}) => {
+    // + forward; lspread swings a leg out sideways IN the card's plane (a flat puppet sitting cross-legged still shows its legs)
+    legs[0].rotation.set(-lg[0], 0, -lspread[0]); legs[1].rotation.set(-lg[1], 0, lspread[1]);
     arms[0].rotation.set(-am[0], 0, -spread[0]); arms[1].rotation.set(-am[1], 0, spread[1]);   // + forward / + out to the side
     body.rotation.set(lean, twist, 0);
     neck.rotation.set(head[0], head[1], 0);
