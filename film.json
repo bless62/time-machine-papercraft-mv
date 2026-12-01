@@ -5,7 +5,7 @@
   "instances": [
     { "name": "roof",         "set": "roof",  "from": 0,      "to": 47.60 },
     { "name": "station",      "set": "station", "from": 47.60, "to": 71.94 },
-    { "name": "lane",         "set": "lane",  "from": 71.94,  "to": 95.94 },
+    { "name": "album",        "set": "album", "from": 71.94,  "to": 95.94 },
     { "name": "lies",         "set": "lies",  "from": 95.94,  "to": 118.32 },
     { "name": "dream-trip",   "set": "dream", "from": 118.32, "to": 141.95 },
     { "name": "town-machine", "set": "town",  "from": 141.95, "to": 166.64 },
