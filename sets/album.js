@@ -151,8 +151,11 @@ export default async function album(ctx) {
     [94.4, POSE({ arms: [0.9, 0.9], spread: [-0.2, -0.2], lean: 0.5, head: [0.45, 0] })], [94.7, POSE({ arms: [1.2, 1.0], spread: [-0.1, 0.2], lean: 0.4, head: [0.45, 0.2] })],   // the tape across
     [95.0, POSE({ arms: [0.85, 0.85], spread: [-0.05, -0.05], lean: 0.05, head: [0.1, 0] })],
   ]);
-  const herPose = track([[77.4, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.3], head: [0, 0.3] })], [79.4, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 1.8], spread: [0.4, 0.3], head: [-0.4, 0.2] })],
-    [81.2, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 1.2], head: [-0.4, 0] })], [82.2, POSE({ arms: [1.8, 1.4], spread: [0.5, 0.5], head: [-0.3, 0] })]]);
+  // she sits on the blanket (its top a card's thickness above the grass: floor 0.09), knees drawn up, at its front edge
+  // clear of the tree's crossed crown
+  const SITB = { sit: 1, legs: [2.2, 2.15], knees: [1.3, 1.25], floor: 0.09 }, HER = [TREE[0] - 0.6, TREE[1] + 2.7];
+  const herPose = track([[77.4, POSE({ ...SITB, arms: [0.3, 0.3], head: [0, 0.3] })], [79.4, POSE({ ...SITB, arms: [0.5, 1.8], spread: [0.4, 0.3], head: [-0.4, 0.2] })],
+    [81.2, POSE({ ...SITB, arms: [0.5, 1.2], head: [-0.4, 0] })], [82.2, POSE({ floor: 0.09, arms: [1.8, 1.4], spread: [0.5, 0.5], head: [-0.3, 0] })]]);
   // the photos stir when touched, lie down when he lays them down, then go into the box
   const touch = [73.6, 74.9, 76.0], laydown = [93.8, 93.2, 92.6];
   at(F.FROM, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); her.h.reset(1); frame.reset(0); photos.forEach((p) => p.h.reset(0)); box.open(0.0); tape.visible = false; });
@@ -173,8 +176,8 @@ export default async function album(ctx) {
     const sv = T > 77.5 && T < 81.0; stringLine.visible = sv;
     if (sv) { const a = hand, b = kite.position, mid = a.clone().add(b).multiplyScalar(0.5); stringLine.position.copy(mid); stringLine.scale.set(1, a.distanceTo(b), 1); stringLine.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); }
     her.h.group.visible = T > 77.0 && T < 86.5;
-    if (T < 82.3) { her.place(TREE[0] - 1.0, TREE[1] + 1.8, -0.5, 0); her.pose(herPose(T)); her.h.group.rotation.set(0, -0.5, 0); }
-    else { const u = T - 82.3; her.place(TREE[0] - 1.0 + u * 2.2, TREE[1] + 1.8 - u * 1.4, -0.5 + u * 1.6, u * 1.9 + u * u * 0.4); her.pose(POSE({ arms: [2.2, 2.0], spread: [0.6, 0.6], legs: [0.3, -0.2] })); her.h.group.rotation.set(u * 1.3, -0.5 + u * 1.6, Math.sin(u * 3) * 0.6); }
+    if (T < 82.3) { her.place(HER[0], HER[1], -0.5, 0); her.pose(herPose(T)); her.h.group.rotation.set(0, -0.5, 0); }
+    else { const u = T - 82.3; her.place(HER[0] + u * 2.2, HER[1] - u * 1.4, -0.5 + u * 1.6, u * 1.9 + u * u * 0.4); her.pose(POSE({ arms: [2.2, 2.0], spread: [0.6, 0.6], legs: [0.3, -0.2] })); her.h.group.rotation.set(u * 1.3, -0.5 + u * 1.6, Math.sin(u * 3) * 0.6); }
     // the leaves fly UP while he reaches (nothing falls back down)
     leaves.forEach((m, i) => { const t0 = 84.6 + (i % 13) * 0.3, u = clamp01((T - t0) / 4.2); m.visible = T > t0 && T < t0 + 4.2 && T < 89.8;
       if (m.visible) { const sx = HILL[0] - 6 + (i * 1.73) % 10, sz = HILL[1] + 2 + (i * 0.91) % 6; m.position.set(sx + Math.sin(u * 5 + i) * 0.8 + u * 2, 0.3 + u * (9 + (i % 4) * 2), sz - u * 2); m.rotation.set(T * 2 + i, T * 1.3 + i, T * 1.7); } });
