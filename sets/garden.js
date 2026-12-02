@@ -1,24 +1,30 @@
 /*
- * SECTION 4 · THE GARDEN OF PROMISES (95.94 - 118.32 s, storyboard v5 scenes 17-20). A memory at sunset, then rain.
- * Through the rose arch she takes his hand into a garden too beautiful to be true: rose arches, lanterns, a fountain,
- * a "forever" sign; she slips a paper ring on his finger and they carve their initials into a tree. The camera circles
- * behind: every piece is a theatre flat, kraft paper propped on taped braces; the sign has a price tag on its back. It
- * starts to rain; she opens her umbrella and walks away. He runs after her; the flats topple like dominoes across his
- * way; he shoulders one, cannot hold it, goes down on one knee, and her umbrella is gone in the rain. Alone, he finds the
- * sunny garden still in a puddle with her laughing in it; he reaches in and the ripples break it. He gets up and walks
- * on as the rain thickens into a curtain (the cut into section 5, his room).
+ * SECTION 4 · THE GARDEN OF PROMISES (95.94 - 118.32 s, storyboard v5 scenes 17-20), rewritten. Sunset, then rain.
+ * 17  He comes through the rose gate into a garden too lovely to be true; she is waiting and takes his hand. They go
+ *     round either side of the swing in the white gazebo and sit down together under its "forever" sign; she slips a
+ *     paper ring on his finger. They swing, laughing.
+ * 18  The camera goes round behind: the roses, the lanterns, the hedges and the sunset are painted flats on kraft-paper
+ *     backs and taped braces; the sign has a price tag on its back. It starts to rain. She gets up, opens her umbrella
+ *     and walks away north through the gate; he stays on the swing with the ring.
+ * 19  He runs after her. The painted flats along her way fall flat one after another, away from him; the gate goes
+ *     down in front of him; her umbrella is lost in the rain. He stops and sinks down on his heels.
+ * 20  In the puddle at his side the garden is still sunny and the two of them are still on the swing. He reaches into
+ *     it; the ripples break the picture. He gets up and walks off into the rain (into section 5).
  *
- * LAYOUT  the path from the entrance arch (0, 12) back past two more arches to the fountain (0, -2) and on to the back
- *         gate (0, -18); the carving tree at (-5, 2); the flats in rows on both sides; the puddle at (1.5, 6).
+ * LAYOUT  the gazebo at (0, 1.5) facing south (+z, the camera's side), its swing across it; the gate at (0, -6); the
+ *         painted flats in rows behind the gazebo (z -3.2, -9, -13) always more than 2.2 from the path (x = 0); the
+ *         painted sky at z -24. Nobody walks through anything: the two of them pass the swing on its open sides.
  */
 import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { prismFold } from 'papercraft/lib/paperkit-3d.js';
-import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, printText, circlePts, clearView } from '../mv/core.js';
+import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, printText } from '../mv/core.js';
 import * as K from '../mv/props.js';
 import { actor } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
-import { D, card, withGlow, rect, seg, starAt, plainP, put, lay } from '../mv/kit.js';
+import { D, card, withGlow, rect, seg, starAt, plainP } from '../mv/kit.js';
+import { gable } from '../mv/town.js';
+import { memoryPicture } from '../mv/memories.js';
 
 const PI = Math.PI;
 
@@ -35,168 +41,192 @@ export default async function garden(ctx) {
     lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12, greenDesat: 0, aoTint: '#7a4a5a', haze: '#eeb4a4' }, moods, mood: 'sunset', autoOpen: false, roam: true, crossTurn: 40 });
   const F = film(H, ctx);
   const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: 1, ...o });
-  const PATH = [[0, -18], [0, -12], [0, -6], [0, -1], [0, 4], [0, 10], [0, 16]], path = P2.pathLine(PATH);
-  const FOUNTAIN = [0, 3.6, 3.0], TREE = [-5.4, -1.0], PUDDLE = [2.6, 9.4];
+  const GAZ = [0, 1.5], GATE = [0, -6], SEAT_Y = 0.7, PUDDLE = [0.85, -4.75];
+  const PATH = [[0, -26], [0, -16], [0, -6], [0, -1], [0, 4]];
 
-  // ---- the printed ground: lawns, a gravel path, flower borders, the fountain basin's ring -----------------------------
+  // ---- the printed ground: lawn, the gravel path north to the gate, flower borders, the gazebo's paving -----------------
   const sheet = H.printGround(({ g, ppu, X, Z, rnd, washes, torn, bandOf, drifts }) => {
     washes(['#b4c493', '#bccb9c', '#aebf8c', '#c2d0a2', '#b0c18f']);
     const ring = (cx, cz, r) => Array.from({ length: 44 }, (_, i) => { const a = i / 44 * PI * 2; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; });
-    torn(bandOf(PATH, 1.7), '#e9dcc6'); torn(ring(FOUNTAIN[0], FOUNTAIN[1], FOUNTAIN[2] + 2.2), '#e9dcc6');
-    for (const sx of [-1, 1]) torn(bandOf(PATH.map(([x, z]) => [x + sx * 2.6, z]), 0.7), '#d98a96', 'rgba(255,230,230,0.4)');
-    for (let i = 0; i < 120; i++) { const x = (rnd() - 0.5) * 6.4, z = -18 + rnd() * 34; g.fillStyle = ['#f6d36a', '#fbf3e6', '#f2a9b6'][i % 3]; g.beginPath(); g.arc(X(x), Z(z), 2.2, 0, 7); g.fill(); }
+    torn(bandOf(PATH, 1.5), '#e9dcc6'); torn(ring(GAZ[0], GAZ[1], 3.2), '#e9dcc6');
+    for (const sx of [-1, 1]) torn(bandOf(PATH.map(([x, z]) => [x + sx * 2.0, z]).slice(0, 4), 0.5), '#d98a96', 'rgba(255,230,230,0.4)');
+    for (let i = 0; i < 140; i++) { const x = (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd() * 9), z = -20 + rnd() * 30; g.fillStyle = ['#f6d36a', '#fbf3e6', '#f2a9b6'][i % 3]; g.beginPath(); g.arc(X(x), Z(z), 2.2, 0, 7); g.fill(); }
     drifts((x, y) => { g.strokeStyle = `rgba(${rnd() < 0.5 ? '120,150,90' : '100,130,80'},0.7)`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 3, y - 5 - rnd() * 4); g.stroke(); }, { n: 12000 });
   });
 
-  // ---- 1. the flats: every piece of the garden is a theatre flat with a kraft back, taped braces behind ------------------
+  // ---- 1. the painted flats: a front print on a kraft back, a taped brace behind (the "too beautiful" garden) -----------
   const flats = [];
-  const flat = (piece, x, z, { yaw = 0, s = 1, res = 1.2, brace = true, tag = null } = {}) => {
-    const g = new THREE.Group(); const front = card(H, piece, { ppu: 50 * res, back: 'kraft' }); front.scale.setScalar(s); g.add(front);
-    if (brace) {   // a triangular brace behind, and tape strips
-      const bb = P2.bbox(piece[0]), hh = (bb.y1 - bb.y0) * s * 0.7;
-      const br = card(H, [[[0, 0], [hh * 0.55, 0], [0, hh]], plainP('#c9a879')], { ppu: 30, back: 'kraft' }); br.rotation.y = PI / 2; br.position.set(0, 0, -0.05); g.add(br);
-      for (const y of [hh * 0.3, hh * 0.75]) { const t = card(H, [rect(0.5, 0.18, -0.25, 0), plainP('#e8d8b0')], { ppu: 60 }); t.position.set(0.12, y, -0.07); t.rotation.y = PI; g.add(t); }
+  const flat = (piece, x, z, { yaw = 0, res = 1.2, brace = true } = {}) => {
+    const g = new THREE.Group(); g.add(card(H, piece, { ppu: 50 * res, back: 'kraft' }));
+    if (brace) {
+      const bb = P2.bbox(piece[0]), hh = (bb.y1 - bb.y0) * 0.7;
+      const br = card(H, [[[0, 0], [hh * 0.5, 0], [0, hh]], plainP('#c9a879')], { ppu: 30, back: 'kraft' }); br.rotation.y = PI / 2; br.position.set(0, 0, -0.06); g.add(br);
+      for (const y of [hh * 0.35, hh * 0.8]) { const t = card(H, [rect(0.45, 0.16, -0.22, 0), plainP('#e8d8b0')], { ppu: 60 }); t.position.set(0.14, y, -0.07); t.rotation.y = PI; g.add(t); }
     }
-    if (tag) { const t = card(H, tag, { ppu: 120 }); t.position.set(0.5, 4.15, -0.08); t.rotation.y = PI; g.add(t); }
-    const h = popup(null, null, { node: g, height: 4, x, z, yaw, level: true }); flats.push({ h, x, z, g }); return h;
+    const h = popup(null, null, { node: g, height: 4, x, z, yaw, level: true }); flats.push({ h, x, z }); return h;
   };
-  const roseArchArt = (sign = null) => P2.drawnPiece((g, ink) => {
+  const roseWall = (w, c) => P2.drawnPiece((g, ink) => { g.fillStyle = ink(c); D.rect(g, -w / 2, 0, w, 1.7, 0.3); for (let x = -w / 2 + 0.3; x < w / 2; x += 0.55) D.ell(g, x, 1.7, 0.32, 0.3);
+    for (let x = -w / 2 + 0.35; x < w / 2 - 0.1; x += 0.5) { g.fillStyle = ink(['#e0566a', '#f2a9b6', '#fbe0e6'][Math.round(x * 7) % 3 < 0 ? 0 : Math.round(x * 7) % 3]); D.ell(g, x, 0.7 + ((x * 3.7) % 0.6 + 0.6) % 0.6, 0.16, 0.15); } }, { w: w + 0.4, h: 2.1, name: 'rose wall' });
+  const lanternArt = (c) => withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3a3046'); D.rect(g, -0.06, 0, 0.12, 2.8); D.rect(g, -0.4, 2.7, 0.8, 0.1); g.fillStyle = ink(c); D.rect(g, -0.28, 2.0, 0.56, 0.7, 0.2); g.fillStyle = ink('#3a3046'); D.rect(g, -0.3, 2.62, 0.6, 0.1); }, { w: 0.9, h: 2.9, name: 'lantern' }), (g) => D.rect(g, -0.28, 2.0, 0.56, 0.7, 0.2));
+  const topiary = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#8a6a4a'); D.poly(g, [[-0.4, 0], [0.4, 0], [0.5, 0.6], [-0.5, 0.6]]); g.fillStyle = ink('#4f8a6a'); D.ell(g, 0, 1.4, 0.75, 0.75); D.ell(g, 0, 2.5, 0.5, 0.5); g.fillStyle = ink('#f2a9b6', 'print'); D.ell(g, 0.25, 1.6, 0.1, 0.1); D.ell(g, -0.2, 2.6, 0.08, 0.08); }, { w: 1.6, h: 3.1, name: 'topiary' });
+  const roseArch = () => P2.drawnPiece((g, ink) => {
     g.fillStyle = ink('#4f8a6a'); g.beginPath(); g.arc(0, 3.0, 2.3, PI, 0, false); g.arc(0, 3.0, 1.8, 0, PI, true); g.closePath(); g.fill(); D.rect(g, -2.3, 0, 0.5, 3.0); D.rect(g, 1.8, 0, 0.5, 3.0);
     for (let i = 0; i < 18; i++) { const a = PI - i / 17 * PI; g.fillStyle = ink(['#e0566a', '#f2a9b6', '#fbe0e6'][i % 3]); D.ell(g, Math.cos(a) * 2.05, 3.0 + Math.sin(a) * 2.05, 0.3, 0.28); }
     for (const x of [-2.05, 2.05]) for (let y = 0.5; y < 3.0; y += 0.62) { g.fillStyle = ink(['#e0566a', '#f2a9b6'][Math.round(y * 3) % 2]); D.ell(g, x, y, 0.28, 0.26); }
-    if (sign) { g.fillStyle = ink('#8a5a48'); D.rect(g, -0.04, 4.6, 0.08, 0.5); g.fillStyle = ink('#fbf3e6'); D.rect(g, -1.1, 4.0, 2.2, 0.65, 0.1); printText(g, sign, 0, 4.17, 0.3, { color: '#c0405a', style: 'italic', weight: 'bold' }); }
-  }, { w: 5.0, h: sign ? 5.3 : 5.4, name: 'rose arch' });
-  const archHs = [[0, -12, null], [0, -6.5, null], [0, -1.8, 'forever']].map(([x, z, sign]) => flat(roseArchArt(sign), x, z, { res: 1.4,
-    tag: sign ? P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e6'); D.poly(g, [[0, 0], [0.9, 0], [1.1, 0.25], [0.9, 0.5], [0, 0.5]]); printText(g, '$9.99', 0.45, 0.12, 0.22, { color: '#c0405a', style: 'normal', weight: 'bold' }); }, { w: 1.2, h: 0.55, name: 'price tag' }) : null }));
-  // lanterns on posts, hedges, rose bushes, topiaries, a bench, swans on the pond flat, the sunset sky flat
-  const lanternArt = (c) => withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3a3046'); D.rect(g, -0.06, 0, 0.12, 2.8); D.rect(g, -0.4, 2.7, 0.8, 0.1); g.fillStyle = ink(c); D.rect(g, -0.28, 2.0, 0.56, 0.7, 0.2); g.fillStyle = ink('#3a3046'); D.rect(g, -0.3, 2.62, 0.6, 0.1); }, { w: 0.9, h: 2.9, name: 'lantern' }), (g) => D.rect(g, -0.28, 2.0, 0.56, 0.7, 0.2));
-  const lanterns = [];
-  for (const [x, z, c] of [[-2.4, -9.3, '#f6c56a'], [2.4, -9.3, '#f2a9b6'], [-2.4, -4.0, '#f6c56a'], [2.4, -4.0, '#a8d8f0'], [-3.4, 8.6, '#f2a9b6'], [3.4, 8.6, '#f6c56a']]) { const h = flat(lanternArt(c), x, z, { yaw: 0, res: 1.3 }); H.lamp(x, 2.4, z + 0.2, 0.8, 8); lanterns.push(h); }
-  const hedgeArt = (w, c) => P2.drawnPiece((g, ink) => { g.fillStyle = ink(c); D.rect(g, -w / 2, 0, w, 1.6, 0.3); for (let x = -w / 2 + 0.3; x < w / 2; x += 0.55) D.ell(g, x, 1.6, 0.32, 0.3); g.fillStyle = ink('#f2a9b6', 'print'); for (let x = -w / 2 + 0.4; x < w / 2; x += 0.9) D.ell(g, x, 1.0 + (x * 3 % 0.4), 0.12, 0.12); }, { w: w + 0.3, h: 2.0, name: 'hedge' });
-  // the domino rows across his way (they fall at 108-111 between him and her)
-  const dominoes = [];
-  for (let i = 0; i < 6; i++) { const z = [-3.4, -5.2, -8.0, -9.8, -13.6, -15.4][i]; dominoes.push(flat(hedgeArt(5.6, ['#5a9a6a', '#4f8a6a', '#6aa874'][i % 3]), (i % 2 ? 0.6 : -0.6), z, { yaw: 0, res: 1.1 })); }
-  for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) flat(hedgeArt(4.2, '#5a9a6a'), sx * 6.2, -12 + i * 5.5, { yaw: sx * 0.2, res: 1.0 });
+  }, { w: 5.0, h: 5.4, name: 'rose gate' });
+  // row 1 behind the gazebo, the gate, rows 2 and 3 along her way out (all well clear of the path)
+  const row1 = [[-6.4, '#5a9a6a'], [-3.7, '#4f8a6a'], [3.7, '#4f8a6a'], [6.4, '#5a9a6a']].map(([x, c]) => flat(roseWall(2.4, c), x, -3.2, { res: 1.1 }));
+  const gate = flat(roseArch(), GATE[0], GATE[1], { res: 1.4 });
+  const row2 = [[-3.6, 'lantern'], [3.6, 'lantern'], [-6.2, 'topiary'], [6.2, 'topiary']].map(([x, k]) => flat(k === 'lantern' ? lanternArt(x < 0 ? '#f6c56a' : '#f2a9b6') : topiary(), x, -9.0, { res: 1.2 }));
+  const row3 = [[-3.4, '#6aa874'], [3.4, '#5a9a6a'], [-6.4, '#4f8a6a'], [6.4, '#6aa874']].map(([x, c]) => flat(roseWall(2.2, c), x, -13.0, { res: 1.0 }));
+  for (const [x, z] of [[-3.6, -9.0], [3.6, -9.0]]) H.lamp(x, 2.4, z + 0.2, 0.8, 8);
+  // the lawn in front: lanterns, topiaries and rose bushes beside (never on) the way in
+  for (const [x, z, c] of [[-2.7, 4.6, '#f6c56a'], [2.7, 4.6, '#a8d8f0']]) { flat(lanternArt(c), x, z, { res: 1.3, brace: false }); H.lamp(x, 2.4, z + 0.2, 0.8, 8); }
   let rnd = K.rnd(4401);
-  const topiary = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#8a6a4a'); D.poly(g, [[-0.4, 0], [0.4, 0], [0.5, 0.6], [-0.5, 0.6]]); g.fillStyle = ink('#4f8a6a'); D.ell(g, 0, 1.4, 0.75, 0.75); D.ell(g, 0, 2.5, 0.5, 0.5); g.fillStyle = ink('#f2a9b6', 'print'); D.ell(g, 0.25, 1.6, 0.1, 0.1); }, { w: 1.6, h: 3.1, name: 'topiary' });
-  for (const [x, z] of [[-4.2, -8], [4.2, -8], [-4.4, 4.6], [4.4, 4.6], [-7.5, 1], [7.5, 1]]) flat(topiary(), x, z, { res: 1.1 });
-  for (let i = 0; i < 14; i++) { const x = (rnd() < 0.5 ? -1 : 1) * (9 + rnd() * 12), z = -16 + rnd() * 30; flat(K.bushArt(rnd, { w: 2.6, h: 1.4, col: '#5a9a6a', acc: ['#f2a9b6', '#e0566a'] }), x, z, { res: 0.9, brace: false }); }
-  // the fountain: a basin box and a tiered card in the middle
-  const fg = new THREE.Group();
-  fg.add(prismFold(P2.shape.ngon(14, FOUNTAIN[2]), { h: 0.7, roof: 'flat', center: true, paper: H.paper, seed: 4410, print: H.cardOpts(0, -2, 1, null, 1.2), paints: { wall: (P) => { base(P, '#e9dcc6'); P.marks('brick', { color: '#cbb89a', alpha: 0.4, size: 0.2, density: 0.6 }); }, roof: (P) => { base(P, '#8ac4d8'); P.layer((gg) => { gg.fillStyle = '#bfe2ee'; for (let r = 0.6; r < 3; r += 0.7) { gg.beginPath(); gg.arc(0, 0, r, 0, 7); gg.arc(0, 0, r - 0.12, 0, 7, true); gg.fill(); } }, '#bfe2ee'); } } }));
-  { const t = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e9dcc6'); D.rect(g, -0.2, 0, 0.4, 2.6); D.ell(g, 0, 1.4, 1.1, 0.2); D.ell(g, 0, 2.4, 0.7, 0.15); g.fillStyle = ink('#a8d8f0'); for (const s of [-1, 1]) { seg(g, [0, 2.6], [s * 0.6, 2.9], 0.08); seg(g, [s * 0.6, 2.9], [s * 1.0, 1.5], 0.08); } }, { w: 2.4, h: 3.0, name: 'fountain' }), { ppu: 70 }); t.position.y = 0.7; fg.add(t); }
-  popup(null, null, { node: fg, height: 3.6, x: FOUNTAIN[0], z: FOUNTAIN[1], yaw: 0, level: true });
-  // the carving tree with its initials (cut in at 99.2), a bench by it
-  popup(...K.treeArt(K.rnd(4242), { w: 6.5, h: 8.5, crown: '#5a9a6a', acc: ['#f2a9b6', '#fbe0e6'], trunk: '#8a6a4a', blossom: ['#fbeef2', '#f6cfd9', '#fff3c0'], leaves: 24 }), { x: TREE[0], z: TREE[1], cross: true, sway: 0.4, res: 1.5 });
-  const initials = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#6a4a3a'); D.ell(g, 0, 0.35, 0.5, 0.38); g.fillStyle = ink('#fbe0c6', 'print'); g.beginPath(); g.moveTo(0, 0.12); g.bezierCurveTo(-0.45, 0.4, -0.2, 0.7, 0, 0.5); g.bezierCurveTo(0.2, 0.7, 0.45, 0.4, 0, 0.12); g.fill(); seg(g, [-0.42, 0.2], [0.42, 0.55], 0.04); }, { w: 1.1, h: 0.8, name: 'carved heart' }), { ppu: 160 });
-  initials.position.set(TREE[0] + 0.02, 1.5, TREE[1] + 0.12); initials.visible = false; H.scene.add(initials);
-  flat(K.benchArt({ wood: '#b07a58' }), TREE[0] + 2.6, TREE[1] + 0.8, { yaw: -0.3, res: 1.3 });
-  // the sunset sky and hills as flats too (their backs show when we go behind)
-  const far = [popup(...K.skyArt(rnd, { w: 200, h: 60, top: '#f2a0a0', low: '#fbd6b0', cloud: '#f6b8b8', star: '#fff3d6', stars: 0 }), { x: 0, z: -40, yaw: 0, res: 0.35, effects: 0 })];
-  far.push(popup(...K.sunArt({ R: 4.2, col: '#f6a64a', face: '#fbd27a', stick: 18 }), { x: 10, z: -38, yaw: 0, res: 0.6, level: true }));
-  for (let k = 0; k < 2; k++) for (let j = 0; j < 4; j++) far.push(popup(...K.hillArt(rnd, { w: 40, h: 9 - k * 3, col: ['#9a7a9a', '#b08aa8'][k], crest: ['#c0a0c0', '#d0b0c8'][k], bumps: 2 }), { x: -60 + j * 40 + k * 18, z: -34 + k * 5, res: 0.45 }));
+  for (const [x, z] of [[-4.6, 3.8], [4.6, 3.8], [-8.5, 0.5], [8.5, 0.5]]) flat(topiary(), x, z, { res: 1.1, brace: false });
+  for (let i = 0; i < 16; i++) { const x = (rnd() < 0.5 ? -1 : 1) * (4.0 + rnd() * 9), z = -1 + rnd() * 12; popup(...K.bushArt(rnd, { w: 2.2, h: 1.3, col: '#5a9a6a', acc: ['#f2a9b6', '#e0566a'] }), { x, z, sway: 0.4, res: 0.9 }); }
+  // the painted sunset: a sky flat, a sun on its stick, hills (all with kraft backs)
+  const far = [popup(...K.skyArt(rnd, { w: 110, h: 34, top: '#f2a0a0', low: '#fbd6b0', cloud: '#f6b8b8', star: '#fff3d6', stars: 0 }), { x: 0, z: -26, yaw: 0, res: 0.35, effects: 0 })];
+  far.push(popup(...K.sunArt({ R: 3.4, col: '#f6a64a', face: '#fbd27a', stick: 11 }), { x: 9, z: -24.5, yaw: 0, res: 0.6, level: true }));
+  for (let j = 0; j < 5; j++) far.push(popup(...K.hillArt(rnd, { w: 30, h: 7 - (j % 2) * 2, col: ['#9a7a9a', '#b08aa8'][j % 2], crest: ['#c0a0c0', '#d0b0c8'][j % 2], bumps: 2 }), { x: -48 + j * 24, z: -21 + (j % 2) * 1.5, res: 0.5 }));
 
-  // ---- 2. the people: him, her (with her umbrella), the paper ring, the puddle ---------------------------------------------
-  const me = actor(H, 'dreamer', { x: 0, z: -14, yaw: 0 });
-  const her = actor(H, 'you', { x: 1.2, z: -11.2, yaw: 0.6 });
-  const ring = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e6'); g.beginPath(); g.arc(0, 0.14, 0.14, 0, 7); g.arc(0, 0.14, 0.08, 0, 7, true); g.fill(); g.fillStyle = ink('#f2a9b6'); starAt(g, 0, 0.3, 0.07); }, { w: 0.32, h: 0.4, name: 'paper ring' }), { ppu: 300 });
-  ring.position.set(0, -0.95, 0.07); ring.visible = false; me.doll.userData.arms[0].add(ring);
-  const umbrella = new THREE.Group(); umbrella.position.set(0, -0.9, 0.05); umbrella.visible = false; her.doll.userData.arms[1].add(umbrella);
-  umbrella.add(card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3a3046'); D.rect(g, -0.025, 0, 0.05, 1.5); g.fillStyle = ink('#e0566a'); g.beginPath(); g.ellipse(0, 1.5, 0.95, 0.55, 0, PI, 0); g.fill(); g.fillStyle = ink('#fbf3e6', 'print'); for (const x of [-0.5, 0, 0.5]) D.rect(g, x - 0.02, 1.5, 0.04, 0.5); }, { w: 2.0, h: 2.1, name: 'umbrella' }), { ppu: 110 }));
-  // the puddle: the sunny garden and her laughing in it, broken by ripples when he touches it
-  const puddle = new THREE.Group(); puddle.position.set(PUDDLE[0], 0.04, PUDDLE[1]); H.scene.add(puddle);
-  const pShape = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * PI * 2; return [Math.cos(a) * 1.6 * (1 + 0.08 * Math.sin(a * 3)), Math.sin(a) * 1.0]; });
-  const reflection = card(H, [pShape, (P) => { base(P, '#f6c4a0', { k: 0.05 }); P.layer((g) => { g.fillStyle = '#e0566a'; g.beginPath(); g.arc(0, -0.2, 0.9, PI, 0, true); g.lineWidth = 0.2; g.strokeStyle = '#4f8a6a'; g.stroke(); g.fillStyle = '#e8b545'; D.poly(g, [[-0.25, 0.3], [0.25, 0.3], [0.2, -0.3], [-0.2, -0.3]]); g.fillStyle = '#f4dcc0'; D.ell(g, 0, -0.5, 0.2, 0.2); g.fillStyle = '#8c4a2b'; D.ell(g, -0.03, -0.62, 0.24, 0.14); g.fillStyle = '#f6d36a'; D.ell(g, 0.9, 0.5, 0.25, 0.25); }, '#e0566a', { depth: 0.4 }); P.glow((g) => { g.globalAlpha = 0.25; g.beginPath(); pShape.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }); }], { ppu: 120, glow: 1.2 });
+  // ---- 2. the gazebo with its swing and the "forever" sign (price tag on the back) ------------------------------------------
+  const gz = new THREE.Group();
+  gz.add(prismFold(P2.shape.ngon(8, 2.6), { h: 0.12, roof: 'flat', center: true, paper: H.paper, seed: 4410, print: H.cardOpts(0, -2, 1, null, 1.2),
+    paints: { wall: (P) => base(P, '#e9dcc6'), roof: (P) => { base(P, '#f3ead8'); P.layer((g) => { const { x0, x1, y0, y1 } = P.box; g.fillStyle = '#e2d4bc'; for (let x = x0; x < x1; x += 0.4) g.fillRect(x, y0, 0.03, y1 - y0); }, '#e2d4bc'); } } }));
+  const postArt = [rect(0.16, 2.62), plainP('#fbf3e6')];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const ry of [0, PI / 2]) { const p = card(H, postArt, { ppu: 60 }); p.position.set(sx * 2.0, 0.1, sz * 1.5); p.rotation.y = ry; gz.add(p); }
+  const roofG = new THREE.Group(); roofG.position.y = 0.1; gz.add(roofG); gable(H, roofG, { w: 4.4, d: 3.4, h: 2.62, rh: 1.1, col: '#e0766a', tiles: 'scallop' });
+  const bar = card(H, [rect(2.2, 0.1), plainP('#b07a58')], { ppu: 60 }); bar.position.set(0, 2.55, 0); gz.add(bar);
+  const swing = new THREE.Group(); swing.position.set(0, 2.55, 0); gz.add(swing);
+  for (const sx of [-1, 1]) { const rp = card(H, [rect(0.04, 2.55 - SEAT_Y), plainP('#6a4a3a')], { ppu: 80 }); rp.position.set(sx * 0.95, -(2.55 - SEAT_Y), 0); swing.add(rp); }
+  const seatBox = prismFold([[-1.0, 0.25], [1.0, 0.25], [1.0, -0.25], [-1.0, -0.25]], { h: 0.08, roof: 'flat', paper: H.paper, seed: 4420, print: H.cardOpts(0, -2, 1, null, 1.2), paints: { wall: plainP('#b07a58'), roof: plainP('#c98a62') } });
+  seatBox.position.set(0, -(2.55 - SEAT_Y) - 0.08, 0); swing.add(seatBox);
+  const seatAt = new THREE.Object3D(); seatAt.position.set(0, -(2.55 - SEAT_Y), 0); swing.add(seatAt);
+  const sign = new THREE.Group(); sign.position.set(0, 2.25, 1.52); gz.add(sign);
+  sign.add(card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e6'); D.rect(g, -0.8, 0, 1.6, 0.42, 0.08); printText(g, 'forever', 0, 0.12, 0.26, { color: '#c0405a', style: 'italic', weight: 'bold' }); g.fillStyle = ink('#e0566a', 'print'); starAt(g, -0.62, 0.21, 0.06); starAt(g, 0.62, 0.21, 0.06); }, { w: 1.7, h: 0.46, name: 'forever sign' }), { ppu: 160, back: 'kraft' }));
+  { const tag = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e6'); D.poly(g, [[-0.42, 0], [0.32, 0], [0.48, 0.18], [0.32, 0.36], [-0.42, 0.36]]); printText(g, '$9.99', -0.05, 0.08, 0.2, { color: '#c0405a', style: 'normal', weight: 'bold' }); g.fillStyle = ink('#3a3046', 'print'); D.ell(g, 0.32, 0.18, 0.04, 0.04); }, { w: 1.0, h: 0.4, name: 'price tag' }), { ppu: 200 });
+    tag.position.set(0.25, 0.04, -0.05); tag.rotation.y = PI; sign.add(tag); }
+  for (const sx of [-1, 1]) { const r = card(H, [rect(0.03, 0.3), plainP('#6a4a3a')], { ppu: 80 }); r.position.set(sx * 0.6, 0.42, 0); sign.add(r); }
+  popup(null, null, { node: gz, height: 4.2, x: GAZ[0], z: GAZ[1], yaw: 0, level: true });
+
+  // ---- 3. the people, her umbrella, the paper ring, the puddle -------------------------------------------------------------
+  const me = actor(H, 'dreamer', { x: -0.3, z: -7.4, yaw: 0 });
+  const her = actor(H, 'you', { x: 0.9, z: -1.2, yaw: PI });
+  const ring = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e6'); g.beginPath(); g.arc(0, 0.09, 0.08, 0, 7); g.arc(0, 0.09, 0.045, 0, 7, true); g.fill(); g.fillStyle = ink('#f2a9b6'); starAt(g, 0, 0.18, 0.045); }, { w: 0.22, h: 0.26, name: 'paper ring' }), { ppu: 300, t: 0.012 });
+  ring.position.set(0, -0.66, 0.07); ring.visible = false; me.doll.userData.arms[1].add(ring);
+  // the umbrella stands up from her right hand, its canopy above her head (on her body: it stays upright)
+  const umbrella = new THREE.Group(); umbrella.position.set(0.52, 1.0, 0.1); umbrella.visible = false; her.doll.userData.body.add(umbrella);
+  umbrella.add(card(H, [rect(0.05, 1.95), plainP('#3a3046')], { ppu: 100, t: 0.03 }));
+  const canopy = new THREE.Group(); canopy.position.y = 1.9; umbrella.add(canopy);
+  canopy.add(card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e0566a'); g.beginPath(); g.ellipse(0, 0.02, 1.0, 0.55, 0, 0, PI); g.fill(); g.fillStyle = ink('#f2a9b6', 'print'); for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(0, 0.55); g.lineTo(i * 0.38, 0.04); g.lineTo(i * 0.38 + 0.08, 0.04); g.closePath(); g.fill(); } }, { w: 2.1, h: 0.62, name: 'umbrella' }), { ppu: 120 }));
+  // the puddle: the garden as it was (the two of them on the swing at sunset), broken by ripples when he touches it
+  const puddle = new THREE.Group(); puddle.position.set(PUDDLE[0], 0.035, PUDDLE[1]); H.scene.add(puddle);
+  const pShape = Array.from({ length: 30 }, (_, i) => { const a = i / 30 * PI * 2; return [Math.cos(a) * 1.0 * (1 + 0.08 * Math.sin(a * 3)), Math.sin(a) * 0.68]; });
+  const swingPic = memoryPicture('swing');
+  const reflection = card(H, [pShape, (P) => { base(P, '#f6c4a0', { k: 0.04 }); P.draw((g) => { g.save(); g.globalAlpha = 0.92; swingPic(g, (c) => c, -0.95, -0.62, 1.9, 1.24); g.restore(); }); P.innerShade('#3a4460', { alpha: 0.4, blurPx: 10 }); }], { ppu: 160, t: 0.01 });
   reflection.rotation.x = -PI / 2; puddle.add(reflection);
-  const rippled = card(H, [pShape, (P) => { base(P, '#6a7a94', { k: 0.05 }); P.layer((g) => { g.strokeStyle = '#a8b8d0'; g.lineWidth = 0.06; for (let r = 0.2; r < 1.6; r += 0.25) { g.beginPath(); g.ellipse(0.2, 0, r, r * 0.62, 0, 0, 7); g.stroke(); } }, '#a8b8d0'); }], { ppu: 100 });
-  rippled.rotation.x = -PI / 2; rippled.position.y = 0.01; rippled.visible = false; puddle.add(rippled);
-  const ripples = [0.3, 0.6, 0.95, 1.3].map((r) => { const m = card(H, [circlePts(r + 0.05, 32), (P) => { base(P, '#d8e4f0'); }], { ppu: 80, holes: [circlePts(r, 32)] }); m.rotation.x = -PI / 2; m.position.set(0.3, 0.02, 0); m.visible = false; puddle.add(m); return m; });
+  const rippled = card(H, [pShape, (P) => { base(P, '#6a7a94', { k: 0.05 }); P.layer((g) => { g.strokeStyle = '#a8b8d0'; g.lineWidth = 0.05; for (let r = 0.15; r < 1.1; r += 0.18) { g.beginPath(); g.ellipse(0.1, 0, r, r * 0.62, 0, 0, PI * 2); g.stroke(); } }, '#a8b8d0'); }], { ppu: 120, t: 0.01 });
+  rippled.rotation.x = -PI / 2; rippled.position.y = 0.004; rippled.visible = false; puddle.add(rippled);
 
-  // ---- 3. the rain (lines that fall), life -----------------------------------------------------------------------------------
+  // ---- 4. the rain, life ---------------------------------------------------------------------------------------------------
   const RN = 900, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(RN * 6), rainSeed = new Float32Array(RN * 3);
-  for (let i = 0; i < RN; i++) { rainSeed[i * 3] = (Math.random() - 0.5) * 50; rainSeed[i * 3 + 1] = Math.random() * 16; rainSeed[i * 3 + 2] = -22 + Math.random() * 44; }
+  { const r2 = K.rnd(907); for (let i = 0; i < RN; i++) { rainSeed[i * 3] = (r2() - 0.5) * 40; rainSeed[i * 3 + 1] = r2() * 16; rainSeed[i * 3 + 2] = -24 + r2() * 34; } }
   rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
   const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#dfe8f4', transparent: true, opacity: 0.55 })); rain.frustumCulled = false; H.scene.add(rain);
   const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: 2.1, seed: 41, wind: [0.6, 0.2], box: { w: 20, d: 18, h: 5 } });
-  life.flyers({ count: 10, colors: ['#fbf3e6', '#f2a9b6', '#f6d36a'], anchors: [[-3, 8], [3, 4], [-5, 2], [2, -3]], roam: 2.2, day: 1, night: 0 });
+  life.flyers({ count: 10, colors: ['#fbf3e6', '#f2a9b6', '#f6d36a'], anchors: [[-5, 3], [5, 3], [-6, 8], [6, 8]], roam: 2.0, day: 1, night: 0 });
   life.motes({ count: 30, colors: ['#fff3d6'], size: [0.04, 0.07], speed: [0.1, 0.2], height: [0.5, 4], glow: 0.6, day: 1, night: 0 });
   life.reset(H.target); H.onStep((t, dt) => life.update(dt, H.target)); H.onRestart(() => life.reset(H.target));
 
-  // ---- 4. the timeline -------------------------------------------------------------------------------------------------
+  // ---- 5. the timeline ------------------------------------------------------------------------------------------------------
   const { at, each } = F, cam = H.camera.position;
   const RAIN0 = 103.4;
-  // they come in from the back of the garden toward the camera (the pretty side of every flat faces +z)
-  const mPos = track([[94.94, [-0.4, -15.4, 0]], [95.94, [-0.4, -13.6, 0]], [97.2, [-0.6, -8.4, 0]], [98.0, [-0.8, -6.0, 0.1]], [99.0, [-3.4, -2.4, -0.6]], [99.6, [-3.8, -2.1, -0.75]],
-    [102.3, [-3.8, -2.1, -0.75]], [104.6, [-1.2, -1.0, PI + 0.2]], [107.6, [-1.2, -1.0, PI + 0.2]], [110.2, [-0.5, -2.9, PI]], [113.0, [-0.5, -2.9, PI]],
-    [114.4, [2.1, 7.8, 0.25]], [118.0, [2.1, 7.8, 0.25]], [119.32, [1.0, 11.8, 0.05]]], 'inout');
-  const mWalk = [[95.94, 99.0], [102.3, 104.6], [107.6, 110.2], [113.0, 114.4], [118.0, 119.32]];
-  const hPos = track([[94.94, [0.8, -16.0, 0.4]], [95.94, [0.8, -14.0, 0]], [97.2, [0.6, -8.8, 0]], [98.0, [0.2, -6.4, -0.4]], [99.0, [-2.4, -2.0, -0.9]], [99.6, [-2.8, -1.8, -1.4]],
-    [104.0, [-2.8, -1.8, -1.4]], [105.0, [-1.4, -3.2, PI - 0.3]], [112.4, [0.6, -18.5, PI]]], 'inout');
-  const hWalk = [[95.94, 99.0], [104.6, 112.4]];
+  const sp = new THREE.Vector3();
+  const onSeat = (dx) => { gz.updateMatrixWorld(true); seatAt.getWorldPosition(sp); return [sp.x + dx, sp.z, sp.y]; };   // world x, z, y of a place on the seat
+  // him: through the gate to her, round the west side of the swing, sit; later up, after her, stop by the fallen gate
+  const mPos = track([[94.94, [-0.3, -7.4, 0]], [97.2, [-0.25, -1.5, 0]], [97.5, [-0.25, -1.5, 0]], [98.3, [-1.4, -0.2, 0.3]], [99.0, [-1.4, 1.9, 0.1]], [99.4, [-0.42, 1.55, 0]]], 'inout');
+  const mWalk = [[94.94, 97.2], [97.5, 99.4]];
+  const runPos = track([[107.6, [-0.42, 1.55, PI]], [108.0, [-0.42, 0.4, PI]], [109.6, [-0.35, -3.4, PI]], [110.5, [-0.3, -5.0, PI]], [113.4, [-0.3, -5.0, PI]], [116.9, [-0.3, -5.0, PI]], [117.4, [-0.2, -4.8, 0.6]], [119.32, [2.0, -2.0, 0.75]]], 'inout');
+  const mRun = [[107.6, 110.5], [117.4, 119.32]];
+  const SITM = (o = {}) => POSE({ sit: 1, legs: [0.5, 0.5], lspread: [0.08, 0.08], floor: -0.77, ...o });
   const mPose = track([
-    [94.94, POSE({ arms: [0.2, 0.2] })], [96.0, POSE({ arms: [0.6, 0.2], head: [0, 0.2] })], [99.6, POSE({ arms: [0.7, 0.3], head: [0.15, 0.4] })],
-    [100.2, POSE({ arms: [0.9, 0.4], head: [0.3, 0.45] })], [100.9, POSE({ arms: [0.9, 1.6], spread: [0, -0.1], head: [0, 0.2] })],               // the ring, then the carving
-    [101.8, POSE({ arms: [0.5, 1.7], spread: [0, -0.2], lean: 0.15, head: [0.05, 0.25] })], [102.3, POSE({ arms: [0.3, 0.3], head: [0.1, 0.4] })],
-    [104.6, POSE({ arms: [0.2, 0.2], head: [-0.1, 0.2] })], [107.4, POSE({ arms: [0.2, 0.6], head: [0.05, 0] })],
-    [110.2, POSE({ arms: [1.6, 1.8], spread: [0.3, 0.3], lean: 0.55, head: [-0.1, 0] })], [111.6, POSE({ arms: [1.9, 2.0], spread: [0.4, 0.35], lean: 0.75, head: [0.2, 0], sit: 0.25 })],
-    [112.4, POSE({ sit: 0.55, legs: [0.9, 0.1], arms: [0.6, 0.7], lean: 0.45, head: [0.4, 0] })], [113.2, POSE({ sit: 0.4, legs: [0.6, 0.1], arms: [0.3, 0.4], lean: 0.2, head: [0.1, 0] })],
-    [114.4, POSE({ arms: [0.2, 0.2], head: [0.45, 0] })], [115.2, POSE({ sit: 0.6, legs: [0.6, 0.6], arms: [0.5, 1.4], spread: [0, -0.2], lean: 0.6, head: [0.6, 0] })],     // crouches, reaches into the puddle
-    [116.3, POSE({ sit: 0.6, legs: [0.6, 0.6], arms: [0.5, 0.9], lean: 0.5, head: [0.55, 0] })], [117.4, POSE({ sit: 0.4, legs: [0.4, 0.4], arms: [0.9, 0.2], spread: [-0.2, 0], lean: 0.3, head: [0.5, -0.2] })],   // looks at the ring
-    [118.3, POSE({ arms: [0.25, 0.2], lean: 0.08, head: [0.25, 0] })],
+    [94.94, POSE({ arms: [0.2, 0.2] })], [97.2, POSE({ arms: [0.2, 0.3], head: [0.1, 0.2] })], [97.5, POSE({ arms: [0.2, 0.6], spread: [0, 0.4], head: [0.05, 0.3] })],   // she takes his hand
+    [99.4, POSE({ arms: [0.2, 0.3] })], [99.7, SITM({ arms: [0.3, 0.3] })],
+    [99.9, SITM({ arms: [0.3, 0.4], spread: [0, 0.6], head: [0.1, 0.3] })], [100.5, SITM({ arms: [0.3, 0.4], spread: [0, 0.65], head: [0.15, 0.25] })],   // holds out his hand: the ring
+    [101.0, SITM({ arms: [0.3, 0.5], spread: [0, 0.2], head: [-0.05, 0.25] })], [102.0, SITM({ arms: [0.35, 0.5], spread: [0.1, 0.25], head: [-0.1, 0.1] })],
+    [104.4, SITM({ arms: [0.3, 0.5], head: [0, 0.3] })], [105.2, SITM({ arms: [0.3, 0.8], spread: [0, 0.6], head: [-0.1, 0.4] })], [106.0, SITM({ arms: [0.3, 0.4], spread: [0, 0.3], head: [0.3, 0.1] })],   // reaches after her; looks down at the ring
+    [107.4, SITM({ arms: [0.3, 0.5], spread: [0, 0.4], head: [0.35, 0] })], [107.6, POSE({ arms: [0.3, 0.3] })],
+    [110.5, POSE({ arms: [0.3, 0.3] })], [111.0, POSE({ arms: [0.4, 1.0], spread: [0.2, 0.6], head: [-0.15, 0] })], [111.6, POSE({ arms: [0.3, 0.3], head: [0.3, 0] })],   // reaches toward where she went
+    [112.2, POSE({ sit: 0.55, legs: [0.4, 0.1], arms: [0.4, 0.4], lean: 0.25, head: [0.45, 0] })], [113.4, POSE({ sit: 0.55, legs: [0.4, 0.1], arms: [0.4, 0.4], lean: 0.25, head: [0.5, 0.3] })],   // sinks down
+    [114.4, POSE({ sit: 0.55, legs: [0.4, 0.1], arms: [0.4, 0.4], spread: [0.5, 0], lean: 0.35, head: [0.55, 0.4] })], [115.2, POSE({ sit: 0.55, legs: [0.4, 0.1], arms: [0.5, 0.4], spread: [0.75, 0], lean: 0.45, head: [0.6, 0.45] })],   // reaches into the puddle
+    [116.0, POSE({ sit: 0.55, legs: [0.4, 0.1], arms: [0.3, 0.4], spread: [0.1, 0], lean: 0.2, head: [0.4, 0.3] })], [116.9, POSE({ arms: [0.3, 0.3], head: [0.2, 0] })], [119.32, POSE({ arms: [0.2, 0.2] })],
   ]);
-  at(F.FROM, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); her.h.reset(1); ring.visible = false; umbrella.visible = false; initials.visible = false; });
-  at(100.4, () => { ring.visible = true; });
-  at(101.6, () => { initials.visible = true; });
-  at(104.2, () => { umbrella.visible = true; });
-  // the dominoes topple one after another toward him; the one he shoulders falls last
-  dominoes.forEach((h, i) => at(108.0 + (5 - i) * 0.32, () => i ? H.fold(h, false) : null));
-  at(112.0, () => H.fold(dominoes[0], false));
+  // her: waiting, takes his hand, round the east side of the swing, sits; gets up, the umbrella, away through the gate
+  const hPos = track([[94.94, [0.9, -1.2, PI]], [96.6, [0.9, -1.2, PI]], [97.2, [0.55, -1.5, 0]], [97.5, [0.55, -1.5, 0]], [98.3, [1.45, -0.2, -0.3]], [99.0, [1.45, 1.9, -0.1]], [99.4, [0.42, 1.55, 0]]], 'inout');
+  const hWalk = [[96.6, 97.2], [97.5, 99.4]];
+  const awayPos = track([[104.9, [0.42, 1.55, PI]], [106.3, [0.45, -0.4, PI]], [108.8, [0.3, -5.5, PI]], [113.2, [0.3, -18.5, PI]]], 'inout');
+  const hPose = track([
+    [94.94, POSE({ arms: [0.3, 0.3] })], [96.6, POSE({ arms: [0.3, 0.3], head: [0, 0.2] })], [97.5, POSE({ arms: [0.6, 0.3], spread: [0.4, 0], head: [0.05, -0.3] })],
+    [99.4, POSE({ arms: [0.2, 0.2] })], [99.7, SITM({ arms: [0.3, 0.3] })],
+    [99.9, SITM({ arms: [0.4, 0.4], spread: [0.65, 0], head: [0.1, -0.35] })], [100.5, SITM({ arms: [0.4, 0.4], spread: [0.7, 0], head: [0.15, -0.3] })],   // slips the ring on his finger
+    [101.0, SITM({ arms: [0.3, 0.3], head: [-0.05, -0.3] })], [102.0, SITM({ arms: [0.35, 0.3], head: [0.0, -0.2] })], [104.4, SITM({ arms: [0.3, 0.3], head: [0.2, 0] })],
+    [104.8, POSE({ arms: [0.3, 0.4], spread: [0, 0.25] })], [113.2, POSE({ arms: [0.3, 0.4], spread: [0, 0.25] })],
+  ]);
+  const FALL = [[row1, 108.4], [row2, 109.4], [row3, 109.9]];
+  at(F.FROM, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); her.h.reset(1); ring.visible = false; umbrella.visible = false; rippled.visible = false; reflection.visible = true; });
+  at(100.2, () => { ring.visible = true; });
+  at(104.8, () => { umbrella.visible = true; });
+  for (const [row, t] of FALL) row.forEach((h, i) => at(t + i * 0.18, () => H.fold(h, false)));
+  at(110.45, () => H.fold(gate, false));
+  at(115.25, () => { rippled.visible = true; reflection.visible = false; });
 
   each((T, dt) => {
-    const kR = sstep(102.6, 104.4, T);
-    H.mixMood('sunset', 'rain', kR); life.setNight(kR);
+    const kR = sstep(RAIN0 - 0.4, RAIN0 + 2.4, T); H.mixMood('sunset', 'rain', kR); life.setNight(kR);
     H.lampLights.forEach((Lt) => { Lt.intensity = 3.5 * 0.8 * (0.6 + 0.4 * kR); });
-    // rain: lines falling, thicker toward the end, a curtain at the very end
-    const dens = clamp01((T - RAIN0) / 1.5) * (0.7 + 0.3 * sstep(117, 119, T)), n = Math.floor(RN * dens);
+    // the swing: a gentle sway while they sit, still when they are gone
+    swing.rotation.x = Math.sin(T * 1.7) * 0.06 * sstep(99.8, 100.6, T) * (1 - sstep(104.2, 104.8, T)) + Math.sin(T * 1.1) * 0.02 * sstep(104.8, 105.4, T) * (1 - sstep(107.4, 107.7, T));
+    canopy.scale.x = lerp(0.12, 1, sstep(104.8, 105.2, T));
+    // rain: lines falling, thicker toward the end
+    const dens = clamp01((T - RAIN0) / 1.5) * (0.7 + 0.3 * sstep(116, 118.3, T)), n = Math.floor(RN * dens);
     for (let i = 0; i < RN; i++) { const o = i * 6; if (i >= n) { rainPos.fill(0, o, o + 6); continue; }
       const x = rainSeed[i * 3], z = rainSeed[i * 3 + 2], y = (rainSeed[i * 3 + 1] - (T * 22 + i * 0.37) % 16 + 16) % 16;
-      rainPos[o] = x + cam.x * 0.0; rainPos[o + 1] = y; rainPos[o + 2] = z; rainPos[o + 3] = x - 0.08; rainPos[o + 4] = y - 0.7; rainPos[o + 5] = z; }
+      rainPos[o] = x; rainPos[o + 1] = y; rainPos[o + 2] = z; rainPos[o + 3] = x - 0.08; rainPos[o + 4] = y - 0.7; rainPos[o + 5] = z; }
     rainGeo.attributes.position.needsUpdate = true; rain.visible = n > 0;
-    // the domino he holds: tilts toward him, held, then falls; it presses him down
-    const d0 = dominoes[0]; if (T > 110.2 && T < 112.0) d0.group.rotation.x = 0.25 + Math.sin(T * 14) * 0.03 * sstep(110.4, 111.0, T);
-    // the puddle: the sunny garden in it until his fingers touch, then ripples break it
-    const tch = 115.6; reflection.visible = T < tch + 0.35; rippled.visible = T > tch + 0.2;
-    ripples.forEach((m, i) => { const t0 = tch + i * 0.22; m.visible = T > t0 && T < t0 + 1.6; });
-    // her: in through the arch holding his hand, the ring, the carving, the umbrella, away into the rain
-    const [hx, hz, hy] = hPos(T); her.place(hx, hz, hy, 0); her.h.group.visible = T < 112.4;
-    const hw = hWalk.find(([a, b]) => T > a && T < b);
-    if (hw) her.stride((T - hw[0]) * 1.7, sstep(hw[0], hw[0] + 0.25, T) * (1 - sstep(hw[1] - 0.25, hw[1], T)), { arms: T > 104 ? [0.2, 1.3] : [0.2, 0.6] });
-    else her.pose(POSE({ arms: T > 99.8 && T < 101 ? [0.9, 0.8] : [0.3, 0.6], head: [0.1, -0.3], y: Math.sin(T * 2.1) * 0.01 }));
     // him
-    const [mx, mz, my] = mPos(T); me.place(mx, mz, my, 0);
-    const mw = mWalk.find(([a, b]) => T > a && T < b), p = mPose(T);
-    if (mw) me.stride((T - mw[0]) * (mw[0] === 107.6 ? 3.6 : 1.7), sstep(mw[0], mw[0] + 0.25, T) * (1 - sstep(mw[1] - 0.25, mw[1], T)), mw[0] === 95.94 ? { arms: [0.6, 0.2] } : {});
-    else me.pose({ ...p, y: (p.y || 0) + Math.sin(T * 2.2) * 0.012 });
+    if (T < 99.4) { const [x, z, yaw] = mPos(T); me.place(x, z, yaw, 0); const w = mWalk.find(([a, b]) => T >= a && T < b);
+      if (w) me.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.6] : undefined, spread: T > 97.5 ? [0, 0.4] : undefined }); else me.pose(mPose(T)); }
+    else if (T < 107.6) { const [x, z, y] = onSeat(-0.42); me.place(x, z, 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : y); me.pose(mPose(T)); }
+    else { const [x, z, yaw] = runPos(T); me.place(x, z, yaw, 0); const w = mRun.find(([a, b]) => T >= a && T < b);
+      if (w) { const run = w[0] < 110; me.stride((T - w[0]) * (run ? 3.4 : 1.5), sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.3, w[1], T)), run ? { arms: [0.9, 0.9] } : {}); } else me.pose(mPose(T)); }
+    // her
+    if (T < 99.4) { const [x, z, yaw] = hPos(T); her.place(x, z, yaw, 0); const w = hWalk.find(([a, b]) => T >= a && T < b);
+      if (w) her.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.6, 0.2] : undefined, spread: T > 97.5 ? [0.4, 0] : undefined }); else her.pose(hPose(T)); }
+    else if (T < 104.9) { const [x, z, y] = onSeat(0.42); her.place(x, z, 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : T > 104.4 ? lerp(y, 0, sstep(104.4, 104.8, T)) : y); her.pose(hPose(T)); }
+    else { const [x, z, yaw] = awayPos(T); her.place(x, z, yaw, 0); her.stride((T - 104.9) * 1.8, sstep(104.9, 105.2, T), { arms: [0.3, 0.4], spread: [0, 0.25] }); }
+    her.h.group.visible = T < 113.2;
   });
 
-  // ---- 5. the camera --------------------------------------------------------------------------------------------------------
+  // ---- 6. the camera ---------------------------------------------------------------------------------------------------------
   const meAt = (dy = 1.2) => () => [me.x, dy, me.z];
   F.camera(cameraRig([
-    // 17 through the back arch she leads him in; the too-beautiful garden; the ring; the carved heart
-    { t0: 94.94, t1: 96.2, a: { tgt: [0.2, 2.2, -13.2], az: 12, pitch: 6, dist: 5 }, b: { tgt: [0.2, 2.0, -12.2], az: 14, pitch: 10, dist: 8 }, ease: 'out', focus: meAt(), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 13 } },
-    { t0: 96.2, t1: 99.0, a: { tgt: [0.2, 2.0, -12.2], az: 14, pitch: 10, dist: 8 }, b: { tgt: [-1.6, 2.4, -4.6], az: 24, pitch: 13, dist: 13 }, ease: 'inout', focus: meAt(), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
-    { t0: 99.0, t1: 102.08, a: { tgt: [-3.8, 1.4, -1.8], az: 32, pitch: 10, dist: 7 }, b: { tgt: [-4.4, 1.5, -1.6], az: 50, pitch: 10, dist: 6.5 }, ease: 'sine', focus: [-4.2, 1.3, -1.6], lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 13 } },
-    // 18 round to the back: kraft and tape, the price tag; the rain; she walks away under her umbrella
-    { t0: 102.08, t1: 107.58, path: (e, T) => ({ tgt: [0, lerp(1.8, 2.6, e), lerp(-2.0, -4.0, e)], az: lerp(50, 168, e), pitch: lerp(10, 14, e), dist: lerp(8, 13, e) }), ease: 'inout', focus: (T) => (T < 104.6 ? [0, 3.8, -1.8] : [her.x, 1.4, her.z]), lens: { focusBand: 0.48, ramp: 0.38, maxBlur: 12 } },
-    // 19 he runs after her; the flats topple across his way; he holds one, goes down on one knee
-    { t0: 107.58, t1: 113.4, path: (e, T) => ({ tgt: [me.x * 0.5, 1.5, lerp(-3.0, -3.6, e)], az: lerp(168, 150, e), pitch: lerp(14, 9, e), dist: lerp(12, 8, e) }), ease: 'inout', focus: meAt(1.0), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
-    // 20 alone in the rain, back to the front; the puddle with the sunny garden in it; up and on into the rain
-    { t0: 113.4, t1: 115.0, a: { tgt: [0.6, 1.4, 4.0], az: 20, pitch: 16, dist: 11 }, b: { tgt: [2.4, 0.7, 8.6], az: 22, pitch: 42, dist: 5.5 }, ease: 'inout', focus: meAt(0.8), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 13 } },
-    { t0: 115.0, t1: 118.0, a: { tgt: [2.4, 0.7, 8.6], az: 22, pitch: 42, dist: 5.5 }, b: { tgt: [2.6, 0.4, 9.2], az: 14, pitch: 58, dist: 4.2 }, ease: 'sine', focus: [PUDDLE[0], 0.1, PUDDLE[1]], lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
-    { t0: 118.0, t1: 119.32, a: { tgt: [2.6, 0.4, 9.2], az: 14, pitch: 58, dist: 4.2 }, b: { tgt: [1.0, 1.0, 12.8], az: 4, pitch: 12, dist: 4.6 }, ease: 'inout', focus: meAt(0.9), lens: { focusBand: 0.4, ramp: 0.34, maxBlur: 13 } },
+    // 17 through the gate she is waiting; she takes his hand; round the swing; they sit; the ring
+    { t0: 94.94, t1: 98.4, a: { tgt: [0.2, 1.4, -4.2], az: 6, pitch: 10, dist: 10.5 }, b: { tgt: [0.2, 1.3, -1.4], az: 12, pitch: 11, dist: 9 }, ease: 'inout', focus: meAt(1.2), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
+    { t0: 98.4, t1: 100.6, a: { tgt: [0.2, 1.3, -1.4], az: 12, pitch: 11, dist: 9 }, b: { tgt: [0, 1.3, 1.6], az: 6, pitch: 9, dist: 5.8 }, ease: 'inout', focus: [0, 1.1, 1.6], lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
+    { t0: 100.6, t1: 102.08, a: { tgt: [0, 1.3, 1.6], az: 6, pitch: 9, dist: 5.8 }, b: { tgt: [0, 1.35, 1.6], az: -6, pitch: 8, dist: 5.4 }, ease: 'sine', focus: [0, 1.1, 1.6], lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
+    // 18 round the back: kraft backs, braces, the price tag; the rain begins
+    { t0: 102.08, t1: 104.4, path: (e) => ({ tgt: [0, lerp(1.4, 1.8, e), lerp(1.6, -0.6, e)], az: lerp(-6, -152, e), pitch: lerp(8, 14, e), dist: lerp(5.4, 10.5, e) }), ease: 'inout', focus: (T) => (T < 103.2 ? [0, 1.1, 1.6] : [0, 2.2, 1.5]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
+    // she gets up, opens the umbrella and walks away through the gate; he stays on the swing with the ring
+    { t0: 104.4, t1: 107.58, a: { tgt: [0, 1.4, -1.2], az: 5, pitch: 9, dist: 10.5 }, b: { tgt: [0, 1.4, -1.8], az: 3, pitch: 8, dist: 9.6 }, ease: 'sine', focus: (T) => (T < 106 ? [0.2, 1.3, 1.5] : [-0.4, 1.1, 1.55]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
+    // 19 he runs after her; the flats fall away from him one after another; the gate goes down in front of him
+    { t0: 107.58, t1: 110.9, path: () => ({ tgt: [me.x, 1.5, me.z - 3.4], az: 8, pitch: 10, dist: 8.6 }), ease: 'lin', focus: meAt(1.2), lens: { focusBand: 0.48, ramp: 0.38, maxBlur: 11 } },
+    { t0: 110.9, t1: 113.4, path: (e) => ({ tgt: [me.x, lerp(1.4, 1.0, e), me.z], az: lerp(8, 152, e), pitch: lerp(10, 13, e), dist: lerp(8.6, 5.6, e) }), ease: 'inout', focus: meAt(1.0), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
+    // 20 the puddle at his side: the two of them still on the swing in the sun; his hand; the ripples
+    { t0: 113.4, t1: 117.0, a: { tgt: [0.45, 0.45, -4.85], az: 152, pitch: 32, dist: 4.4 }, b: { tgt: [0.5, 0.4, -4.8], az: 140, pitch: 26, dist: 4.8 }, ease: 'sine', focus: [PUDDLE[0] - 0.2, 0.2, PUDDLE[1]], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
+    { t0: 117.0, t1: 119.32, path: (e) => ({ tgt: [me.x, 1.3, me.z], az: lerp(140, 110, e), pitch: lerp(16, 22, e), dist: lerp(6.5, 10, e) }), ease: 'inout', focus: meAt(1.2), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
   ], { fov: 42 }));
 
-  sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, -13], t0: 95.0, speed: 6.5, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [...far] });
+  sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, -4], t0: 95.0, speed: 7.0, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [...far] });
   window.__dbg = { me, her };
   H.start();
 }
