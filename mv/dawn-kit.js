@@ -247,7 +247,7 @@ export function crownArt(r, { w = 8, h = 6, col = '#6f9f6a', acc = ['#9cc58a', '
  * their initials and a hollow CUT through it, a dark inside behind the hollow), five crown cards in depth and two turned
  * ones for volume. Returns { node, height, hollow: [x, y, z] (node coords), FRONT }.
  */
-export function loneTree(H, { seed = 4242, initials = ['J', 'Y'] } = {}) {
+export function loneTree(H, { seed = 4242, initials = ['Z', 'S'] } = {}) {
   const r = P2.rng(seed), node = new THREE.Group(), FRONT = 0.55;
   const bark = '#8a6656', barkD = '#6a4a40', barkL = '#a8826e';
   const hollow = [0.52, 1.05], HX = 0.22, HY = 0.29;

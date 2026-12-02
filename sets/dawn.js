@@ -66,7 +66,7 @@ export default async function dawn(ctx) {
   });
 
   // ---- 1. the lone tree with its hollow and the carved heart; dew in the grass; low hills behind -----------------------------------
-  const lt = loneTree(H, { seed: 4242, initials: ['Y', 'M'] });
+  const lt = loneTree(H, { seed: 4242, initials: ['Z', 'S'] });
   popup(null, null, { node: lt.node, height: lt.height, x: 0, z: 0, yaw: 0, level: true });
   const rnd = K.rnd(7701);
   for (let i = 0; i < 16; i++) { const a = rnd() * PI * 2, r = 3.2 + rnd() * 6; const x = Math.cos(a) * r, z = -1 + Math.sin(a) * r * 0.8; if (z > 0.8 && Math.abs(x) < 2.6) continue;
