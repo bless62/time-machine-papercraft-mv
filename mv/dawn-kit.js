@@ -79,7 +79,7 @@ export function makeFolk(H, L, { seed = 900, ppu = 120 } = {}) {
   }, { w: 0.3, h: KNEE + 0.1, name: 'folk shin' });
   const hipX = ext(shinArt).x1 + T / 2 + SIDE, shins = [];
   const legs = [-hipX, hipX].map((x) => {
-    const hip = new THREE.Group(); hip.position.set(x * (L.skirt ? 0.8 : 1), hipY, Z.legs); body.add(hip);
+    const hip = new THREE.Group(); hip.position.set(x * (L.skirt ? 0.8 : 1), hipY, Z.legs); hip.rotation.order = 'YXZ'; body.add(hip);   // (YXZ: swung forward first, then turned to one side)
     mk(thighArt, { y: -THIGH - 0.06, parent: hip, name: 'thigh' });
     const knee = new THREE.Group(); knee.position.set(0, -THIGH, -0.014); hip.add(knee); shins.push(knee);
     mk(shinArt, { y: -KNEE, parent: knee, name: 'shin' });
@@ -144,10 +144,11 @@ export function makeFolk(H, L, { seed = 900, ppu = 120 } = {}) {
     return low;
   };
   const pose = ({ legs: lg = [0, 0], knees = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0, floor = 0, snap = false } = {}) => {
-    if (sit > 0.5 && (floor ?? 0) > -0.3 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(knees[0], knees[1]) < 0.3) { lg = [2.2 * sit, 2.15 * sit]; knees = [1.3 * sit, 1.25 * sit]; }
+    if (sit > 0 && (floor ?? 0) > -0.3 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(knees[0], knees[1]) < 0.3) { const k = Math.min(1, sit); lg = [lg[0] + (2.2 - lg[0]) * k, lg[1] + (2.15 - lg[1]) * k]; knees = [knees[0] + (1.3 - knees[0]) * k, knees[1] + (1.25 - knees[1]) * k]; }   // (in step with sit: no jump as he sits down or gets up)
+    const aside = sit > 0 && (floor ?? 0) > -0.3 ? 0.5 * Math.min(1, sit) : 0;   // on the floor the knees lean together to one side: it reads as sitting from the front
     for (let i = 0; i < 2; i++) {
       legs[i].position.y = hipY - HIPDROP * sit;
-      legs[i].rotation.set(-lg[i], 0, (i ? 1 : -1) * Math.max(-0.06, Math.min(0.12, lspread[i])));
+      legs[i].rotation.set(-lg[i], aside, (i ? 1 : -1) * Math.max(-0.06, Math.min(0.12, lspread[i])));
       shins[i].rotation.x = Math.max(0, Math.min(2.4, knees[i]));
     }
     const flat = (f, s) => { const lim = 0.85, ex = Math.abs(f) - lim; return ex <= 0 ? [f, s] : [Math.sign(f) * lim, Math.max(-2.2, Math.min(2.9, s < -0.15 ? s - ex : s + ex))]; };
