@@ -1,6 +1,6 @@
 %%bash
 # Render the whole film on the Colab T4. The song and the lyrics stay private: they go to this runtime, never to git.
-#   tools/colab.py upload -s mv audio/song.mp3 /content/mv/audio/song.mp3
+#   tools/colab.py upload -s mv audio/song.mp3 /content/song.mp3        (the upload cannot make folders: copied in below)
 #   tools/colab.py upload -s mv out/lyrics.ass /content/mv/out/lyrics.ass
 #   tools/colab.py exec -s mv --timeout 0 < tools/colab_film.sh
 # The job runs in the foreground (a busy kernel is not reclaimed as idle; if the connection drops it keeps running):
@@ -18,6 +18,7 @@ get 'https://github.com/google/fonts/raw/main/ofl/gelasio/Gelasio-Italic%5Bwght%
 printf '%s\n' '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>' \
   '<alias binding="same"><family>Georgia</family><prefer><family>Gelasio</family></prefer></alias></fontconfig>' > ~/.config/fontconfig/fonts.conf
 cp fonts/*.ttf ~/.fonts/ && fc-cache -f > /dev/null
+mkdir -p audio && { [ -s audio/song.mp3 ] || cp /content/song.mp3 audio/song.mp3; }
 ls -la audio/song.mp3 out/lyrics.ass || exit 1
 T0=$(date +%s)
 python tools/film_render.py render --procs 2 --tabs 1 \
