@@ -321,8 +321,8 @@ export default async function roof(ctx) {
     [8.4, [-0.5, AT, 0.25, 1.6]], [9.1, [1.3, AT, -1.05, PI]], [9.4, [1.3, AT, -1.1, PI]],                    // up, over to the ladder
     [10.9, [1.3, RF - 0.05, -1.1, PI]], [11.4, [0.9, RF, -0.9, PI * 1.5]],                                       // up through the hatch, onto the roof
     [12.9, [-1.4, RF, -1.3, PI * 1.5]], [13.6, [lieAt[0], RF, lieAt[1], PI]],                                     // to the blanket (he lies head to the front)
-    [17.9, [lieAt[0], RF, lieAt[1], PI]], [18.6, [-1.4, RF, -1.0, 1.7]], [20.4, [2.3, RF, -1.0, 1.62]], [21.0, [2.3, RF, -1.2, 2.55]],   // to the back corner
-    [23.98, [2.3, RF, -1.2, 2.55]], [24.5, [-1.6, RF, -1.2, PI]], [26.7, [-1.6, RF, -1.2, PI]],                // back to the blanket: the nights
+    [17.9, [lieAt[0], RF, lieAt[1], PI]], [18.6, [-1.4, RF, -1.0, 1.7]], [20.4, [2.3, RF, -1.0, 1.62]], [21.0, [2.3, RF, -0.85, 2.55]],   // to the back corner
+    [23.98, [2.3, RF, -0.85, 2.55]], [24.5, [-1.6, RF, -1.2, PI]], [26.7, [-1.6, RF, -1.2, PI]],                // back to the blanket: the nights
     [27.5, [-1.5, RF, -0.9, 1.7]], [28.9, [0.95, RF, 0.0, 1.57]], [29.6, [wishAt[0], RF, wishAt[1], 0]],         // the run along the roof
     [35.6, [wishAt[0], RF, wishAt[1], 0]], [36.2, [lieAt[0], RF, lieAt[1], PI]], [41.4, [lieAt[0], RF, lieAt[1], PI]],
     [41.9, [-1.5, RF, -1.1, 1.6]], [42.4, [0.9, RF, -0.9, 1.6]], [42.7, [1.3, RF, -1.05, PI]], [42.8, [1.3, RF - 0.05, -1.1, PI]],   // up, to the hatch
