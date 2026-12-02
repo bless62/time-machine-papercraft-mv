@@ -147,6 +147,8 @@ export default async function garden(ctx) {
   const RAIN0 = 103.4;
   const sp = new THREE.Vector3();
   const sb = new THREE.Box3();
+  // how far the legs may hang: the gazebo floor (top ~0.15) below where the puppet is now, in its own units (getting on and off the swing too)
+  const seatFloor = (yy, a) => Math.min(0, -(yy - 0.15) / a.scale);
   const onSeat = (dx, dz = 0.05) => { gz.updateMatrixWorld(true); sb.setFromObject(seatBox); return [(sb.min.x + sb.max.x) / 2 + dx, sb.max.z + dz, sb.max.y + 0.01]; };   // world x, z, y on the seat's front edge
   // him: through the gate to her, round the west side of the swing, sit; later up, after her, stop by the fallen gate
   const mPos = track([[94.94, [-0.3, -7.4, 0]], [97.2, [-0.25, -1.5, 0]], [97.5, [-0.25, -1.5, 0]], [98.3, [-1.4, -0.2, 0.3]], [99.0, [-1.4, 1.9, 0.1]], [99.4, [-0.42, 1.55, 0]]], 'inout');
@@ -200,13 +202,13 @@ export default async function garden(ctx) {
     // him
     if (T < 99.4) { const [x, z, yaw] = mPos(T); me.place(x, z, yaw, 0); const w = mWalk.find(([a, b]) => T >= a && T < b);
       if (w) me.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0, 0.6] : undefined }); else me.pose(mPose(T)); }
-    else if (T < 107.6) { const [x, z, y] = onSeat(-0.5), up = sstep(107.3, 107.6, T); me.place(x, lerp(z, 2.1, up), 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up)); me.pose(mPose(T)); }
+    else if (T < 107.6) { const [x, z, y] = onSeat(-0.5), up = sstep(107.3, 107.6, T), yy = T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up); me.place(x, lerp(z, 2.1, up), 0, yy); me.pose({ ...mPose(T), floor: seatFloor(yy, me) }); }
     else { const [x, z, yaw] = runPos(T); me.place(x, z, yaw, 0); const w = mRun.find(([a, b]) => T >= a && T < b);
       if (w) { const run = w[0] < 110; me.stride((T - w[0]) * (run ? 3.4 : 1.5), sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.3, w[1], T)), run ? { arms: [0.9, 0.9] } : {}); } else me.pose(mPose(T)); }
     // her
     if (T < 99.4) { const [x, z, yaw] = hPos(T); her.place(x, z, yaw, 0); const w = hWalk.find(([a, b]) => T >= a && T < b);
       if (w) her.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0.6, 0] : undefined }); else her.pose(hPose(T)); }
-    else if (T < 104.9) { const [x, z, y] = onSeat(0.5, 0.12), up = sstep(104.4, 104.85, T); her.place(x, lerp(z, 2.1, up), 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up)); her.pose(hPose(T)); }
+    else if (T < 104.9) { const [x, z, y] = onSeat(0.5, 0.12), up = sstep(104.4, 104.85, T), yy = T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up); her.place(x, lerp(z, 2.1, up), 0, yy); her.pose({ ...hPose(T), floor: seatFloor(yy, her) }); }
     else { const [x, z, yaw] = awayPos(T); her.place(x, z, yaw, 0); her.stride((T - 104.9) * 2.4, sstep(104.9, 105.2, T), { arms: [0.3, 0.4], spread: [0, 0.25] }); }
     her.h.group.visible = T < 113.2;
     me.h.noPair = T > 99.3 && T < 107.7; her.h.noPair = T > 99.3 && T < 105.0;
