@@ -15,7 +15,7 @@
 import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { prismFold } from 'papercraft/lib/paperkit-3d.js';
-import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, printText, circlePts } from '../mv/core.js';
+import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, printText, circlePts, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
 import { actor } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
@@ -151,7 +151,7 @@ export default async function station(ctx) {
   });
   const tree = (x, z, s) => { const ci = Math.floor(rnd() * 3); popup(...K.treeArt(rnd, { w: 5 * s, h: 7 * s, crown: ['#8a9a4a', '#b0883a', '#6f8a4a'][ci], acc: [['#e9c46a', '#f2a07a'], ['#f6d36a', '#e0766a'], ['#c6d68a', '#f6e3b0']][ci], trunk: '#6a4a3a' }), { x, z, cross: true, sway: 0.5 }); };
   for (let i = 0; i < 26; i++) { const x = -60 + rnd() * 120, z = -46 + rnd() * 30; if (Math.abs(z - TRACK_Z) < 6) continue; tree(x, z, 0.9 + rnd() * 0.5); }
-  for (let i = 0; i < 10; i++) { const x = -60 + rnd() * 120, z = 10 + rnd() * 24; if (Math.abs(x + 30) < 6) continue; tree(x, z, 0.9 + rnd() * 0.4); }
+  for (let i = 0; i < 10; i++) { const x = -60 + rnd() * 120, z = 10 + rnd() * 24; if (Math.abs(x + 30) < 6 || Math.abs(x - 1) < 20) continue; tree(x, z, 0.9 + rnd() * 0.4); }   // none in the camera's corridor in front of the platform
   for (let i = 0; i < 30; i++) { const x = -60 + rnd() * 120, z = -40 + rnd() * 70; if (Math.abs(z - 1.5) < 5 || Math.abs(z - TRACK_Z) < 3) continue; popup(...(rnd() < 0.5 ? K.bushArt(rnd, { w: 2.4, h: 1.2, col: '#8a9a4a', acc: ['#f6e3b0', '#e0766a'] }) : K.tuftArt(rnd, { w: 1.6, h: 1.2, col: '#a89a5a' })), { x, z, sway: 0.5 }); }
   const far = [popup(...K.skyArt(rnd, { w: 240, h: 70, top: '#f2b97a', low: '#f8dcae', cloud: '#f6c9a0', star: '#fff3d6', stars: 0 }), { x: 0, z: -78, yaw: 0, res: 0.3, effects: 0 })];
   for (let k = 0; k < 3; k++) for (let j = 0; j < 6; j++) { const w = 44 + rnd() * 12, x = -110 + j * 42 + (k % 2) * 16; far.push(popup(...K.hillArt(rnd, { w, h: 13 - k * 3.5 + rnd() * 2, col: ['#b08a7a', '#c49a7a', '#d4ae86'][k], crest: ['#c8a08a', '#d8b08a', '#e4c49a'][k], marks: '#f6e3c4', bumps: 2 }), { x, z: -66 + k * 6, yaw: (rnd() - 0.5) * 0.08, res: 0.45 })); }
@@ -270,6 +270,7 @@ export default async function station(ctx) {
 
   // ---- 8. the page stands up from the photo: colour and pop-up from her outward ------------------------------------------
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [2, 2], t0: 47.5, speed: 7.5, R: 8, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [conductor, ...far] });
+  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }
 /** the conductor: navy uniform with brass buttons, a peaked cap, a moustache (nothing like him) */

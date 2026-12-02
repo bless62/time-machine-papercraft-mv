@@ -152,8 +152,8 @@ async def main():
     async with async_playwright() as p:
         args = ['--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
                 '--disable-backgrounding-occluded-windows']
-        if a.gl == 'vulkan': args += ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface']   # a real GPU (Colab T4)
-        elif a.gl == 'egl': args += ['--enable-gpu', '--use-gl=angle', '--use-angle=gl-egl']                                          # a real GPU through EGL
+        if a.gl == 'vulkan': args += ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface', '--disable-accelerated-2d-canvas']   # a real GPU (Colab T4); 2D canvases stay on the CPU (a GPU canvas reaches WebGL black)
+        elif a.gl == 'egl': args += ['--enable-gpu', '--use-gl=angle', '--use-angle=gl-egl', '--disable-accelerated-2d-canvas']                                          # a real GPU through EGL
         elif sys.platform == 'win32': args += ['--enable-gpu', '--use-angle=d3d11']                   # this PC: WARP (no GPU)
         else: args += ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']                    # Linux CPU cloud: SwiftShader
         args += [f for f in a.flags.split(',') if f]

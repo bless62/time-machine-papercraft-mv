@@ -14,7 +14,7 @@
  */
 import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, hangIn, twinkle, starPts, circlePts, printText } from '../mv/core.js';
+import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, hangIn, twinkle, starPts, circlePts, printText, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
 import { actor, pathOf } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
@@ -216,5 +216,6 @@ export default async function dreamland(ctx) {
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, -2], t0: 121.5, speed: 9, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h, her.h], ignore: [roomH, bed, ...(BU.parts || []), ...far] });
   window.__dbg = { me, her, bed };
+  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }

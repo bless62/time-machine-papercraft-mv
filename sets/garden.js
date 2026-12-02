@@ -14,7 +14,7 @@
 import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { prismFold } from 'papercraft/lib/paperkit-3d.js';
-import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, printText, circlePts } from '../mv/core.js';
+import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, printText, circlePts, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
 import { actor } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
@@ -198,5 +198,6 @@ export default async function garden(ctx) {
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, -13], t0: 95.0, speed: 6.5, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [...far] });
   window.__dbg = { me, her };
+  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }

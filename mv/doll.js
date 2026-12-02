@@ -7,7 +7,7 @@
 // Doll units: ~2.75 tall; place with scale 1.3 (~3.6 world units, the harness hero). Faces +z.
 // pose({ legs: [l, r], arms: [l, r], spread: [l, r], lean, head: [tilt, turn], sit, lie, y }) / stride(walked, gait)
 import { makeCard } from 'papercraft/lib/paperkit-3d.js';
-import { P2, THREE, shade } from './core.js';
+import { P2, THREE, shade, noProfile } from './core.js';
 
 const D = P2.draw2;
 const LOOK = {
@@ -173,7 +173,7 @@ export function actor(H, kind, { x = 0, z = 0, yaw = 0, scale = 0.75, seed } = {
   const doll = makeDoll(H, kind, { seed: seed ?? (kind === 'you' ? 700 : 500) });
   const h = H.popup(null, null, { node: doll, height: doll.userData.height, x, z, yaw, scale, level: true });
   const a = { h, doll, scale, kind, x, z, yaw, walked: 0,
-    place(px, pz, pyaw = a.yaw, py = 0) { a.x = px; a.z = pz; a.yaw = pyaw; h.group.position.set(px, py + 0.02, pz); h.group.rotation.y = pyaw; },
+    place(px, pz, pyaw = a.yaw, py = 0) { a.x = px; a.z = pz; a.yaw = pyaw; h.group.position.set(px, py + 0.02, pz); h.group.rotation.y = a.profileOk ? pyaw : noProfile(pyaw, px, pz, H.camera.position); },   // never edge-on to the camera
     // while the figure's own pop-up lies folded (or is rising) its legs straighten, so a sitting figure lies flat on
     // its back with its legs along the page and bends them as it sits up
     pose: (o = {}) => { const k = Math.min(1, Math.max(0, (h.p - 0.35) / 0.55)); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k) }); },

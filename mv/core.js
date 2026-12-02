@@ -80,6 +80,7 @@ export function film(H, ctx, { rig = null } = {}) {
   const each = (fn) => H.onStep((t, dt) => fn(FROM + t, dt));
   const _up = new THREE.Vector3(0, 1, 0), _f = new THREE.Vector3();
   const camera = (r) => {
+    F.rig = r;
     H.setCameraController((t, dt, c) => {
       const T = FROM + t, s = r.evalAt(T);
       c.target.set(...s.tgt);
@@ -98,7 +99,8 @@ export function film(H, ctx, { rig = null } = {}) {
       c.fitShadow(c.lights, _f.lerp(c.target, 0.5));
     });
   };
-  return { FROM, TO: ctx.TO, at, each, camera, T: () => now };
+  const F = { FROM, TO: ctx.TO, at, each, camera, T: () => now, rig: null };
+  return F;
 }
 
 /**
@@ -210,3 +212,59 @@ export const scalePts = (pts, sx, sy = sx) => pts.map(([x, y]) => [x * sx, y * s
 /** a puffy cloud, base on y = 0 */
 export const cloudPts = (r, w, h, puffs = 5) => P2.shape.cloud(r, { w, h, puffs });
 export { P2, THREE };
+
+/** a flat puppet seen edge-on is a line: keep its yaw out of the profile zone (60-120 deg between its front and the
+ *  camera), turning it to the nearer edge of that zone (3/4 front or 3/4 back) */
+export function noProfile(yaw, x, z, cam) {
+  const toCam = Math.atan2(cam.x - x, cam.z - z), d = Math.atan2(Math.sin(yaw - toCam), Math.cos(yaw - toCam)), ad = Math.abs(d), lim = Math.PI / 3;
+  if (ad <= lim || ad >= Math.PI - lim) return yaw;
+  return toCam + Math.sign(d) * (ad < Math.PI / 2 ? lim : Math.PI - lim);
+}
+
+/**
+ * clearView(H, F, opts): a standing piece that would come between the camera and what it looks at (a tree, a lamp, a
+ * house in front of the subject, or one right beside the lens) lies down flat the way a pop-up page folds, a moment
+ * before it would block the view, and stands up again once the camera has passed. Call it after F.camera(rig) and
+ * sketchReveal. Puppets (anything with a pose) and pieces wider than `maxR` (platforms, sky, hills) are never touched,
+ * nor a piece the subject stands inside (a room the camera looks into). `until`: stop (the book closing takes over).
+ */
+export function clearView(H, F, { keep = [], ahead = 0.7, margin = 0.3, near = 1.4, minHeight = 1.0, maxR = 6, until = 1e9 } = {}) {
+  const rig = F.rig; if (!rig) throw new Error('clearView: call F.camera(rig) first');
+  const skip = new Set(keep), items = [], box = new THREE.Box3(), _q = new THREE.Vector3();
+  const isPuppet = (h) => { let y = false; h.group.traverse((o) => { if (o.userData && typeof o.userData.pose === 'function') y = true; }); return y; };
+  const p0 = H.hinges.map((h) => h.p ?? 0);
+  for (const h of H.hinges) h.reset(1);
+  H.scene.updateMatrixWorld(true);
+  for (const h of H.hinges) {
+    if (skip.has(h) || !h.group.visible && !h.group.parent || isPuppet(h)) continue;
+    box.setFromObject(h.group); if (box.isEmpty()) continue;
+    const size = box.getSize(new THREE.Vector3()), r = Math.max(size.x, size.z) * 0.5;
+    if (size.y < minHeight || r > maxR) continue;
+    items.push({ h, c: box.getCenter(new THREE.Vector3()), r, hh: size.y * 0.5, box: box.clone().expandByScalar(0.2), down: false, since: -1e9, lastP: 0 });
+  }
+  H.hinges.forEach((h, i) => h.reset(p0[i]));
+  const blocks = (it, s) => {
+    const C = s.pos, Q = s.focus || s.tgt;
+    if (it.box.containsPoint(_q.set(Q[0], Q[1], Q[2]))) return false;            // the subject is inside it
+    if (it.box.distanceToPoint(_q.set(C[0], C[1], C[2])) < near) return true;     // right beside the lens
+    const dx = Q[0] - C[0], dy = Q[1] - C[1], dz = Q[2] - C[2], L2 = dx * dx + dy * dy + dz * dz || 1;
+    const px = it.c.x - C[0], py = it.c.y - C[1], pz = it.c.z - C[2], t = (px * dx + py * dy + pz * dz) / L2;
+    if (t <= 0 || t >= 0.9) return false;                                         // behind the lens or behind the subject
+    const ex = C[0] + dx * t - it.c.x, ey = C[1] + dy * t - it.c.y, ez = C[2] + dz * t - it.c.z;
+    return Math.hypot(ex, ez) < it.r + margin && Math.abs(ey) < it.hh + margin;
+  };
+  const rearm = () => { for (const it of items) { it.down = false; it.since = -1e9; it.lastP = 0; } };
+  H.onRestart(rearm);
+  F.each((T) => {
+    if (T > until) return;
+    const now = rig.evalAt(T), next = rig.evalAt(T + ahead);
+    for (const it of items) {
+      const p = it.h.p ?? 0, block = blocks(it, now) || blocks(it, next);
+      if (block) {
+        if (p > 0.05 && (!it.down || p > it.lastP + 0.02)) { H.fold(it.h, false); it.down = true; it.since = T; }
+      } else if (it.down && T - it.since > 1.0) { H.fold(it.h, true); it.down = false; }
+      it.lastP = p;
+    }
+  });
+  return items.length;
+}

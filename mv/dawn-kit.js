@@ -9,7 +9,7 @@
 //   makeDog, makeBike, balloon, laundry line, door / shutters / signs, the book cover.
 // Generic enough to move into the shared kit later (see the section report).
 import { makeCard, prismFold } from 'papercraft/lib/paperkit-3d.js';
-import { P2, THREE, shade, base, printText, starPts, circlePts, lerp, clamp01 } from './core.js';
+import { P2, THREE, shade, base, printText, starPts, circlePts, lerp, clamp01, noProfile } from './core.js';
 import { D, card, withGlow, rect, seg, starAt, plainP } from './kit.js';
 
 const PI = Math.PI;
@@ -144,7 +144,7 @@ export function folkActor(H, look, { x = 0, z = 0, yaw = 0, scale = 0.75, seed =
   const doll = makeFolk(H, look, { seed });
   const h = H.popup(null, null, { node: doll, height: doll.userData.height, x, z, yaw, scale, level: true });
   const a = { h, doll, scale, x, z, yaw,
-    place(px, pz, pyaw = a.yaw, py = 0) { a.x = px; a.z = pz; a.yaw = pyaw; h.group.position.set(px, py + 0.02, pz); h.group.rotation.y = pyaw; },
+    place(px, pz, pyaw = a.yaw, py = 0) { a.x = px; a.z = pz; a.yaw = pyaw; h.group.position.set(px, py + 0.02, pz); h.group.rotation.y = a.profileOk ? pyaw : noProfile(pyaw, px, pz, H.camera.position); },   // never edge-on to the camera
     pose: (o = {}) => { const k = clamp01((h.p - 0.35) / 0.55); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k) }); },
     stride: (w, gait, o) => doll.userData.stride(w, gait * clamp01((h.p - 0.35) / 0.55), o),
   };

@@ -15,7 +15,7 @@
  */
 import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
-import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, printText, starPts } from '../mv/core.js';
+import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, printText, starPts, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
 import { actor } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
@@ -212,5 +212,6 @@ export default async function album(ctx) {
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [-13, 7], t0: 71.0, speed: 6.5, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [frame, ...photos.map((p) => p.h), ...far],
     unAt: (x, z) => (x > 15 ? 90.0 + Math.hypot(x - 15, z + 3) * 0.08 : 1e6) });
   window.__dbg = { me, her };
+  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }
