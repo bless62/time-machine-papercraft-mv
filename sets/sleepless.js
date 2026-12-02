@@ -17,7 +17,7 @@ import { createLife } from 'papercraft/lib/paper-life.js';
 import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, twinkle, crescentPts, circlePts, printText, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
 import { memoryPhoto } from '../mv/memories.js';
-import { actor } from '../mv/doll.js';
+import { actor, walkPlan } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { solidWorld } from '../mv/solid.js';
 import { building, F as FURN } from '../mv/town.js';
@@ -53,6 +53,12 @@ export default async function sleepless(ctx) {
   const rb = roomBox(H, { w: 6.4, d: 5.0, h: 3.2, front: false, inside: wallpaperP('#cfd6f0', '#f6efd8', { kind: 'stars' }), floor: boardsP('#b98c66'),
     outside: facadeP('#e9e3f2', { trim: '#ffffff', wins: [[0, 1.2, 1.2, 1.2]] }), roof: plainP('#8a86a8') });
   const In = rb.inside;
+  // a real doorway cut into the right wall (inside and outside card, 1.5 wide, 2.5 tall, at room z -0.45 .. 1.05): he leaves the room through it
+  { const D0 = -0.45, D1 = 1.05, DH = 2.5, wallOf = (x) => rb.node.children.find((c) => c.userData.card && Math.abs(c.position.x - x) < 0.01 && c.position.z === 0);
+    const redo = (old, paint, x0, x1) => { const m = card(H, [[[-2.5, 0], [x0, 0], [x0, DH], [x1, DH], [x1, 0], [2.5, 0], [2.5, 3.2], [-2.5, 3.2]], paint], { ppu: 50, back: 'kraft' });
+      m.position.copy(old.position); m.rotation.copy(old.rotation); rb.node.add(m); rb.node.remove(old); rb.cards[rb.cards.indexOf(old)] = m; };
+    redo(wallOf(3.2), wallpaperP('#cfd6f0', '#f6efd8', { kind: 'stars' }), D0, D1);      // inside wall: its local x runs along room z
+    redo(wallOf(3.27), facadeP('#e9e3f2', { trim: '#ffffff' }), -D1, -D0); }                // outside wall: local x runs against room z
   // the window in the back wall with the moon outside, and the curtains that close
   const win = put(H, In, withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#ffffff'); D.rect(g, -0.9, 0, 1.8, 1.6, 0.04); g.fillStyle = ink('#2c3474'); D.rect(g, -0.8, 0.1, 1.6, 1.4);
     g.fillStyle = ink('#f8e7a8', 'print'); D.ell(g, 0.3, 1.1, 0.24, 0.24); g.fillStyle = ink('#2c3474', 'print'); D.ell(g, 0.4, 1.16, 0.2, 0.2); g.fillStyle = ink('#f8e7a8', 'print'); for (const [x, y] of [[-0.5, 1.2], [-0.2, 0.5], [0.6, 0.4]]) starAt(g, x, y, 0.06); }, { w: 1.9, h: 1.7, name: 'moon window' }), (g) => { g.globalAlpha = 0.5; D.rect(g, -0.8, 0.1, 1.6, 1.4); }), { x: 1.2, y: 1.1, z: -2.46 });
@@ -130,16 +136,16 @@ export default async function sleepless(ctx) {
   const deskAt = R(-1.6, -1.0), winAt = R(1.2, -1.6), seatAt = R(1.2, -1.9), Rp = (x, z, yaw, y = 0) => [...R(x, z), yaw, y];
   const mPos = track([
     [141.3, Rp(-0.9, 1.3, 0.15, 0.7)], [142.9, Rp(-0.9, 1.3, 0.15, 0.7)], [143.15, Rp(-1.4, 1.3, 0.15, 0.7)],     // sitting up in bed; shuffles to its edge
-    [143.45, Rp(-2.15, 1.25, -1.2)], [144.05, Rp(-2.2, -0.75, PI + 0.3)], [144.4, Rp(-1.6, -1.0, PI + 0.3)], [145.3, Rp(-1.6, -1.0, 0.3)],   // steps down; round the bed's head to the desk, coffee
+    [143.45, Rp(-2.5, 1.25, -1.2)], [144.05, Rp(-2.55, -0.75, PI + 0.3)], [144.4, Rp(-1.6, -1.0, PI + 0.3)], [145.3, Rp(-1.6, -1.0, 0.3)],   // steps down; round the bed's head to the desk, coffee
     [146.1, Rp(0.45, -0.25, 1.6)], [146.6, Rp(0.9, 0.5, 0.2)], [147.3, Rp(0.9, 0.5, 0.2)],   // away from the desk, stops in the middle of the room
     [147.8, Rp(0.9, 0.35, PI + 0.25)], [149.0, Rp(0.9, 0.35, PI + 0.25)],   // turns to her in the window
     [149.4, Rp(0.9, 0.5, 0.15)], [150.0, Rp(0.9, 0.5, 0.1)], [150.6, [winAt[0], winAt[1], PI + 0.15, 0]], [151.0, [winAt[0], winAt[1], PI + 0.15, 0]], [151.3, [seatAt[0], seatAt[1], 0.15, 0]],   // the curtains
-    [151.8, [seatAt[0], seatAt[1], 0.15, 0]], [153.4, [WS[0] - 1.2, WS[1] + 2.6, 1.2, 0]], [154.0, [WS[0] - 0.6, WS[1] + 1.2, PI - 0.3, 0]],             // out to the workshop
-    [155.0, [M0[0] + 2.0, M0[1] + 2.0, PI, 0]], [155.6, [M0[0] + 2.0, M0[1] + 1.7, PI, 2.2]], [156.0, [M0[0] + 2.0, M0[1] + 1.7, PI, 2.2]], [156.4, [M0[0] + 2.0, M0[1] + 2.0, PI, 0]],   // up the ladder with a gear
+    [151.8, [seatAt[0], seatAt[1], 0.15, 0]],
+    [155.3, [M0[0] + 2.0, M0[1] + 2.0, PI, 0]], [155.6, [M0[0] + 2.0, M0[1] + 1.7, PI, 2.2]], [156.0, [M0[0] + 2.0, M0[1] + 1.7, PI, 2.2]], [156.4, [M0[0] + 2.0, M0[1] + 2.0, PI, 0]],   // up the ladder with a gear
     [156.8, [M0[0] + 1.0, M0[1] + 4.4, 0.4, 0]], [157.6, [M0[0] + 0.6, M0[1] + 5.0, 0.3, 0]], [162.4, [M0[0] + 0.6, M0[1] + 5.0, 0.3, 0]],
     [163.0, [M0[0] + 0.9, M0[1] + 4.6, -0.7, 0]], [167.64, [M0[0] + 10.5, M0[1] - 9.5, 2.4, 0]],
   ], 'inout');
-  const WALKS = [[143.45, 144.4, 2.6], [145.3, 146.6, 2.4], [150.0, 150.6, 1.8], [151.8, 155.0, 1.8], [156.4, 157.6, 1.8], [163.0, 167.64, 1.8]];
+  const WALKS = [[143.45, 144.4, 2.6], [145.3, 146.6, 2.4], [150.0, 150.6, 1.8], [151.8, 155.3, 0], [156.4, 157.6, 1.8], [163.0, 167.64, 1.8]];
   const mPose = track([
     [141.3, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.0, 0.95], arms: [1.3, 2.0], spread: [0.1, -0.35], lean: -0.1, head: [-0.2, 0] })],   // still holding on to her hand
     [142.5, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.0, 0.95], arms: [0.9, 1.6], spread: [0.2, 0.2], lean: -0.25, head: [-0.3, 0], y: 0.05 })], [142.9, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.0, 0.95], arms: [0.5, 0.6], lean: 0.2, head: [0.3, 0] })],
@@ -151,12 +157,14 @@ export default async function sleepless(ctx) {
     [149.5, POSE({ arms: [2.4, 2.4], spread: [-0.5, -0.5], head: [0.35, 0] })], [149.9, POSE({ arms: [2.4, 2.4], spread: [-0.5, -0.5], head: [0.4, 0] })],   // turns away, hands over his eyes
     [150.6, POSE({ arms: [2.4, 2.4], spread: [0.6, 0.6], head: [-0.2, 0] })], [151.0, POSE({ arms: [2.0, 2.0], spread: [-0.2, -0.2], head: [0, 0] })],   // pulls the curtains shut
     [151.3, POSE({ sit: 1, legs: [0.3, 0.3], lspread: [0.8, 0.8], arms: [1.2, 1.2], spread: [-0.3, -0.3], lean: 0.3, head: [0.45, 0] })], [151.8, POSE({ sit: 1, legs: [0.3, 0.3], lspread: [0.8, 0.8], arms: [1.2, 1.2], spread: [-0.3, -0.3], lean: 0.35, head: [0.5, 0] })],
-    [155.0, POSE({ arms: [1.2, 1.4], spread: [-0.2, -0.2], head: [-0.3, 0] })], [155.6, POSE({ arms: [2.6, 2.4], legs: [0.5, 0], head: [-0.4, 0] })], [156.0, POSE({ arms: [2.7, 2.8], spread: [0.1, 0.1], head: [-0.5, 0] })],   // up the ladder, fixes the gear
+    [155.3, POSE({ arms: [1.2, 1.4], spread: [-0.2, -0.2], head: [-0.3, 0] })], [155.6, POSE({ arms: [2.6, 2.4], legs: [0.5, 0], head: [-0.4, 0] })], [156.0, POSE({ arms: [2.7, 2.8], spread: [0.1, 0.1], head: [-0.5, 0] })],   // up the ladder, fixes the gear
     [156.4, POSE({ arms: [0.3, 0.3] })], [156.8, POSE({ arms: [2.6, 2.6], spread: [-0.4, -0.4], lean: 0.2, head: [0.3, 0] })], [157.6, POSE({ arms: [2.4, 2.4], spread: [-0.4, -0.4], lean: 0.25, head: [0.35, 0] })],   // shields his head
     [158.6, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 0.5], lean: 0.2, head: [0.35, 0] })], [159.6, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 1.3], spread: [0, -0.2], lean: 0.25, head: [0.45, 0.1] })],   // the little gear
     [161.0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 1.2], spread: [0, -0.2], lean: 0.25, head: [0.4, 0.05] })], [161.6, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 0.4], lean: 0.1, head: [-0.2, 0.3] })],   // puts it down, looks at the sky
     [162.4, POSE({ arms: [0.4, 0.5], head: [-0.1, 0.4] })], [162.8, POSE({ arms: [0.9, 0.8], spread: [-0.2, -0.2], lean: 0.35, head: [0.3, 0] })], [163.0, POSE({ arms: [0.3, 0.3], head: [0, 0] })],   // brushes off his trousers
   ]);
+  // 151.8 - 155.3: out of the room through the doorway in its right wall (room z 0.3), across the meadow to the foot of the ladder, at a hurried jog
+  const RUN = walkPlan([seatAt[0], 0, seatAt[1], 0.15], [{ t0: 151.8, t1: 155.3, run: true, yaw: PI, to: [R(2.7, 0.3), R(3.9, 0.3), [4.4, 0.4], [M0[0] + 2.0, M0[1] + 2.0]] }]);
   const RISE = [153.9, 154.5, 155.1, 155.7, 156.2];
   at(F.FROM, () => { far.forEach((h) => h.reset(1)); dawnSky.reset(0); me.h.reset(1); roomH.reset(1); bed.reset(1); (BU.parts || []).forEach((h) => h.reset(1)); parts.forEach((h) => h.reset(0)); ladder.reset(0); });
   parts.forEach((h, i) => at(RISE[i], () => H.fold(h, true)));
@@ -183,9 +191,9 @@ export default async function sleepless(ctx) {
     // the machine's pieces turn while they stand, sway before they fall
     parts.forEach((h, i) => { h.group.rotation.z = Math.sin(T * 30 + i * 1.7) * 0.04 * sstep(156.3, 156.6, T) * (1 - sstep(157.2, 157.6, T)); });
     // him
-    const [x, z, yaw, y] = mPos(T); me.place(x, z, yaw, y);
-    const w = WALKS.find(([a, b]) => T > a && T < b), p = mPose(T);
-    if (w) me.stride((T - w[0]) * w[2], sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.25, w[1], T)), w[0] === 156.4 ? { arms: [2.4, 2.4], spread: [-0.4, -0.4] } : {});
+    const w = WALKS.find(([a, b]) => T > a && T < b), p = mPose(T), run = w && w[0] === 151.8 ? RUN(T) : null;
+    const [x, z, yaw, y] = run ? [run.x, run.z, run.yaw, 0] : mPos(T); me.place(x, z, yaw, y);
+    if (w) me.stride(run ? run.walked / me.scale : (T - w[0]) * w[2], (run ? run.gait : sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.25, w[1], T))), w[0] === 156.4 ? { arms: [2.4, 2.4], spread: [-0.4, -0.4] } : {});
     else me.pose({ ...p, y: (p.y || 0) + Math.sin(T * (T < 143 ? 6 : 2.2)) * (T < 143 ? 0.03 : 0.012) });
   });
 
