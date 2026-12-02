@@ -44,7 +44,7 @@ def render(a):
         k = load.index(min(load)); queues[k].append(p); load[k] += p['w']
     segdir = os.path.join(ROOT, a.segdir); os.makedirs(segdir, exist_ok=True)
     if not a.keep:
-        for f in glob.glob(os.path.join(segdir, '*.mp4')): os.remove(f)
+        for f in glob.glob(os.path.join(segdir, '*.mp4')) + glob.glob(os.path.join(segdir, '*.mkv')): os.remove(f)
     print(f'{total} frames in {len(pieces)} pieces over {a.procs} processes x {a.tabs} tabs; loads {load}', flush=True)
     t0, procs = time.time(), []
     for pi in range(a.procs):
@@ -73,19 +73,21 @@ def assemble(a):
     segdir = os.path.join(ROOT, a.segdir); outdir = os.path.join(ROOT, a.out); os.makedirs(outdir, exist_ok=True)
     secs = sections(); ins = []
     for i, s in enumerate(secs):   # each section's pieces joined losslessly, checked against the frames it should have
-        segs = sorted(glob.glob(os.path.join(segdir, f"seg_*_{s['inst']}.mp4")))
+        segs = sorted(glob.glob(os.path.join(segdir, f"seg_*_{s['inst']}.mkv")))
         if not segs: sys.exit(f"no segments for {s['inst']}")
         lst = os.path.join(segdir, f"list_{s['inst']}.txt")
         with open(lst, 'w') as f:
             for p in segs: f.write(f"file '{os.path.abspath(p)}'\n")
-        sec = os.path.join(segdir, f"sec{i}_{s['inst']}.mp4")
+        sec = os.path.join(segdir, f"sec{i}_{s['inst']}.mkv")
         subprocess.run([FF, '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', sec], check=True)
         n, want = frames_of(sec), s['r1'] - s['r0']
         print(f"{s['inst']}: {len(segs)} pieces, {n} frames (want {want})", flush=True)
         if n != want: sys.exit(f"{s['inst']}: frame count {n} != {want}")
         ins.append(sec)
     # the transitions: each section starts HALF frames before its boundary, so xfade's offset is that frame on the film clock
-    g, last = [f'[{i}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS}[s{i}]' for i in range(len(ins))], 's0'
+    # the frames are full-range BT.601 JPEGs: to TV-range BT.709 4:2:0 before the cut
+    cs = 'scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p'
+    g, last = [f'[{i}:v]{cs},settb=AVTB,setpts=PTS-STARTPTS,fps={FPS}[s{i}]' for i in range(len(ins))], 's0'
     for i in range(1, len(ins)):
         off = (secs[i]['B'] - HALF) / FPS
         g.append(f"[{last}][s{i}]xfade=transition={TRANS.get(secs[i]['inst'], 'fade')}:duration={2 * HALF / FPS}:offset={off:.6f}[x{i}]"); last = f'x{i}'
@@ -97,12 +99,16 @@ def assemble(a):
     f1080, f720 = os.path.join(outdir, 'time_machine_1080.mp4'), os.path.join(outdir, 'time_machine_720.mp4')
     cmd = [FF, '-y', '-v', 'error', '-stats']
     for p in ins: cmd += ['-i', p]
-    cmd += ['-i', audio, '-filter_complex', ';'.join(g), '-map', '[v]', '-map', f'{len(ins)}:a',
-            '-c:v', 'libx264', '-preset', a.preset, '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
+    venc = (['-c:v', 'h264_nvenc', '-preset', 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', str(a.crf + 1), '-b:v', '0', '-maxrate', '40M', '-bufsize', '80M', '-profile:v', 'high']
+            if a.encoder == 'nvenc' else ['-c:v', 'libx264', '-preset', a.preset, '-crf', str(a.crf)])
+    cmd += ['-i', audio, '-filter_complex', ';'.join(g), '-map', '[v]', '-map', f'{len(ins)}:a', *venc,
+            '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
             '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f1080]
     t0 = time.time(); subprocess.run(cmd, check=True)
     print(f'wrote {f1080} ({frames_of(f1080)} frames, {time.time() - t0:.0f} s)', flush=True)
-    subprocess.run([FF, '-y', '-v', 'error', '-i', f1080, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-pix_fmt', 'yuv420p',
+    v720 = (['-c:v', 'h264_nvenc', '-preset', 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', '27', '-b:v', '0', '-maxrate', '6M', '-bufsize', '12M', '-profile:v', 'high']
+            if a.encoder == 'nvenc' else ['-c:v', 'libx264', '-preset', 'medium', '-crf', '25'])
+    subprocess.run([FF, '-y', '-v', 'error', '-i', f1080, '-vf', 'scale=1280:720:flags=lanczos', *v720, '-pix_fmt', 'yuv420p',
                     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', f720], check=True)
     print(f'wrote {f720} ({os.path.getsize(f720) / 2**20:.1f} MiB)', flush=True)
 
@@ -115,5 +121,6 @@ if __name__ == '__main__':
     r.add_argument('--query', default=''); r.add_argument('--keep', action='store_true'); r.add_argument('--flags', default='')
     s = sp.add_parser('assemble'); s.add_argument('--segdir', default='out/film/segs'); s.add_argument('--out', default='out/film')
     s.add_argument('--ass', default=''); s.add_argument('--fonts', default=''); s.add_argument('--crf', type=int, default=17); s.add_argument('--preset', default='medium')
+    s.add_argument('--encoder', default='nvenc', help="nvenc (the GPU's H.264 encoder) | x264 (CPU)")
     a = ap.parse_args()
     sys.exit(render(a) if a.cmd == 'render' else assemble(a))

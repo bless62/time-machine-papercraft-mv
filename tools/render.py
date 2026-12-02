@@ -5,16 +5,24 @@ pipes JPEG frames into ffmpeg (one H.264 segment per piece, named by its first f
     python tools/render.py --queue "town-night:0-340,dream-clock:1142-1400;memory:1919-2145" --out out/segs/seg
     python tools/render.py --inst town-night --stills 3.2,10,20.5 --out frames/review     # PNG stills at film times
 """
-import argparse, asyncio, base64, functools, http.server, json, os, shutil, sys, threading, time
+import argparse, asyncio, base64, functools, http.server, json, os, shutil, subprocess, sys, threading, time
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILM = json.load(open(os.path.join(ROOT, 'film.json')))
 
 
+SINKS = {}   # frame sinks: POST /frame/<id> with a JPEG body is written to SINKS[id] (an ffmpeg stdin)
+
+
 def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
+        def do_POST(self):   # a frame from the page, as binary (no base64, no trip through the DevTools protocol)
+            n = int(self.headers.get('Content-Length', 0)); body = self.rfile.read(n)
+            sink = SINKS.get(self.path.rsplit('/', 1)[-1])
+            if sink is None: self.send_response(404); self.end_headers(); return
+            sink.write(body); self.send_response(204); self.end_headers()
         def end_headers(self):
             self.send_header('Cache-Control', 'no-store')
             super().end_headers()
@@ -42,6 +50,15 @@ GRAB = """(a) => {
   if (a.seek !== null) { P.restart(); P.step(a.seek, a.fps); }
   else P.step(1 / a.fps, a.fps);
   return document.querySelector('canvas').toDataURL(a.png ? 'image/png' : 'image/jpeg', a.q);
+}"""
+# a video frame: step, then hand the canvas to the local server as a JPEG (toBlob snapshots the canvas at once)
+GRAB_POST = """async (a) => {
+  const P = window.__papercraft;
+  if (a.seek !== null) { P.restart(); P.step(a.seek, a.fps); }
+  else P.step(1 / a.fps, a.fps);
+  const blob = await new Promise((res) => document.querySelector('canvas').toBlob(res, 'image/jpeg', a.q));
+  const r = await fetch('/frame/' + a.sink, { method: 'POST', body: blob });
+  return r.status;
 }"""
 # which WebGL implementation the page got (SwiftShader / WARP / a real GPU): printed once per page
 RENDERER = """(() => {
@@ -94,21 +111,19 @@ async def piece(browser, base, a, inst, f0, f1, tag, w, h):
     F0 = clock0(inst); assert f0 >= F0, f'{inst}: piece starts before its clock ({f0} < {F0})'
     page, errors = await open_page(browser, f'{base}&inst={inst}&f0={F0}', w, h, tag)
     if a.warm: await warm(page, (sum(inst_of(inst)) / 2 - F0) / a.fps, a.fps, tag)
-    out = f'{a.out}_{f0:05d}_{inst}.mp4'   # sorted by first frame; the instance in the name (sections overlap for transitions)
-    vf = 'scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p'
-    cmd = [shutil.which('ffmpeg'), '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(a.fps), '-c:v', 'mjpeg', '-i', '-',
-           '-vf', vf, '-c:v', 'libx264', '-preset', a.preset, '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-threads', '3',
-           '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
-           '-g', str(a.fps * 2), '-r', str(a.fps), out]
-    ff = await asyncio.create_subprocess_exec(*cmd, stdin=asyncio.subprocess.PIPE)
+    # the JPEG frames are stored as they come (Motion JPEG in Matroska, no encode: the film is encoded once, at the end)
+    out = f'{a.out}_{f0:05d}_{inst}.mkv'   # sorted by first frame; the instance in the name (sections overlap for transitions)
+    cmd = [shutil.which('ffmpeg'), '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(a.fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'copy', out]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    sink = f'{tag}-{f0}'.replace('.', '_'); SINKS[sink] = ff.stdin
     t0 = time.time(); last = t0
     for f in range(f0, f1):
-        data = await page.evaluate(GRAB, {'seek': ((f - F0) / a.fps) if f == f0 else None, 'fps': a.fps, 'png': False, 'q': a.q})
-        ff.stdin.write(base64.b64decode(data.split(',', 1)[1])); await ff.stdin.drain()
+        st = await page.evaluate(GRAB_POST, {'seek': ((f - F0) / a.fps) if f == f0 else None, 'fps': a.fps, 'q': a.q, 'sink': sink})
+        if st != 204: raise RuntimeError(f'[{tag}] frame {f}: the page could not post it ({st})')
         n = f - f0 + 1
         if time.time() - last > 30 or f == f1 - 1:
             last = time.time(); print(f'[{tag}] {inst} {n}/{f1 - f0} frames, {n / (last - t0):.2f} fps', flush=True)
-    ff.stdin.close(); await ff.wait()
+    del SINKS[sink]; ff.stdin.close(); await asyncio.get_running_loop().run_in_executor(None, ff.wait)
     await page.close()
     return f1 - f0, time.time() - t0, len(errors)
 
