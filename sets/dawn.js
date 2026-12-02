@@ -5,7 +5,7 @@
  * she touches his hair, smiles, and folds back into the page, leaving a small flower. He puts the photo into the hollow
  * of the tree, pins the flower on his chest and walks down the hill; halfway down he stops and faces the sun as it comes
  * up, takes a breath, and goes on into the waking town: smoke from the chimneys, birds, the baker turning his sign to
- * "open", the paper boy on his bicycle, a dog and its walker, laundry going up on the line, a grandfather on a bench.
+ * "open", a dog and its walker, laundry going up on the line, a grandfather on a bench.
  * A girl's balloon slips away; he jumps, catches it, gives it back, and smiles for the first time. The camera rises over
  * the town; the world goes back to pencil from its edges, every piece folds flat, and the book closes under its cover.
  *
@@ -22,7 +22,7 @@ import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { building } from '../mv/town.js';
 import { card, photoArt } from '../mv/kit.js';
 import { solidWorld } from '../mv/solid.js';
-import { FOLK, folkActor, handAt, pencilize, faceKit, loneTree, flowerArt, dewTuftArt, balloonArt, strand, makeDog, makeBike, lineArt, garmentArt, openSign, breadStandArt, coverArt } from '../mv/dawn-kit.js';
+import { FOLK, folkActor, handAt, pencilize, faceKit, loneTree, flowerArt, dewTuftArt, balloonArt, strand, makeDog, lineArt, garmentArt, openSign, breadStandArt, coverArt } from '../mv/dawn-kit.js';
 
 const PI = Math.PI;
 const EASE_OUT = (u) => 1 - (1 - u) ** 3;
@@ -120,8 +120,6 @@ export default async function dawn(ctx) {
   const chestFlower = card(H, flowerArt(0.45), { ppu: 220 }); chestFlower.position.set(-0.18, 1.3, 0.07); chestFlower.visible = false; me.doll.userData.body.add(chestFlower);
   const her = actor(H, 'you', { x: 0.6, z: 2.15, yaw: 0 }); const herInk = pencilize(her.doll);
   const baker = folkActor(H, FOLK.baker, { x: BAKERY[0] + 0.3, z: BAKERY[1] + 2.4, yaw: 0.2, seed: 910 });
-  const paperboy = folkActor(H, FOLK.paperboy, { x: 48, z: 3.4, yaw: 0, seed: 920 });
-  const bike = makeBike(H, { col: '#3d8fb8' }); H.scene.add(bike.group);
   const walker = folkActor(H, FOLK.walker, { x: 30, z: 3, yaw: -PI / 2, seed: 930 });
   const dog = makeDog(H, {}); H.scene.add(dog.group); const leash = strand(H, { col: '#e0566a' });
   const auntie = folkActor(H, FOLK.auntie, { x: LINE[0] + 0.4, z: LINE[1] + 0.7, yaw: 0, seed: 940 });
@@ -129,7 +127,7 @@ export default async function dawn(ctx) {
   const child = folkActor(H, FOLK.child, { x: CHILD[0], z: CHILD[1], yaw: -0.5, seed: 950 });
   const grandpa = folkActor(H, FOLK.grandpa, { x: 33, z: 8.5, yaw: 0, seed: 960 });
   const balloon = new THREE.Group(); H.scene.add(balloon); balloon.add(card(H, balloonArt('#e4566a'), { ppu: 160 })); const bString = strand(H, { col: '#3a3448' });
-  const folk = [baker, paperboy, walker, auntie, child, grandpa];
+  const folk = [baker, walker, auntie, child, grandpa];
   const props = [sign, dog.group, leash.mesh, balloon, bString.mesh];
 
   // ---- 4. life: birds over the waking town, chimney smoke, butterflies -------------------------------------------------------------
@@ -153,8 +151,9 @@ export default async function dawn(ctx) {
     [176.2, SIT({ arms: [0.4, 0.5], head: [-0.35, 0.05] })], [177.0, SIT({ arms: [0.4, 0.5], head: [0.05, -0.45] })],
     [177.6, SIT({ arms: [0.4, 0.5], head: [0.15, -0.5], lean: 0.08 })], [179.6, SIT({ arms: [0.5, 0.6], head: [0.1, -0.45] })],
     [180.6, SIT({ arms: [0.6, 1.3], spread: [0, 0.4], lean: 0.3, head: [0.4, -0.2] })],   // picks up the flower
-    [181.6, SIT({ arms: [0.5, 1.1], lean: 0.1, head: [0.35, 0] })], [182.0, POSE({ arms: [0.9, 0.4] })],
-    [182.6, POSE({ arms: [0.3, 0.4], head: [0, -0.3] })], [183.2, POSE({ arms: [0.3, 0.3], spread: [0.1, 1.0], head: [0.05, -0.4] })], [184.2, POSE({ arms: [0.3, 0.3], spread: [0.1, 1.05], head: [0.08, -0.4] })], [184.6, POSE({ arms: [0.3, 0.3], spread: [0.1, 0.2], head: [0, -0.2] })],   // beside the hollow, facing us: he reaches out sideways and slips the photo in
+    [181.6, SIT({ arms: [0.5, 1.1], lean: 0.1, head: [0.35, 0] })], [182.0, POSE({ arms: [0.7, 0.8], spread: [-0.2, -0.2], head: [0.25, 0] })],
+    [182.2, POSE({ arms: [0.95, 0.95], spread: [-0.42, -0.42], head: [0.3, 0] })], [182.35, POSE({ arms: [0.9, 0.9], spread: [-0.42, -0.42], head: [0.3, 0] })],   // the flower from his right hand into his left
+    [182.7, POSE({ arms: [0.3, 0.45], spread: [0, -0.5], head: [0.2, -0.2] })], [182.85, POSE({ arms: [0.3, 0.45], spread: [0, -0.5], head: [0.1, -0.3] })],    // his right hand to his pocket: the photo [183.2, POSE({ arms: [0.3, 0.3], spread: [0.1, 1.0], head: [0.05, -0.4] })], [184.2, POSE({ arms: [0.3, 0.3], spread: [0.1, 1.05], head: [0.08, -0.4] })], [184.6, POSE({ arms: [0.3, 0.3], spread: [0.1, 0.2], head: [0, -0.2] })],   // beside the hollow, facing us: he reaches out sideways and slips the photo in
     [185.0, POSE({ arms: [1.3, 0.3], spread: [-0.6, 0], head: [0.35, 0] })], [185.6, POSE({ arms: [1.3, 0.3], spread: [-0.6, 0], head: [0.3, 0] })], [185.8, POSE({ arms: [0.2, 0.2] })],   // the flower on his chest
   ]);
   const herPose = track([[170.9, SIT({ arms: [0.4, 0.4], head: [-0.1, -0.3] })], [173.0, SIT({ arms: [0.4, 0.4], head: [-0.4, 0] })],
@@ -173,7 +172,7 @@ export default async function dawn(ctx) {
   at(180.4, () => { flower.group.visible = true; H.fold(flower, true); });
   at(180.75, () => { flower.group.visible = false; flowerR.visible = true; });   // in his hand the moment he touches it
   at(182.2, () => { flowerR.visible = false; flowerL.visible = true; });
-  at(183.0, () => { photo.visible = true; }); at(184.4, () => { photo.visible = false; photoInHollow.visible = true; });
+  at(182.8, () => { photo.visible = true; }); at(184.4, () => { photo.visible = false; photoInHollow.visible = true; });   // out of his pocket, into the hollow
   at(185.4, () => { flowerL.visible = false; chestFlower.visible = true; });
   at(186.4, () => H.fold(daySky, true));
   // the book shuts: every piece folds flat from the edges inward, the sky last, then the cover comes over
@@ -190,11 +189,8 @@ export default async function dawn(ctx) {
     // the town wakes: the sign turns to open, the laundry goes up
     sign.rotation.y = PI * EASE_OUT(clamp01((T - 194.6) / 0.6));
     garments.forEach((p, i) => { p.visible = T > 196.4 + i * 0.8 && T < 215.4; p.rotation.z = Math.sin(T * 2 + i) * 0.08; });
-    // the baker at his door; the paper boy riding down from the hill past him and along the street; the walker and the dog
+    // the baker at his door; the walker and the dog
     baker.place(BAKERY[0] + 0.3, BAKERY[1] + 2.4, 0.2); baker.pose(POSE({ arms: T > 194.3 && T < 195.3 ? [0.3, 1.5] : [0.2, 0.3], spread: [0, T > 194.3 && T < 195.3 ? 0.5 : 0], head: [0.05, 0.2], y: Math.sin(T * 2) * 0.01 }));
-    const bx = lerp(50, -22, clamp01((T - 193.0) / 22)); bike.group.position.set(bx, 0, 3.3); bike.group.rotation.y = PI; bike.update(50 - bx);
-    bike.group.visible = paperboy.h.group.visible = T > 192.6 && T < 215.4;
-    paperboy.place(bx + 0.1, 3.36, 0, 0.36); paperboy.pose(POSE({ sit: 0.8, legs: [0.5 + Math.sin(bx * 2.7) * 0.35, 0.5 - Math.sin(bx * 2.7) * 0.35], arms: [1.1, bx > 22 && bx < 27 ? 2.3 : 1.1], spread: [0, bx > 22 && bx < 27 ? 0.6 : 0], lean: 0.2 }));
     const wx = lerp(30, 6, clamp01((T - 193.5) / 24)); walker.place(wx, 2.4, noProfile(-PI / 2, wx, 2.4, cam)); walker.stride((T - 193.5) * 1.4, T > 193.5 && T < 217.5 ? 1 : 0);
     dog.group.position.set(wx - 1.5, 0, 2.6); dog.group.rotation.y = PI; dog.update(T, T < 217.5 ? 1 : 0); leash.set(handAt(walker.doll, 1), V(wx - 1.85, 0.62, 2.62));
     auntie.place(LINE[0] + 0.4 + Math.sin(T * 0.3) * 0.5, LINE[1] + 0.7, 0); auntie.pose(POSE({ arms: T > 196.2 && T < 200.4 ? [2.5 + Math.sin(T * 3) * 0.2, 2.3] : [0.3, 0.3], head: [-0.25, 0] }));
@@ -244,7 +240,7 @@ export default async function dawn(ctx) {
     // 32 the flower on his chest; down the path; he stops and faces the sun as it comes up, breathes in, goes on to the town
     { t0: 185.0, t1: 189.6, path: (e) => ({ tgt: [me.x + 1.2, 1.4, me.z], az: lerp(20, 42, e), pitch: lerp(8, 11, e), dist: lerp(5.4, 9, e) }), ease: 'inout', focus: meAt(1.3), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     { t0: 189.6, t1: 194.0, path: (e) => ({ tgt: [me.x + 0.66 * 8, lerp(2.4, 4.4, e), me.z - 0.75 * 8], az: sunAz, pitch: lerp(-2, 2, e), dist: lerp(13, 16, e) }), ease: 'inout', focus: meAt(1.4), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
-    // 33 the town waking up (the sign, the bicycle, the dog, the laundry, smoke and birds); he arrives
+    // 33 the town waking up (the sign, the dog, the laundry, smoke and birds); he arrives
     { t0: 194.0, t1: 198.6, a: { tgt: [26, 2.2, 1.5], az: 12, pitch: 15, dist: 20 }, b: { tgt: [22, 2.0, 3], az: 18, pitch: 13, dist: 15 }, ease: 'inout', focus: (T, e) => [lerp(24, me.x, e), 1.4, lerp(0, me.z, e)], lens: { focusBand: 0.55, ramp: 0.4, maxBlur: 10 } },
     // the girl's balloon; his first smile
     { t0: 198.6, t1: 205.4, a: { tgt: [19.0, 2.0, 5.6], az: 30, pitch: 10, dist: 9 }, b: { tgt: [19.2, 2.2, 5.6], az: 20, pitch: 9, dist: 7 }, ease: 'sine', focus: [19.2, 1.6, 5.6], lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
@@ -258,7 +254,6 @@ export default async function dawn(ctx) {
     unAt: (x, z) => 214.6 + Math.max(0, 75 - Math.hypot(x - 20, z)) * 0.035 });
   // the book closes: a puppet folded flat onto the page is put away (it never lies through the other folded pieces)
   F.each((T) => { if (T > 215.3) for (const a of [...folk, me]) if ((a.h.p ?? 1) < 0.04) a.h.group.visible = false; });
-  paperboy.h.solid = false;
   solidWorld(H, F);
   window.__dbg = { me, her, child };
   H.start();
