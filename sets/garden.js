@@ -188,7 +188,7 @@ export default async function garden(ctx) {
   at(100.2, () => { ring.visible = true; });
   at(107.1, () => { umbrella.visible = true; });
   for (const [row, t] of FALL) row.forEach((h, i) => at(t + i * 0.18, () => H.fold(h, false)));
-  at(110.45, () => H.fold(gate, false));
+  at(110.95, () => H.fold(gate, false));   // once she is past its reach (it is 5.4 tall and falls her way)
   at(115.25, () => { rippled.visible = true; reflection.visible = false; });
 
   each((T, dt) => {
