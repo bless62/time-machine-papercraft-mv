@@ -100,11 +100,11 @@ export default async function dawn(ctx) {
   for (let i = 0; i < 26; i++) { const x = -34 + rnd() * 100, z = -42 + rnd() * 82; if (Math.hypot(x, z + 1) < 13 || (x > 12 && x < 60 && z > -16 && z < 12)) continue;
     popup(...(rnd() < 0.5 ? K.treeArt(rnd, { w: 5, h: 7, crown: ['#58956b', '#659f78', '#528a74'][i % 3], acc: ['#b9d0a0', '#e5d9af'], trunk: '#71594e', blossom: rnd() < 0.3 ? ['#fbeef2', '#f6cfd9', '#f6e0a6'] : null }) : K.bushArt(rnd, { w: 2.4, h: 1.3, col: '#61956c', acc: ['#e7e1cf', '#f2a9b6'] })), { x, z, cross: rnd() < 0.5, sway: 0.5 }); }
   // the sky (a night sky, then a morning sky that stands up in front of it), far hills, the sun on its stick, the last star
-  const far = [popup(...K.skyArt(rnd, { w: 260, h: 80, top: '#6a64a8', low: '#c8a8d0', cloud: '#d8b8d8', star: '#fff3c0', stars: 40 }), { x: 0, z: -72, yaw: 0, res: 0.3, effects: 0 })];
-  const daySky = popup(...K.skyArt(K.rnd(515), { w: 260, h: 78, top: '#bfe0f6', low: '#fbe8dc', cloud: '#ffffff', star: '#ffffff', stars: 0 }), { x: 0, z: -70, yaw: 0, res: 0.3, effects: 0 }); far.push(daySky);
-  for (let k = 0; k < 3; k++) for (let j = 0; j < 7; j++) far.push(popup(...K.hillArt(rnd, { w: 46, h: 13 - k * 3.5, col: ['#8a7aa8', '#9a8ab8', '#aa9ac8'][k], crest: ['#b0a0c8', '#c0b0d4', '#d0c0e0'][k], marks: '#f0e8f8', bumps: 2 }), { x: -120 + j * 40 + (k % 2) * 16, z: -60 + k * 6, res: 0.45 }));
+  const far = [popup(...K.skyArt(rnd, { w: 420, h: 80, top: '#6a64a8', low: '#c8a8d0', cloud: '#d8b8d8', star: '#fff3c0', stars: 60 }), { x: 50, z: -72, yaw: 0, res: 0.25, effects: 0 })];
+  const daySky = popup(...K.skyArt(K.rnd(515), { w: 420, h: 78, top: '#bfe0f6', low: '#fbe8dc', cloud: '#ffffff', star: '#ffffff', stars: 0 }), { x: 50, z: -70, yaw: 0, res: 0.25, effects: 0 }); far.push(daySky);
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 10; j++) far.push(popup(...K.hillArt(rnd, { w: 46, h: 13 - k * 3.5, col: ['#8a7aa8', '#9a8ab8', '#aa9ac8'][k], crest: ['#b0a0c8', '#c0b0d4', '#d0c0e0'][k], marks: '#f0e8f8', bumps: 2 }), { x: -120 + j * 40 + (k % 2) * 16, z: -60 + k * 6, res: 0.45 }));
   const sun = popup(...K.sunArt({ R: 6, col: '#f6a64a', face: '#fbd27a', stick: 26 }), { x: SUN[0], z: SUN[1], yaw: -0.6, res: 0.5, level: true }); far.push(sun);
-  const lastStar = K.hanging(H, K.starArt(1.2, { col: '#fff3c0', inner: '#ffffff' }), { x: 6, z: -40, y: 24, seed: 77, swing: 0.2, ppu: 80, glow: 2.6 });
+  const lastStar = K.hanging(H, K.starArt(1.6, { col: '#fff3c0', inner: '#ffffff' }), { x: -30, z: -30, y: 20, seed: 77, swing: 0.2, ppu: 80, glow: 2.6 });
   // the cover of the book (closes over everything at the end): a pivot along the page's left edge
   const coverPiv = new THREE.Group(); coverPiv.position.set(-70, 0.4, 0); H.scene.add(coverPiv);
   const cover = card(H, coverArt({ W: 140, Dp: 150 }), { ppu: 8, back: 'kraft' }); cover.rotation.x = -PI / 2; cover.position.x = 70; coverPiv.add(cover); coverPiv.visible = false;
@@ -147,7 +147,7 @@ export default async function dawn(ctx) {
   const mPose = track([
     [165.64, POSE({ arms: [0.2, 0.2], lean: 0.12, head: [0.3, 0] })], [167.1, POSE({ arms: [0.3, 0.3], lean: 0.15, head: [0.3, 0] })],
     [167.7, SIT({ arms: [0.4, 0.4], lean: -0.25, head: [0.2, 0] })], [168.2, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4] })],
-    [168.9, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, 0.2] })], [169.6, POSE({ lie: 1, arms: [0.3, 2.9], spread: [0.4, -0.1] })], [170.7, POSE({ lie: 1, arms: [0.3, 2.9], spread: [0.4, -0.1] })],   // the photo to the last star
+    [168.9, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, 0.2] })], [169.6, POSE({ lie: 1, arms: [0.3, 2.4], spread: [0.4, -0.1] })], [170.7, POSE({ lie: 1, arms: [0.3, 2.4], spread: [0.4, -0.1] })],   // the photo to the last star
     [171.4, SIT({ arms: [0.4, 0.5], head: [-0.2, 0.3] })], [173.0, SIT({ arms: [0.4, 0.5], head: [-0.4, 0.1] })],   // turns to her; the sky
     [176.2, SIT({ arms: [0.4, 0.5], head: [-0.35, 0.05] })], [177.0, SIT({ arms: [0.4, 0.5], head: [0.05, -0.45] })],
     [177.6, SIT({ arms: [0.4, 0.5], head: [0.15, -0.5], lean: 0.08 })], [179.6, SIT({ arms: [0.5, 0.6], head: [0.1, -0.45] })],
@@ -168,7 +168,7 @@ export default async function dawn(ctx) {
 
   at(F.FROM, () => { far.forEach((h) => h.reset(1)); daySky.reset(0); me.h.reset(1); her.h.reset(0); her.h.group.visible = false; flower.reset(0); flower.group.visible = false; folk.forEach((a) => a.h.reset(1));
     for (const m of [photo, flowerR, flowerL, chestFlower, photoInHollow]) m.visible = false; coverPiv.visible = false; });
-  at(168.9, () => { photo.visible = true; }); at(170.9, () => { photo.visible = false; });
+  at(168.9, () => { photo.visible = true; photo.rotation.y = PI; }); at(170.9, () => { photo.visible = false; photo.rotation.y = 0; });
   at(170.9, () => { her.h.group.visible = true; H.fold(her.h, true); });
   at(179.6, () => H.fold(her.h, false));
   at(180.4, () => { her.h.group.visible = false; flower.group.visible = true; H.fold(flower, true); });
@@ -238,7 +238,7 @@ export default async function dawn(ctx) {
     // 29 up to the tree, down into the grass at its foot, eyes closed
     { t0: 165.64, t1: 168.4, path: (e) => ({ tgt: [lerp(-3, -0.6, e), 1.3, lerp(4.4, 2.2, e)], az: lerp(-20, 8, e), pitch: lerp(12, 22, e), dist: lerp(10, 6.5, e) }), ease: 'inout', focus: meAt(0.9), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     // 30 eyes open; the photo held up to the last star (low beside him, looking up past the crown)
-    { t0: 168.4, t1: 170.74, a: { pos: [-2.0, 0.6, 5.4], tgt: [2, 6, -12] }, b: { pos: [-1.8, 0.7, 5.0], tgt: [3, 8, -14] }, ease: 'sine', focus: [-0.4, 1.4, 1.9], lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
+    { t0: 168.4, t1: 170.74, a: { pos: [-0.3, 0.9, 1.6], tgt: [-4.34, 3.82, -7.07] }, b: { pos: [-0.35, 0.95, 1.65], tgt: [-4.6, 4.2, -7.0] }, ease: 'sine', focus: [-0.5, 1.1, 0.15], lens: { focusBand: 0.6, ramp: 0.45, maxBlur: 9 } },
     // 31 she sits beside him in pencil; the sky; her hand on his hair; she folds back; the flower; the photo into the hollow
     { t0: 170.74, t1: 180.8, a: { tgt: [0.1, 1.0, 2.1], az: 4, pitch: 8, dist: 6.4 }, b: { tgt: [0.1, 1.0, 2.1], az: -6, pitch: 7, dist: 5.2 }, ease: 'sine', focus: [0.1, 1.0, 2.1], lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     { t0: 180.8, t1: 185.0, a: { tgt: [0.1, 1.0, 2.1], az: -6, pitch: 10, dist: 5.2 }, b: { tgt: [0.3, 1.2, 1.2], az: 30, pitch: 7, dist: 4.8 }, ease: 'inout', focus: (T) => (T < 182.4 ? [FLOWER[0], 0.6, FLOWER[1]] : [lt.hollow[0], lt.hollow[1], 0.6]), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },

@@ -250,6 +250,8 @@ export function clearView(H, F, { keep = [], ahead = 0.7, margin = 0.3, near = 1
     const dx = Q[0] - C[0], dy = Q[1] - C[1], dz = Q[2] - C[2], L2 = dx * dx + dy * dy + dz * dz || 1;
     const px = it.c.x - C[0], py = it.c.y - C[1], pz = it.c.z - C[2], t = (px * dx + py * dy + pz * dz) / L2;
     if (t <= 0 || t >= 0.9) return false;                                         // behind the lens or behind the subject
+    const d = Math.hypot(px, py, pz);                                                 // looming: big, close, inside the view
+    if (Math.max(it.r, it.hh) / d > 0.3 && (px * dx + py * dy + pz * dz) / (d * Math.sqrt(L2)) > 0.72) return true;
     const ex = C[0] + dx * t - it.c.x, ey = C[1] + dy * t - it.c.y, ez = C[2] + dz * t - it.c.z;
     return Math.hypot(ex, ez) < it.r + margin && Math.abs(ey) < it.hh + margin;
   };
