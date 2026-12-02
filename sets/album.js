@@ -17,6 +17,7 @@ import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, printText, starPts, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
+import { memoryPhoto } from '../mv/memories.js';
 import { actor } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { D, card, withGlow, rect, seg, starAt, plainP, boardsP, put, cardboardBox, goldify } from '../mv/kit.js';
@@ -57,24 +58,16 @@ export default async function album(ctx) {
   const spine = card(H, [rect(0.5, BOOK.d, -0.25, -BOOK.d / 2), plainP('#8a3a3a')]); spine.rotation.x = -PI / 2; spine.position.y = BOOK.h - 0.02; bookG.add(spine);
   popup(null, null, { node: bookG, height: 1, x: 0, z: 0, yaw: 0, level: true });
   // the photos: a polaroid printed with the moment, and a cut-out layer in front that stirs when he touches it
-  const scene = (kind) => (g, ink) => {
-    g.fillStyle = ink('#fbf6ea'); D.rect(g, -1.5, 0, 3.0, 3.5, 0.04);
-    const box = [-1.3, 0.75, 2.6, 2.55];
-    if (kind === 'books') { g.fillStyle = ink('#a2785a', 'print'); D.rect(g, ...box); const cols = ['#d86a5a', '#6f8fd0', '#f0c45a', '#7fb08a', '#c78ad0'];
-      for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { g.fillStyle = ink(cols[(i + r * 2) % 5], 'print'); D.rect(g, -1.22 + i * 0.28, 0.85 + r * 0.82, 0.22, 0.6 + (i % 3) * 0.06); } }
-    else if (kind === 'rain') { g.fillStyle = ink('#9fb4cc', 'print'); D.rect(g, ...box); g.fillStyle = ink('#7a5a6a', 'print'); D.poly(g, [[-1.3, 2.9], [1.3, 2.9], [1.3, 3.3], [-1.3, 3.3]]);
-      g.fillStyle = ink('#e9f0f8', 'print'); for (let i = 0; i < 26; i++) D.rect(g, -1.25 + (i * 0.37) % 2.5, 0.85 + (i * 0.61) % 1.9, 0.03, 0.22); }
-    else { g.fillStyle = ink('#f2c9a0', 'print'); D.rect(g, ...box); g.fillStyle = ink('#bfe2ee', 'print'); D.rect(g, -1.3, 0.75, 2.6, 1.0); g.fillStyle = ink('#b07a58', 'print'); D.poly(g, [[-1.3, 1.7], [1.3, 1.7], [1.3, 1.85], [-1.3, 1.85]]); for (let x = -1.2; x < 1.3; x += 0.3) D.rect(g, x, 1.85, 0.05, 0.45); D.rect(g, -1.3, 2.3, 2.6, 0.06); }
-  };
+  const LAYY = { fireworks: 2.5, bikes: 2.75, tv: 2.35 };
   const layer = {
-    books: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e8b545'); D.poly(g, [[-0.4, 0], [0.4, 0], [0.3, 1.1], [-0.3, 1.1]]); g.fillStyle = ink('#f4dcc0'); D.ell(g, 0, 1.35, 0.27, 0.28); g.fillStyle = ink('#8c4a2b'); D.ell(g, -0.04, 1.48, 0.32, 0.22); D.rect(g, -0.32, 0.9, 0.12, 0.6, 0.05);
-      g.fillStyle = ink('#c8452d'); D.ell(g, 0.05, 1.66, 0.24, 0.08); g.fillStyle = ink('#f4dcc0'); D.rect(g, 0.25, 0.85, 0.5, 0.11, 0.05); g.fillStyle = ink('#6f8fd0'); D.rect(g, 0.68, 0.7, 0.16, 0.45, 0.02); }, { w: 1.4, h: 1.8, name: 'her at the shelf' }),
-    rain: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e0766a'); g.beginPath(); g.ellipse(0, 1.2, 0.9, 0.5, 0, PI, 0); g.fill(); g.fillStyle = ink('#3a3046'); D.rect(g, -0.03, 0.2, 0.06, 1.05); g.fillStyle = ink('#f6d36a'); g.beginPath(); g.ellipse(0.85, 1.05, 0.7, 0.4, 0, PI, 0); g.fill(); }, { w: 2.4, h: 1.75, name: 'two umbrellas' }),
-    bridge: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e8b545'); D.rect(g, -0.95, 0.25, 0.75, 0.2, 0.08); g.fillStyle = ink('#cf5a3f'); D.rect(g, 0.2, 0.25, 0.75, 0.2, 0.08); g.fillStyle = ink('#f4dcc0'); D.ell(g, -0.18, 0.35, 0.16, 0.14); D.ell(g, 0.18, 0.35, 0.16, 0.14); g.fillStyle = ink('#e46a6a', 'print'); starAt(g, 0, 0.75, 0.12); }, { w: 2.0, h: 0.95, name: 'hands' }),
+    fireworks: () => P2.drawnPiece((g, ink) => { for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; g.fillStyle = ink(i % 2 ? '#f6c85a' : '#f28ab0'); D.poly(g, [[Math.cos(a) * 0.08, 0.5 + Math.sin(a) * 0.08], [Math.cos(a + 0.12) * 0.45, 0.5 + Math.sin(a + 0.12) * 0.45], [Math.cos(a - 0.12) * 0.45, 0.5 + Math.sin(a - 0.12) * 0.45]]); }
+      g.fillStyle = ink('#fff3c0'); D.ell(g, 0, 0.5, 0.1, 0.1); }, { w: 1.0, h: 1.0, name: 'a firework from the photo' }),
+    bikes: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3a3a4a'); for (const [x, y] of [[-0.2, 0.3], [0.2, 0.42]]) { D.poly(g, [[x - 0.18, y + 0.06], [x, y], [x + 0.18, y + 0.06], [x, y + 0.03]]); } }, { w: 0.9, h: 0.6, name: 'two birds from the photo' }),
+    tv: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e4566a'); g.beginPath(); g.moveTo(0, 0.05); g.bezierCurveTo(-0.45, 0.35, -0.3, 0.75, 0, 0.55); g.bezierCurveTo(0.3, 0.75, 0.45, 0.35, 0, 0.05); g.fill(); }, { w: 0.8, h: 0.8, name: 'a heart from the photo' }),
   };
-  const photos = [['books', -9.5, 3.2, 0.25], ['rain', -4.0, -2.4, -0.1], ['bridge', 2.6, 3.0, 0.15]].map(([kind, x, z, yaw], i) => {
-    const g = new THREE.Group(); g.add(card(H, P2.drawnPiece(scene(kind), { w: 3.05, h: 3.55, name: `photo ${kind}` }), { ppu: 70 }));
-    const lay = new THREE.Group(); lay.position.set(kind === 'rain' ? -0.4 : 0, kind === 'bridge' ? 1.6 : 0.85, 0.12); g.add(lay); lay.add(card(H, layer[kind](), { ppu: 90 }));
+  const photos = [['fireworks', -9.5, 3.2, 0.25], ['bikes', -4.0, -2.4, -0.1], ['tv', 2.6, 3.0, 0.15]].map(([kind, x, z, yaw], i) => {
+    const g = new THREE.Group(); g.add(card(H, memoryPhoto(kind, { w: 3.0, h: 3.5, border: 0.067, bottom: 0.2 }), { ppu: 90 }));
+    const lay = new THREE.Group(); lay.position.set(kind === 'bikes' ? 0.5 : kind === 'tv' ? 0.75 : -0.55, LAYY[kind], 0.12); g.add(lay); lay.add(card(H, layer[kind](), { ppu: 90 }));
     const h = popup(null, null, { node: g, height: 3.6, x, z, yaw, level: true }); h.group.position.y = PY;
     return { h, lay, x, z, kind, i };
   });
@@ -164,7 +157,7 @@ export default async function album(ctx) {
   each((T, dt) => {
     life.setNight(0);
     // the photos' cut-outs stir when he touches them
-    photos.forEach((p, i) => { const u = clamp01((T - touch[i]) / 1.2); p.lay.rotation.z = Math.sin(u * PI * 3) * 0.18 * (1 - u); p.lay.position.y = (p.kind === 'bridge' ? 1.6 : 0.85) + Math.sin(u * PI) * 0.15; p.h.group.visible = T < laydown[i] + 0.9; });
+    photos.forEach((p, i) => { const u = clamp01((T - touch[i]) / 1.2); p.lay.rotation.z = Math.sin(u * PI * 3) * 0.18 * (1 - u); p.lay.position.y = LAYY[p.kind] + Math.sin(u * PI) * 0.15; p.h.group.visible = T < laydown[i] + 0.9; });
     // the kite flies on its string until it snaps, then drifts away; she is lifted like a sheet and folds away
     const kx = TREE[0] + 4 + Math.sin(T * 0.7) * 1.2, ky = 9 + Math.sin(T * 1.1) * 0.6, kz = TREE[1] - 4;
     if (T < 81.0) kite.position.set(kx, ky, kz); else { const u = T - 81.0; kite.position.set(kx + u * 2.4, ky + u * 1.8, kz - u * 1.6); }

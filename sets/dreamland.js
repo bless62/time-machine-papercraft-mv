@@ -16,6 +16,7 @@ import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, hangIn, twinkle, starPts, circlePts, printText, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
+import { memoryPhoto } from '../mv/memories.js';
 import { actor, pathOf } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { D, card, withGlow, rect, seg, starAt, plainP, wallpaperP, boardsP, put, lay, photoArt, tableLampArt, nightWindowArt, shelfArt } from '../mv/kit.js';
@@ -101,8 +102,8 @@ export default async function dreamland(ctx) {
   popup(...P2.drawnPiece((g, ink) => { for (let i = 0; i < 3; i++) { g.fillStyle = ink('#5aa86a'); D.rect(g, -0.6 + i * 0.6 - 0.03, 0, 0.06, 1.6 + i * 0.2); g.fillStyle = ink('#f6c53a'); D.ell(g, -0.6 + i * 0.6, 1.7 + i * 0.2, 0.32, 0.32); g.fillStyle = ink('#8a5a3a', 'print'); D.ell(g, -0.6 + i * 0.6, 1.7 + i * 0.2, 0.14, 0.14); } }, { w: 1.9, h: 2.3, name: 'sunflowers' }), { x: 40, z: -3.6, res: 1.3 });
   // little pictures of the two of them along the road (flash past as he drives)
   const memKinds = [['#f2c9a0', '#e8b545'], ['#bfe2ee', '#e0766a'], ['#f6dcd6', '#f6d36a'], ['#c6e6b0', '#e0766a'], ['#f2a9b6', '#8ab4f0']];
-  const memPics = [14, 24, 30, 38, 50].map((x, i) => popup(...P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf6ea'); D.rect(g, -0.9, 0, 1.8, 2.1, 0.03); g.fillStyle = ink(memKinds[i][0], 'print'); D.rect(g, -0.75, 0.45, 1.5, 1.45);
-    g.fillStyle = ink(memKinds[i][1], 'print'); D.ell(g, -0.15, 1.15, 0.3, 0.35); g.fillStyle = ink('#f4dcc0', 'print'); D.ell(g, -0.15, 1.55, 0.16, 0.16); g.fillStyle = ink('#8c4a2b', 'print'); D.ell(g, -0.18, 1.65, 0.18, 0.1); g.fillStyle = ink('#e46a6a', 'print'); starAt(g, 0.45, 1.6, 0.1); }, { w: 1.9, h: 2.2, name: 'memory picture' }), { x, z: -3.4 - (i % 2) * 7.6, yaw: (i % 2 ? 0.2 : -0.2), res: 1.4 }));
+  const memKinds2 = ['beach', 'ferris', 'picnic', 'snow', 'kitchen'];
+  const memPics = [14, 24, 30, 38, 50].map((x, i) => popup(...memoryPhoto(memKinds2[i], { w: 1.8, h: 2.1 }), { x, z: -3.4 - (i % 2) * 7.6, yaw: (i % 2 ? 0.2 : -0.2), res: 1.4 }));
   // the lone tree on its hill at the end of the road, where she waits
   for (let k = 0; k < 3; k++) popup(...K.hillArt(rnd, { w: 18 - k * 3, h: 4.6 - k * 1.2, col: shade('#7a6ac0', k * 0.1), crest: shade('#a898e0', k * 0.08), bumps: 1 }), { x: HILL[0] + 1 - k * 0.6, z: HILL[1] - 4 + k * 1.5, yaw: -0.2, res: 1.0 });
   popup(...K.treeArt(K.rnd(4242), { w: 9, h: 11, crown: '#8a6ad0', acc: ['#f6d36a', '#fbe0e6'], trunk: '#5e4e7a', blossom: ['#fbeef2', '#f6cfd9', '#fff3c0'], leaves: 26 }), { x: HILL[0], z: HILL[1] - 1.4, cross: true, sway: 0.4, res: 1.6 });

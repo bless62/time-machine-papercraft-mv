@@ -16,6 +16,7 @@ import { createHarness, MOODS } from '../harness.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, twinkle, crescentPts, circlePts, printText, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
+import { memoryPhoto } from '../mv/memories.js';
 import { actor } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { building, F as FURN } from '../mv/town.js';
@@ -64,7 +65,7 @@ export default async function sleepless(ctx) {
     g.fillStyle = ink('#3a3046', 'print'); seg(g, [0, 0.3], [0, 0.48], 0.03); seg(g, [0, 0.3], [0.15, 0.3], 0.03); }, { w: 0.7, h: 0.7, name: 'clock at three' }), { x: 2.4, y: 0.62, z: -1.6 });
   put(H, In, [rect(0.7, 0.62), plainP('#8a6a5a')], { x: 2.4, z: -1.6 });
   lay(H, In, FURN.rug('#6a5aa8', '#f6d36a'), { x: 0.3, z: 0.7 });
-  put(H, In, FURN.frame(1), { x: -1.0, y: 1.9, z: -2.46 });
+  put(H, In, memoryPhoto('stars', { w: 0.9, h: 1.05 }), { x: -1.0, y: 1.75, z: -2.44, ppu: 160 });   // their photo on his wall
   const roomH = popup(null, null, { node: rb.node, height: 3.6, x: ROOM[0], z: ROOM[1], yaw: 0.15, level: true });
   H.lamp(ROOM[0] - 1.4, 1.6, -1.6, 0.9, 7);
   const BS = 0.6, bedNode = K.makeBed(H, { seed: 6600, quilt: '#5f6fb8', quilt2: '#f3cf6a', wood: '#8a5a3e', ppu: 70 }); bedNode.scale.setScalar(BS);

@@ -2,6 +2,7 @@
 // down), the gold tint of memories, flapping birds, light strings, a cardboard box with flaps, a ladder, and helpers to
 // make cards that are not on hinges (children of a construction).
 import { makeCard, prismFold } from 'papercraft/lib/paperkit-3d.js';
+import { memoryPhoto } from './memories.js';
 import { P2, THREE, base, shade, mix, rgba, starPts, circlePts, rectPts, rrectPts, printText, clamp01, lerp, sstep } from './core.js';
 
 export const D = P2.draw2;
@@ -160,15 +161,7 @@ export const ladderArt = ({ h = 3.4, w = 0.9, col = '#a7825f' } = {}) => P2.draw
   g.fillStyle = ink(shade(col, 0.1)); for (let y = 0.35; y < h - 0.1; y += 0.42) D.rect(g, -w / 2 + 0.05, y, w - 0.1, 0.1, 0.03);
 }, { w: w + 0.05, h: h + 0.02, name: 'ladder' });
 /** a polaroid of the two of them under the lone tree (the photo he carries) */
-export const photoArt = ({ w = 0.9, h = 1.05 } = {}) => P2.drawnPiece((g, ink) => {
-  g.fillStyle = ink('#fbf6ea'); D.rect(g, -w / 2, 0, w, h, 0.03);
-  const px = -w / 2 + 0.07, pw = w - 0.14, py = 0.22, ph = h - 0.3;
-  g.fillStyle = ink('#f2c9a0', 'print'); D.rect(g, px, py, pw, ph); g.fillStyle = ink('#9fc59a', 'print'); D.rect(g, px, py, pw, ph * 0.35);
-  g.fillStyle = ink('#6a8f6a', 'print'); D.ell(g, px + pw * 0.62, py + ph * 0.72, pw * 0.26, ph * 0.2); g.fillStyle = ink('#7a5a44', 'print'); D.rect(g, px + pw * 0.6, py + ph * 0.3, 0.04, ph * 0.3);
-  g.fillStyle = ink('#e46a50', 'print'); D.rect(g, px + pw * 0.22, py + ph * 0.18, 0.1, 0.2, 0.03); g.fillStyle = ink('#f2b23a', 'print'); D.rect(g, px + pw * 0.38, py + ph * 0.18, 0.11, 0.22, 0.03);
-  g.fillStyle = ink('#f3d6b8', 'print'); D.ell(g, px + pw * 0.27, py + ph * 0.45, 0.05, 0.05); D.ell(g, px + pw * 0.44, py + ph * 0.47, 0.05, 0.05);
-  g.fillStyle = ink('#e46a6a', 'print'); starAt(g, px + pw * 0.36, py + ph * 0.62, 0.05);
-}, { w: w + 0.02, h: h + 0.02, name: 'photo' });
+export const photoArt = ({ w = 0.9, h = 1.05, kind = 'tree' } = {}) => memoryPhoto(kind, { w, h });   // a real snapshot of the two of them (mv/memories.js)
 
 /** a table lamp (shade glows) */
 export const tableLampArt = ({ col = '#f3c97a', base: b = '#8c6d5a' } = {}) => withGlow(P2.drawnPiece((g, ink) => {

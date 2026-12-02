@@ -5,8 +5,9 @@
 //   MEMORIES                      every kind, in the order the film uses them
 //   memoryPhoto(kind, { w, h })   the photo card (w x h units); the picture fills it inside a border, wider at the bottom
 //   memoryPicture(kind)           (g, ink, x0, y0, w, h) -> paints only the picture into a rect (y up)
-import { P2 } from './core.js';
-import { starAt } from './kit.js';
+import { P2, starPts } from './core.js';
+
+const starAt = (g, x, y, r) => { g.beginPath(); starPts(r).forEach(([px, py], i) => (i ? g.lineTo(px + x, py + y) : g.moveTo(px + x, py + y))); g.closePath(); g.fill(); };
 
 const D = P2.draw2, PI = Math.PI;
 const mixC = (a, b, t) => P2.mix(a, b, t);
@@ -176,7 +177,7 @@ const PICS = {
     for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; k.rect(cx + k.du(Math.cos(a) * R) - k.du(0.025), cy + Math.sin(a) * R - 0.06, k.du(0.05), 0.05, ['#f2c75a', '#6aa8c8', '#e8b8c0', '#8ad0a0'][i % 4], 0.01); }
     k.rect(0, 0, 1, 0.2, '#5a4a6e'); for (let i = 0; i < 16; i++) k.circ(i / 15, 0.21, 0.01, ['#fff3c0', '#f28ab0', '#7fd6e0'][i % 3]);
     person(k, 'him', 0.22, 0.04, 0.6, { arms: [[-0.05, -0.27], [0.1, -0.12]] }); person(k, 'her', 0.38, 0.04, 0.54, { arms: [[-0.1, -0.2], [0.06, 0.02]] });
-    k.limb(0.34, 0.33, 0.33, 0.46, 0.008, '#fbf3e6'); k.ell(0.33, 0.5, 0.05, 0.045, '#f8b8d0');
+    k.limb(0.45, 0.38, 0.475, 0.5, 0.008, '#fbf3e6'); k.ell(0.48, 0.54, 0.05, 0.045, '#f8b8d0');
     k.limb(0.26, 0.37, 0.2, 0.62, 0.004, '#3a3448'); k.ell(0.2, 0.67, 0.045, 0.055, '#e4566a');
   },
   // a picnic under the blossom tree
