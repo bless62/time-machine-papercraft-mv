@@ -199,29 +199,14 @@ export default async function roof(ctx) {
     const yaw = Math.atan2(-x, -z) + (((i * 7) % 5) - 2) * 0.06;            // the front toward the middle of the town
     const h = popup(null, null, { node: b.node, height: b.height, x, z, yaw, level: true }); houses.push({ h, node: b.node, x, z });
   });
-  // the dollhouses: each a room in section whose front folds down onto a different sleeping household
+  // the dollhouses: four households asleep, each a house of its own outside and in (dollhouse() below); the camera passes
+  // them from the far end and each front folds down as it comes
   const sleepers = [];
-  const dollKinds = [
-    { kind: 'couple', wall: '#f6dcd6', paper: '#f7e4e1', motif: '#e9a9b2', roof: '#d9705f', floor: '#c99a72' },
-    { kind: 'family', wall: '#e2f0e4', paper: '#e6f3e7', motif: '#9ccfa9', roof: '#3fb0a6', floor: '#b88a64' },
-    { kind: 'elders', wall: '#efe6d2', paper: '#f2ead8', motif: '#d6b98a', roof: '#8a7fd0', floor: '#a97f5e' },
-    { kind: 'cat', wall: '#e3eaf8', paper: '#e8eefb', motif: '#a9bce6', roof: '#e0a35a', floor: '#c4976e' },
-  ];
   const dollhouses = DOLLS.map(([x, z], i) => {
-    const k = dollKinds[i];
-    const outs = [{ bricks: true }, {}, {}, {}][i];
-    const rb = roomBox(H, { w: 4.2, d: 3.4, h: 3.0, openFront: false, inside: wallpaperP(k.paper, k.motif, { kind: ['dots', 'stars', 'stripes', 'stars'][i] }), floor: boardsP(k.floor),
-      outside: facadeP(k.wall, { trim: '#ffffff', wins: [[0, 1.0, 1.0, 1.1]], ...outs }), front: facadeP(k.wall, { trim: '#ffffff', wins: [[-1.0, 1.2, 0.9, 1.1], [1.0, 1.2, 0.9, 1.1]], shutter: k.roof, ...outs }),
-      roof: plainP(shade(k.roof, 0.2)) });
-    if (i !== 2) gable(H, rb.node, { w: 4.2 + 0.14, d: 3.4 + 0.14, h: 3.08, rh: [1.6, 1.9, 0, 1.4][i], col: k.roof, tiles: i === 1 ? 'lines' : 'scallop' });
-    else { put(H, rb.top, [rect(0.6, 1.2), plainP('#a9705a')], { x: 1.2, z: -0.8 }); put(H, rb.top, K.fenceArt({ w: 4.2, h: 0.5, n: 9, wood: '#f2ede4' }), { z: 1.7 }); }   // a flat roof with a chimney and a rail
-    const In = rb.inside;
-    const lampC = furnish(H, In, k.kind, k);
-    const bed = put(H, In, sleeperArt(k.kind), { x: k.kind === 'cat' ? -1.3 : 0, z: k.kind === 'cat' ? -1.35 : -0.55, ppu: 100 }); bed.scale.setScalar(k.kind === 'cat' ? 0.62 : 0.78);
-    const zz = put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3f0ff'); for (const [x, y, s] of [[0, 0, 0.22], [0.28, 0.32, 0.17], [0.5, 0.58, 0.13]]) { D.poly(g, [[x - s, y + s], [x + s, y + s], [x - s * 0.6, y], [x + s, y], [x + s, y - 0.06], [x - s, y - 0.06], [x + s * 0.6, y + s - 0.06], [x - s, y + s - 0.06]]); } }, { w: 0.9, h: 0.9, name: 'zzz' }), { x: k.kind === 'cat' ? -1.0 : -0.5, y: 1.2, z: -0.5, ppu: 90 }); zz.scale.setScalar(0.75);
-    const h = popup(null, null, { node: rb.node, height: 3.6, x, z, yaw: DOLL_YAW, level: true });
-    sleepers.push({ rb, lampC, zz, bed, h, i });
-    return rb;
+    const b = dollhouse(H, ['couple', 'family', 'elders', 'student'][i]);
+    const h = popup(null, null, { node: b.rb.node, height: b.height, x, z, yaw: DOLL_YAW, level: true });
+    sleepers.push({ ...b, h, i });
+    return b.rb;
   });
   // lamps along the street, the lane and the trail to the tree (the trail ones light up as the star path passes)
   const LAMPS = [], trailLamps = [];
@@ -463,7 +448,7 @@ export default async function roof(ctx) {
     sleepers.forEach((s, i) => {
       const t0 = 41.7 + (3 - i) * 0.95;
       s.rb.front.rotation.x = (PI / 2 - 0.02) * clamp01(lift(T, t0, 0.9)) ;
-      s.zz.rotation.z = Math.sin(T * 1.6 + i) * 0.15; s.zz.position.y = 1.2 + Math.sin(T * 1.1 + i * 2) * 0.06;
+      s.zz.rotation.z = Math.sin(T * 1.6 + i) * 0.15; s.zz.position.y = s.zz.userData.y0 + Math.sin(T * 1.1 + i * 2) * 0.06;
       s.lampC.userData.setGlow?.(2.0 * (1 - sstep(t0 + 1.4, t0 + 1.6, T)));
       s.rb.cards.forEach((c) => c.userData.setGlow?.(1.3 * (1 - sstep(t0 + 1.4, t0 + 1.6, T))));
     });
@@ -572,36 +557,6 @@ function horseArt(col) {
     g.fillStyle = ink('#3a3046', 'print'); D.ell(g, 1.1, 2.68, 0.04, 0.04);
   }, { w: 2.3, h: 3.9, name: 'horse' });
 }
-/** the people asleep in a dollhouse: a bed seen from the side (or a cat on a window seat) */
-function sleeperArt(kind) {
-  const face = (g, ink, x, y, s = 1, hair = '#5a3e30', you = false) => { g.fillStyle = ink('#f3d6b8'); D.ell(g, x, y, 0.2 * s, 0.2 * s); g.fillStyle = ink(hair); you ? D.ell(g, x - 0.05 * s, y + 0.1 * s, 0.24 * s, 0.16 * s) : D.ell(g, x, y + 0.13 * s, 0.2 * s, 0.1 * s);
-    g.fillStyle = ink('#2a1810', 'print'); D.rect(g, x + 0.03 * s, y, 0.08 * s, 0.02 * s); g.fillStyle = ink('#ec9c8a', 'print'); D.ell(g, x + 0.1 * s, y - 0.08 * s, 0.04 * s, 0.025 * s); };
-  if (kind === 'cat') return P2.drawnPiece((g, ink) => {
-    g.fillStyle = ink('#b8865e'); D.rect(g, -1.4, 0, 2.8, 0.9, 0.06); g.fillStyle = ink('#e8b8c0'); D.rect(g, -1.3, 0.9, 2.6, 0.25, 0.1);
-    g.fillStyle = ink('#f0a45a'); D.ell(g, 0.1, 1.38, 0.55, 0.3); D.ell(g, 0.62, 1.48, 0.22, 0.2); D.poly(g, [[0.5, 1.62], [0.55, 1.82], [0.66, 1.64]]); D.poly(g, [[0.7, 1.62], [0.78, 1.8], [0.84, 1.6]]);
-    g.fillStyle = ink('#d98a40', 'print'); for (const x of [-0.2, 0.05, 0.3]) D.rect(g, x, 1.3, 0.08, 0.3); g.fillStyle = ink('#2a1810', 'print'); D.rect(g, 0.62, 1.48, 0.1, 0.02);
-    g.fillStyle = ink('#f0a45a'); D.poly(g, [[-0.4, 1.25], [-0.85, 1.15], [-0.8, 1.3], [-0.4, 1.4]]);
-  }, { w: 2.9, h: 1.9, name: 'cat seat' });
-  const W = kind === 'family' ? 3.4 : 3.0;
-  return P2.drawnPiece((g, ink) => {
-    const wood = kind === 'elders' ? '#8c6d5a' : '#b07a58';
-    g.fillStyle = ink(wood); D.rect(g, -W / 2, 0, 0.18, 1.5, 0.05); D.rect(g, W / 2 - 0.16, 0, 0.16, 1.0, 0.05); D.rect(g, -W / 2, 0.3, W, 0.28);
-    if (kind === 'elders') {   // two single beds and two hands held across the gap
-      g.fillStyle = ink('#f2ead8'); D.rect(g, -W / 2 + 0.18, 0.58, W / 2 - 0.4, 0.22); D.rect(g, 0.22, 0.58, W / 2 - 0.4, 0.22);
-      g.fillStyle = ink('#a9bce6'); D.rect(g, -W / 2 + 0.45, 0.72, W / 2 - 0.7, 0.32, 0.12); g.fillStyle = ink('#d6b98a'); D.rect(g, 0.5, 0.72, W / 2 - 0.7, 0.32, 0.12);
-      face(g, ink, -W / 2 + 0.45, 0.98, 1, '#d9d4cc'); face(g, ink, 0.5, 0.98, 1, '#e0dcd6', true);
-      g.fillStyle = ink('#f3d6b8'); D.rect(g, -0.25, 0.85, 0.5, 0.07, 0.03);
-    } else {
-      g.fillStyle = ink('#fbf6ea'); D.rect(g, -W / 2 + 0.18, 0.58, W - 0.34, 0.24);
-      g.fillStyle = ink(kind === 'family' ? '#9ccfa9' : '#e9a9b2'); D.poly(g, [[-W / 2 + 0.7, 0.7], [W / 2 - 0.2, 0.7], [W / 2 - 0.2, 1.0], [-W / 2 + 0.9, 1.15], [-W / 2 + 0.7, 1.05]]);
-      g.fillStyle = ink('#ffffff', 'print'); for (let x = -W / 2 + 1; x < W / 2 - 0.3; x += 0.4) D.ell(g, x, 0.88, 0.06, 0.06);
-      g.fillStyle = ink('#fbf6ea'); D.rect(g, -W / 2 + 0.2, 0.8, 0.6, 0.3, 0.12);
-      if (kind === 'couple') { face(g, ink, -W / 2 + 0.55, 1.12); face(g, ink, -W / 2 + 0.85, 1.08, 1, '#8c4a2b', true); g.fillStyle = ink('#e46a6a', 'print'); starAt(g, -W / 2 + 0.72, 1.45, 0.07); }
-      else { face(g, ink, -W / 2 + 0.45, 1.1); face(g, ink, -W / 2 + 1.25, 1.1, 1, '#8c4a2b', true); face(g, ink, -W / 2 + 0.85, 1.0, 0.7, '#6a4a3a');
-        g.fillStyle = ink('#d9b48a'); D.ell(g, W / 2 - 0.55, 1.05, 0.32, 0.17); D.ell(g, W / 2 - 0.28, 1.12, 0.15, 0.13); D.poly(g, [[W / 2 - 0.24, 1.22], [W / 2 - 0.2, 1.34], [W / 2 - 0.14, 1.2]]); }
-    }
-  }, { w: W + 0.1, h: 1.6, name: `bed ${kind}` });
-}
 /** a constellation: stars joined by lines (lines and stars glow; the card is the night's own navy) */
 function constellationArt(kind) {
   const P = { couple: [[-3, 0], [-3, 1.6], [-3, 3], [-2.2, 2.2], [-1, 2.2], [0.2, 2.2], [1, 3], [1, 1.6], [1, 0], [-3.6, 3.7], [1.4, 3.8]],
@@ -633,30 +588,168 @@ function moonMemoryArt() {
   }, { w: 11, h: 7.2, name: 'moon memory' });
   return withGlow(piece, (g) => { seg(g, [-0.9, 3.90], [0.9, 3.90], 0.12); starAt(g, 0, 5.4, 0.35); }, 1);
 }
-/** furnish a dollhouse room for its household; returns the lamp card (its light goes out when they sleep) */
-function furnish(H, In, kind, k) {
-  const at = (piece, x, z, { y = 0, ry = 0, s = 1 } = {}) => { const m = put(H, In, piece, { x, y, z, ry, ppu: 90 }); m.scale.setScalar(s); return m; };
-  const back = -1.64, side = 2.04;
-  lay(H, In, F.rug(['#e0766a', '#7fb08a', '#c78ad0', '#6f86d6'][['couple', 'family', 'elders', 'cat'].indexOf(kind)], '#f6d36a'), { x: 0.1, z: 0.55 });
-  let lamp;
-  if (kind === 'couple') {
-    at(F.curtainWindow('#f2a9b6'), -1.15, back, { y: 1.15 }); at(F.frame(0), 0.45, back, { y: 1.85, s: 0.9 }); at(F.frame(1), 1.15, back, { y: 1.65, s: 0.8 });
-    at(F.wardrobe('#b07a58'), -side, -0.3, { ry: PI / 2, s: 0.9 }); at(F.dresser(), 1.45, back + 0.2, { s: 0.8 });
-    lamp = at(tableLampArt({ col: '#f6c56a' }), 1.45, back + 0.25, { y: 0.68, s: 0.8 });
-    at(F.guitar(), 1.85, 0.4, { ry: -0.4, s: 0.85 }); at(F.slippers(), -0.3, 0.55); at(F.plant('#4f8a6a'), 1.55, 1.15, { s: 0.75 });
-  } else if (kind === 'family') {
-    at(F.curtainWindow('#9ccfa9'), -1.2, back, { y: 1.15 }); at(F.drawing('#e0766a'), 0.3, back, { y: 1.9 }); at(F.drawing('#6f8fd0'), 0.95, back, { y: 1.75 }); at(F.clock(), 1.55, back, { y: 2.0, s: 0.8 });
-    at(F.toybox(), -1.55, 0.35, { s: 0.9 }); at(F.teddy(), -0.95, 0.9, { s: 0.8 }); at(F.rockinghorse(), 1.25, 0.55, { s: 0.8 }); at(F.dogbed(), 0.35, 1.15, { s: 0.75 });
-    lamp = at(tableLampArt({ col: '#f3d98a' }), 1.55, back + 0.3, { y: 0.55, s: 0.75 }); at([rect(0.6, 0.55), plainP(shade(k.floor, -0.15))], 1.55, back + 0.3, { s: 0.9 });
-  } else if (kind === 'elders') {
-    at(F.curtainWindow('#d6b98a'), -1.25, back, { y: 1.2 }); at(F.clock(), 0.25, back, { y: 2.15 }); at(F.frame(2), 1.1, back, { y: 1.8, s: 0.8 }); at(F.frame(0), 1.6, back, { y: 1.55, s: 0.65 });
-    at(shelfArt({ w: 1.2, h: 1.9 }), side, -0.4, { ry: -PI / 2, s: 0.85 }); at(F.armchair('#7fb08a'), -1.45, 0.45, { ry: 0.35, s: 0.85 }); at(F.knitting(), -0.85, 0.95, { s: 0.8 });
-    lamp = at(tableLampArt({ col: '#f6b07a' }), 0.0, back + 0.3, { y: 0.55, s: 0.75 }); at([rect(0.55, 0.55), plainP(shade(k.floor, -0.15))], 0.0, back + 0.3, { s: 0.9 });
-    at(F.slippers(), -0.6, 0.45); at(F.slippers(), 0.6, 0.45); at(F.plant('#5a8a6a'), 1.5, 1.1, { s: 0.7 });
-  } else {
-    at(F.curtainWindow('#a9bce6'), -1.3, back, { y: 1.05 }); at(F.frame(1), 0.6, back, { y: 1.95, s: 0.8 }); at(F.frame(2), 1.35, back, { y: 1.85, s: 0.8 });
-    at(F.sofa('#c78ad0'), 0.85, back + 0.35, { s: 0.85 }); lamp = at(F.floorlamp(), -0.25, back + 0.25, { s: 0.85 }); at(F.piano(), -side, 0.3, { ry: PI / 2, s: 0.8 });
-    at(F.plant('#4f8a6a'), 1.65, 1.0, { s: 0.8 }); at(F.teddy(), 0.2, 0.9, { s: 0.55 });
+/** an outside wall: siding, bricks or stone; windows (lit panes glow), sills with flower boxes, an optional door */
+function wallP(wall, { trim = '#ffffff', pane = '#f6d79a', siding = false, bricks = false, stone = false, wins = [], door = null, doorCol = '#6f7fb3', boxes = [], shutter = null } = {}) {
+  return (P) => {
+    base(P, wall, { k: 0.06 });
+    const { x0, x1, y0, y1 } = P.box;
+    if (siding) P.layer((g) => { g.fillStyle = shade(wall, -0.12); for (let y = y0 + 0.24; y < y1; y += 0.27) g.fillRect(x0, y, x1 - x0, 0.045); }, shade(wall, -0.12), { depth: 0.3 });
+    if (bricks) P.layer((g) => { g.fillStyle = shade(wall, -0.16); for (let y = y0 + 0.2, r = 0; y < y1; y += 0.2, r++) { g.fillRect(x0, y, x1 - x0, 0.025); for (let x = x0 + (r % 2) * 0.22; x < x1; x += 0.44) g.fillRect(x, y - 0.2, 0.025, 0.2); } }, shade(wall, -0.16), { depth: 0.2 });
+    if (stone) P.layer((g) => { g.fillStyle = shade(wall, 0.06); for (let y = y0 + 0.05, r = 0; y < y1; y += 0.42, r++) for (let x = x0 + (r % 2) * 0.35 - 0.3; x < x1; x += 0.7) D.rect(g, x + 0.03, y, 0.64, 0.36, 0.08); }, shade(wall, -0.2), { depth: 0.5, lip: 0.6 });
+    P.layer((g) => { g.fillStyle = trim; g.fillRect(x0 - 1, 0, x1 - x0 + 2, 0.22); g.fillRect(x0 - 1, y1 - 0.18, x1 - x0 + 2, 0.18); }, trim, { lip: 0.8 });
+    for (const [cx, cy, w, h, round] of wins) {
+      P.layer((g) => { g.fillStyle = trim; D.rect(g, cx - w / 2 - 0.12, cy - 0.12, w + 0.24, h + 0.24, round ? w / 2 + 0.12 : 0.06); g.fillRect(cx - w / 2 - 0.2, cy - 0.16, w + 0.4, 0.1); }, trim, { lip: 0.8 });
+      if (shutter) P.layer((g) => { g.fillStyle = shutter; D.rect(g, cx - w / 2 - 0.46, cy, 0.3, h, 0.04); D.rect(g, cx + w / 2 + 0.16, cy, 0.3, h, 0.04); g.fillStyle = shade(shutter, -0.2); for (const sx of [cx - w / 2 - 0.31, cx + w / 2 + 0.31]) for (let y = cy + 0.1; y < cy + h - 0.05; y += 0.14) g.fillRect(sx - 0.1, y, 0.2, 0.03); }, shutter);
+      P.draw((g) => { g.fillStyle = pane; D.rect(g, cx - w / 2, cy, w, h, round ? w / 2 : 0.03); g.fillStyle = shade(pane, -0.3); g.fillRect(cx - 0.03, cy, 0.06, h); g.fillRect(cx - w / 2, cy + h * 0.5, w, 0.05); });
+      P.glow((g) => { D.rect(g, cx - w / 2, cy, w, h, round ? w / 2 : 0.03); });
+    }
+    for (const [cx, cy, w] of boxes) P.layer((g) => {                          // flower boxes under the windows
+      for (let k = 0; k < Math.round(w / 0.18); k++) { const fx = cx - w / 2 + 0.1 + k * 0.18; g.fillStyle = '#4f8a6a'; D.ell(g, fx, cy + 0.06, 0.1, 0.08); g.fillStyle = ['#f2a9b6', '#f6d36a', '#fbf3e6', '#e0766a'][k % 4]; D.ell(g, fx + 0.04, cy + 0.16, 0.07, 0.07); }
+      g.fillStyle = '#8c5a48'; D.rect(g, cx - w / 2, cy - 0.22, w, 0.24, 0.04); g.fillStyle = '#a8705a'; D.rect(g, cx - w / 2 + 0.05, cy - 0.16, w - 0.1, 0.05); }, '#8c5a48');
+    if (door) { const [dx, dw, dh] = door;
+      P.layer((g) => { g.fillStyle = trim; D.rect(g, dx - dw / 2 - 0.12, 0.2, dw + 0.24, dh + 0.12, dw / 2 + 0.1); }, trim);
+      P.layer((g) => { g.fillStyle = doorCol; D.rect(g, dx - dw / 2, 0.25, dw, dh, dw / 2); g.fillStyle = shade(doorCol, -0.15); D.rect(g, dx - dw / 2 + 0.1, 0.4, dw - 0.2, dh * 0.4, 0.04); g.fillStyle = '#f2c45a'; D.ell(g, dx + dw * 0.3, 0.25 + dh * 0.45, 0.05, 0.05); }, doorCol); }
+  };
+}
+/** a sleeping head on a pillow (side view, facing +x): hair, closed eye, cheek */
+function sleepHead(g, ink, x, y, s = 1, hair = '#5a3e30', long = false) {
+  if (long) { g.fillStyle = ink(hair); D.ell(g, x - 0.12 * s, y - 0.06 * s, 0.26 * s, 0.2 * s); }
+  g.fillStyle = ink('#f3d6b8'); D.ell(g, x, y, 0.2 * s, 0.19 * s);
+  g.fillStyle = ink(hair); D.ell(g, x - 0.06 * s, y + 0.1 * s, 0.2 * s, 0.12 * s); if (long) D.ell(g, x - 0.17 * s, y - 0.02 * s, 0.09 * s, 0.17 * s);
+  g.fillStyle = ink('#2a1810', 'print'); D.rect(g, x + 0.04 * s, y - 0.01 * s, 0.09 * s, 0.022 * s, 0.01); g.fillStyle = ink('#ec9c8a', 'print'); D.ell(g, x + 0.11 * s, y - 0.08 * s, 0.045 * s, 0.028 * s);
+}
+const bedArts = {
+  /** a double bed: a carved headboard with a heart, the two of them under a heart quilt, his arm over her */
+  couple: () => P2.drawnPiece((g, ink) => {
+    g.fillStyle = ink('#b07a58'); D.rect(g, -1.35, 0, 0.18, 1.55, 0.06); D.ell(g, -1.26, 1.55, 0.14, 0.1); D.rect(g, 1.2, 0, 0.16, 0.95, 0.05); D.rect(g, -1.35, 0.25, 2.7, 0.26);
+    g.fillStyle = ink('#e46a6a', 'print'); D.ell(g, -1.3, 1.2, 0.07, 0.07); D.ell(g, -1.22, 1.2, 0.07, 0.07); D.poly(g, [[-1.36, 1.17], [-1.16, 1.17], [-1.26, 1.05]]);
+    g.fillStyle = ink('#fbf6ea'); D.rect(g, -1.17, 0.5, 2.35, 0.22); D.rect(g, -1.15, 0.7, 0.62, 0.26, 0.12);
+    sleepHead(g, ink, -0.82, 1.0, 1.15, '#4a3428'); sleepHead(g, ink, -0.48, 0.93, 1.15, '#8c4a2b', true);
+    g.fillStyle = ink('#e9a9b2'); D.poly(g, [[-0.62, 0.66], [1.18, 0.66], [1.18, 0.95], [0.2, 1.02], [-0.45, 1.0], [-0.62, 0.9]]);
+    g.fillStyle = ink('#fbf3e6', 'print'); for (let x = -0.3; x < 1.1; x += 0.36) { D.ell(g, x - 0.04, 0.86, 0.05, 0.05); D.ell(g, x + 0.04, 0.86, 0.05, 0.05); D.poly(g, [[x - 0.09, 0.85], [x + 0.09, 0.85], [x, 0.75]]); }
+    g.fillStyle = ink('#f3d6b8'); D.rect(g, -0.62, 0.92, 0.42, 0.08, 0.04);
+  }, { w: 2.8, h: 1.75, name: 'bed couple' }),
+  /** a bunk bed: two children asleep, one up, one down, a ladder at the foot, a star sticker */
+  family: () => P2.drawnPiece((g, ink) => {
+    g.fillStyle = ink('#e9c46a'); D.rect(g, -1.0, 0, 0.12, 2.25, 0.04); D.rect(g, 0.88, 0, 0.12, 2.25, 0.04); D.rect(g, -1.0, 0.25, 2.0, 0.16); D.rect(g, -1.0, 1.32, 2.0, 0.16); D.rect(g, -1.0, 2.05, 2.0, 0.1);
+    g.fillStyle = ink(shade('#e9c46a', -0.2)); for (const y of [0.55, 0.85, 1.15, 1.6, 1.9]) D.rect(g, 0.62, y, 0.26, 0.05); D.rect(g, 0.6, 0.4, 0.05, 1.8); D.rect(g, 0.85, 0.4, 0.05, 1.8);
+    for (const [y, q, hair] of [[0.41, '#9ccfa9', '#6a4a3a'], [1.48, '#f6d36a', '#c47a3a']]) {
+      g.fillStyle = ink('#fbf6ea'); D.rect(g, -0.88, y, 1.45, 0.16); D.rect(g, -0.86, y + 0.15, 0.42, 0.18, 0.08);
+      sleepHead(g, ink, -0.6, y + 0.38, 0.92, hair, y > 1);
+      g.fillStyle = ink(q); D.poly(g, [[-0.42, y + 0.12], [0.56, y + 0.12], [0.56, y + 0.36], [-0.3, y + 0.42], [-0.42, y + 0.34]]);
+      g.fillStyle = ink('#ffffff', 'print'); for (let x = -0.25; x < 0.5; x += 0.22) starAt(g, x, y + 0.27, 0.05);
+    }
+    g.fillStyle = ink('#c9a0e6'); D.ell(g, 0.2, 0.72, 0.16, 0.13); D.ell(g, 0.12, 0.84, 0.06, 0.06); D.ell(g, 0.28, 0.84, 0.06, 0.06);          // a plush bunny tucked in below
+  }, { w: 2.1, h: 2.35, name: 'bunk bed' }),
+  /** two single beds side by side and two old hands held across the gap */
+  elders: () => P2.drawnPiece((g, ink) => {
+    for (const [x0, q] of [[-1.55, '#a9bce6'], [0.12, '#d6b98a']]) {
+      g.fillStyle = ink('#8c6d5a'); D.rect(g, x0, 0, 0.13, 1.2, 0.04); D.rect(g, x0 + 1.3, 0, 0.12, 0.8, 0.04); D.rect(g, x0, 0.22, 1.42, 0.22); D.ell(g, x0 + 0.06, 1.2, 0.1, 0.07);
+      g.fillStyle = ink('#f2ead8'); D.rect(g, x0 + 0.13, 0.44, 1.17, 0.18); D.rect(g, x0 + 0.15, 0.6, 0.38, 0.2, 0.08);
+      g.fillStyle = ink(q); D.poly(g, [[x0 + 0.48, 0.55], [x0 + 1.3, 0.55], [x0 + 1.3, 0.78], [x0 + 0.62, 0.84], [x0 + 0.48, 0.78]]);
+      g.fillStyle = ink(shade(q, 0.25), 'print'); for (let x = x0 + 0.6; x < x0 + 1.25; x += 0.18) D.ell(g, x, 0.7, 0.045, 0.045);
+    }
+    sleepHead(g, ink, -1.2, 0.88, 1.1, '#d9d4cc'); sleepHead(g, ink, 0.47, 0.88, 1.1, '#e8e4de', true);
+    g.fillStyle = ink('#f3d6b8'); D.rect(g, -0.32, 0.72, 0.62, 0.07, 0.035); D.ell(g, 0.0, 0.75, 0.07, 0.06);                               // the hands
+  }, { w: 3.0, h: 1.35, name: 'twin beds' }),
+  /** asleep over her books at the desk: the chair, her head on her arms, an open book, a mug, a pile of books */
+  student: () => P2.drawnPiece((g, ink) => {
+    g.fillStyle = ink('#8a6f9a'); D.rect(g, -1.1, 0, 0.08, 0.62, 0.03); D.rect(g, -0.62, 0, 0.08, 0.62, 0.03); D.rect(g, -1.12, 0.58, 0.6, 0.1, 0.03); D.rect(g, -1.15, 0.6, 0.08, 0.75, 0.03);   // the chair
+    g.fillStyle = ink('#c49a72'); D.rect(g, -0.25, 0, 0.1, 1.0, 0.03); D.rect(g, 1.15, 0, 0.1, 1.0, 0.03); D.rect(g, -0.32, 0.98, 1.64, 0.12, 0.03); D.rect(g, 0.6, 0.35, 0.62, 0.5, 0.03);   // the desk, a drawer unit
+    g.fillStyle = ink(shade('#c49a72', 0.15), 'print'); D.rect(g, 0.66, 0.6, 0.5, 0.04); g.fillStyle = ink('#f2c45a', 'print'); D.ell(g, 0.91, 0.72, 0.035, 0.035);
+    g.fillStyle = ink('#5a7fb8'); D.rect(g, -0.95, 0.66, 0.45, 0.14, 0.05); D.rect(g, -0.62, 0.25, 0.13, 0.5, 0.05); D.rect(g, -0.66, 0.0, 0.22, 0.1, 0.04);          // her legs
+    g.fillStyle = ink('#f0a8b8'); D.poly(g, [[-0.98, 0.7], [-0.7, 0.7], [-0.15, 1.18], [-0.5, 1.32]]);                                       // her back, bent over
+    g.fillStyle = ink('#f0a8b8'); D.rect(g, -0.3, 1.1, 0.55, 0.13, 0.06);                                                                     // her arms folded on the desk
+    sleepHead(g, ink, -0.12, 1.35, 1.08, '#3a2a40', true);
+    g.fillStyle = ink('#fbf6ea'); D.poly(g, [[0.25, 1.1], [0.62, 1.16], [0.98, 1.1], [0.98, 1.14], [0.62, 1.2], [0.25, 1.14]]);                // the open book
+    g.fillStyle = ink('#6f8fd0'); D.rect(g, 1.0, 1.1, 0.28, 0.08); g.fillStyle = ink('#e0766a'); D.rect(g, 1.02, 1.18, 0.24, 0.08); g.fillStyle = ink('#7fb08a'); D.rect(g, 0.99, 1.26, 0.27, 0.07);
+    g.fillStyle = ink('#f3efe6'); D.rect(g, 0.68, 1.1, 0.13, 0.14, 0.03);                                                                     // the mug
+  }, { w: 2.5, h: 1.55, name: 'asleep at the desk' }),
+};
+/** the little furniture the households own (drawn here so no two houses share a piece) */
+const homeArts = {
+  record: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#b88a64'); D.rect(g, -0.35, 0, 0.7, 0.5, 0.04); g.fillStyle = ink('#f2c45a', 'print'); for (let x = -0.28; x < 0.3; x += 0.14) D.rect(g, x, 0.06, 0.1, 0.38);
+    g.fillStyle = ink('#3c3f63'); D.rect(g, -0.32, 0.5, 0.64, 0.16, 0.03); g.fillStyle = ink('#2a2a34'); D.ell(g, -0.04, 0.68, 0.22, 0.04); g.fillStyle = ink('#e0766a', 'print'); D.ell(g, -0.04, 0.69, 0.06, 0.015); }, { w: 0.75, h: 0.78, name: 'record player' }),
+  poster: (c, d) => P2.drawnPiece((g, ink) => { g.fillStyle = ink(c); D.rect(g, -0.3, 0, 0.6, 0.8, 0.02); g.fillStyle = ink(d, 'print'); D.ell(g, 0, 0.5, 0.18, 0.18); D.rect(g, -0.2, 0.12, 0.4, 0.06); D.rect(g, -0.14, 0.22, 0.28, 0.04); }, { w: 0.62, h: 0.82, name: 'poster' }),
+  tent: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3e6c6'); D.poly(g, [[-0.65, 0], [0.65, 0], [0.05, 1.55]]); g.fillStyle = ink('#e0766a', 'print'); for (const t of [0.25, 0.55, 0.85]) D.poly(g, [[-0.65 * (1 - t) - 0.02, 1.55 * t], [0.65 * (1 - t) + 0.02, 1.55 * t], [0.6 * (1 - t), 1.55 * t + 0.08], [-0.6 * (1 - t), 1.55 * t + 0.08]]);
+    g.fillStyle = ink('#3c3f63'); D.poly(g, [[-0.2, 0], [0.22, 0], [0.02, 0.6]]); g.fillStyle = ink('#8c6d5a'); D.rect(g, -0.03, 1.5, 0.05, 0.25); D.rect(g, 0.04, 1.48, 0.05, 0.27); }, { w: 1.35, h: 1.8, name: 'tent' }),
+  nightlight: () => withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f6e3a3'); g.beginPath(); g.arc(0, 0.3, 0.3, 0, 7); g.arc(0.13, 0.36, 0.26, 0, 7, true); g.fill(); g.fillStyle = ink('#f6d36a'); starAt(g, 0.18, 0.12, 0.08); starAt(g, 0.26, 0.42, 0.06); }, { w: 0.65, h: 0.65, name: 'moon nightlight' }), (g) => { g.beginPath(); g.arc(0, 0.3, 0.3, 0, 7); g.arc(0.13, 0.36, 0.26, 0, 7, true); g.fill(); }),
+  grandclock: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#7a5a44'); D.rect(g, -0.3, 0, 0.6, 1.6, 0.04); D.rect(g, -0.36, 1.55, 0.72, 0.65, 0.1); D.poly(g, [[-0.36, 2.15], [0.36, 2.15], [0, 2.4]]);
+    g.fillStyle = ink('#fbf6ea'); D.ell(g, 0, 1.87, 0.24, 0.24); g.fillStyle = ink('#3a3046', 'print'); seg(g, [0, 1.87], [0, 2.05], 0.03); seg(g, [0, 1.87], [0.1, 1.8], 0.03);
+    g.fillStyle = ink(shade('#7a5a44', -0.3)); D.rect(g, -0.18, 0.3, 0.36, 1.05, 0.03); g.fillStyle = ink('#e9c46a'); D.rect(g, -0.015, 0.55, 0.03, 0.55); D.ell(g, 0, 0.5, 0.09, 0.09); }, { w: 0.8, h: 2.45, name: 'grandfather clock' }),
+  radio: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#9a6a4a'); D.rect(g, -0.06, 0, 0.12, 0.55); D.rect(g, -0.32, 0, 0.64, 0.06); g.fillStyle = ink('#b07a58'); D.rect(g, -0.32, 0.55, 0.64, 0.42, 0.1);
+    g.fillStyle = ink('#e8d6b0', 'print'); D.rect(g, -0.24, 0.64, 0.3, 0.26, 0.04); g.fillStyle = ink('#3a3046', 'print'); D.ell(g, 0.16, 0.8, 0.05, 0.05); D.ell(g, 0.16, 0.66, 0.04, 0.04); }, { w: 0.7, h: 1.0, name: 'radio table' }),
+  bed: (q) => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#c9b4e6'); D.rect(g, -1.0, 0, 0.12, 1.0, 0.04); D.rect(g, 0.9, 0, 0.1, 0.7, 0.04); D.rect(g, -1.0, 0.18, 2.0, 0.2);
+    g.fillStyle = ink('#fbf6ea'); D.rect(g, -0.88, 0.38, 1.78, 0.16); D.rect(g, -0.85, 0.52, 0.45, 0.2, 0.08); g.fillStyle = ink(q); D.rect(g, -0.35, 0.5, 1.25, 0.12, 0.05); D.poly(g, [[-0.35, 0.5], [0.9, 0.5], [0.95, 0.25], [-0.3, 0.3]]); }, { w: 2.05, h: 1.05, name: 'made bed' }),
+  cat: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f0a45a'); D.ell(g, 0, 0.16, 0.32, 0.16); D.ell(g, 0.27, 0.2, 0.14, 0.12); D.poly(g, [[0.2, 0.28], [0.23, 0.4], [0.3, 0.3]]); D.poly(g, [[0.32, 0.28], [0.37, 0.39], [0.4, 0.26]]); D.poly(g, [[-0.3, 0.1], [-0.42, 0.24], [-0.36, 0.06]]);
+    g.fillStyle = ink('#d98a40', 'print'); for (const x of [-0.12, 0.02, 0.14]) D.rect(g, x, 0.18, 0.05, 0.12); g.fillStyle = ink('#2a1810', 'print'); D.rect(g, 0.27, 0.22, 0.08, 0.015); }, { w: 0.9, h: 0.45, name: 'cat' }),
+  cork: () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#b88a5a'); D.rect(g, -0.45, 0, 0.9, 0.65, 0.03); g.fillStyle = ink('#d9b07a'); D.rect(g, -0.4, 0.05, 0.8, 0.55);
+    for (const [x, y, c] of [[-0.25, 0.4, '#f6d36a'], [0.05, 0.42, '#a8d8f0'], [0.22, 0.2, '#f2a9b6'], [-0.15, 0.15, '#fbf6ea']]) { g.fillStyle = ink(c, 'print'); D.rect(g, x - 0.1, y - 0.08, 0.2, 0.16); g.fillStyle = ink('#e0766a', 'print'); D.ell(g, x, y + 0.06, 0.02, 0.02); } }, { w: 0.95, h: 0.7, name: 'cork board' }),
+};
+/** one dollhouse: a room in section on its own lot, a roof of its kind, its furniture and its sleepers; returns
+ *  { rb, lampC (the light that goes out), zz, height } */
+function dollhouse(H, kind) {
+  const at = (In, piece, x, z, { y = 0, ry = 0, s = 1 } = {}) => { const m = put(H, In, piece, { x, y, z, ry, ppu: 90 }); m.scale.setScalar(s); return m; };
+  const zzArt = P2.drawnPiece((g, ink) => { g.fillStyle = ink('#f3f0ff'); for (const [x, y, s] of [[0, 0, 0.22], [0.28, 0.32, 0.17], [0.5, 0.58, 0.13]]) D.poly(g, [[x - s, y + s], [x + s, y + s], [x - s * 0.6, y], [x + s, y], [x + s, y - 0.06], [x - s, y - 0.06], [x + s * 0.6, y + s - 0.06], [x - s, y + s - 0.06]]); }, { w: 0.9, h: 0.9, name: 'zzz' });
+  let rb, lampC, zz, height;
+  if (kind === 'couple') {          // a red brick cottage, coral scalloped roof, flower boxes; inside: the double bed, fairy lights, music
+    const w = 4.0, d = 3.2, h = 2.9, brick = '#c46a55';
+    rb = roomBox(H, { w, d, h, openFront: false, inside: wallpaperP('#f7e4e1', '#e9a9b2', { kind: 'dots' }), floor: boardsP('#c99a72'),
+      outside: wallP(brick, { trim: '#f6ead8', bricks: true, wins: [[0, 1.0, 0.9, 1.0]] }),
+      front: wallP(brick, { trim: '#f6ead8', bricks: true, wins: [[-1.15, 1.25, 0.75, 0.95], [1.15, 1.25, 0.75, 0.95]], boxes: [[-1.15, 1.1, 0.95], [1.15, 1.1, 0.95]], door: [0, 0.78, 1.7], doorCol: '#3fb0a6' }), roof: plainP('#e9a093') });
+    gable(H, rb.node, { w: w + 0.14, d: d + 0.14, h: h + 0.08, rh: 1.5, col: '#e98a7a', tiles: 'scallop' });
+    const In = rb.inside, back = -d / 2 + 0.06;
+    lay(H, In, F.rug('#e0766a', '#f6d36a'), { x: 0.3, z: 0.6 });
+    at(In, bedArts.couple(), -0.35, -0.65, { s: 0.95 });
+    lampC = at(In, lightStringArt({ w: 3.4, h: 2.65, sag: 0.3, n: 10, posts: false }), 0, back);
+    at(In, homeArts.poster('#3c3f63', '#f6d36a'), -1.25, back, { y: 1.55, s: 0.8 }); at(In, homeArts.poster('#e0766a', '#fbf3e6'), 1.05, back, { y: 1.45, s: 0.75 });
+    at(In, homeArts.record(), 1.45, 0.55, { s: 0.85 }); at(In, F.guitar(), 1.7, -0.95, { ry: -0.5, s: 0.8 });
+    at(In, F.plant('#4f8a6a'), -1.6, 0.85, { s: 0.7 }); at(In, F.slippers(), -0.4, 0.35); at(In, F.slippers(), 0.15, 0.4);
+    zz = at(In, zzArt, -0.95, -0.55, { y: 1.45, s: 0.9 }); height = h + 1.6;
+  } else if (kind === 'family') {   // a mint clapboard house, blue roof and chimney; inside: the bunk bed, a tent, toys, the dog
+    const w = 4.6, d = 3.6, h = 3.2, mint = '#cfe8d8';
+    rb = roomBox(H, { w, d, h, openFront: false, inside: wallpaperP('#e6f3e7', '#9ccfa9', { kind: 'stars' }), floor: boardsP('#b88a64'),
+      outside: wallP(mint, { trim: '#ffffff', siding: true, wins: [[-0.9, 1.1, 0.9, 1.0], [0.9, 1.1, 0.9, 1.0]], shutter: '#6f86d6' }),
+      front: wallP(mint, { trim: '#ffffff', siding: true, wins: [[-1.4, 1.3, 0.85, 1.0], [1.45, 1.3, 0.85, 1.0], [0, 2.35, 0.6, 0.6, true]], shutter: '#6f86d6', door: [0, 0.85, 1.75], doorCol: '#e0a35a' }), roof: plainP('#9fb0e6') });
+    gable(H, rb.node, { w: w + 0.14, d: d + 0.14, h: h + 0.08, rh: 1.9, col: '#6f86d6', tiles: 'lines' });
+    const ch = card(H, [rect(0.55, 1.6), wallP('#c97a62', { trim: '#e9dcc8', bricks: true })], { ppu: 60 }); ch.position.set(1.3, h + 0.9, -0.4); rb.node.add(ch);
+    const In = rb.inside, back = -d / 2 + 0.06;
+    lay(H, In, F.rug('#7fb08a', '#f6d36a'), { x: 0.2, z: 0.7 });
+    at(In, bedArts.family(), -1.15, -1.05, { s: 0.98 });
+    lampC = at(In, homeArts.nightlight(), 0.15, back, { y: 1.1, s: 0.8 });
+    at(In, homeArts.tent(), 1.45, -0.95, { s: 0.85 }); at(In, F.drawing('#e0766a'), 0.5, back, { y: 1.95 }); at(In, F.drawing('#6f8fd0'), -0.2, back, { y: 2.15, s: 0.9 });
+    at(In, F.rockinghorse(), 1.55, 0.75, { s: 0.8 }); at(In, F.toybox(), -1.75, 0.8, { s: 0.85 }); at(In, F.teddy(), 0.55, 0.95, { s: 0.6 }); at(In, F.dogbed(), -0.45, 1.05, { s: 0.75 });
+    zz = at(In, zzArt, -0.95, -0.95, { y: 2.4, s: 0.85 }); height = h + 2.0;
+  } else if (kind === 'elders') {   // a cream stone house with a flat roof: a rail, a chimney, pots; inside: the twin beds, the clock, the radio
+    const w = 4.4, d = 3.4, h = 2.7, stone = '#efe3c8';
+    rb = roomBox(H, { w, d, h, openFront: false, inside: wallpaperP('#f2ead8', '#d6b98a', { kind: 'stripes' }), floor: boardsP('#a97f5e'),
+      outside: wallP(stone, { trim: '#fbf6ea', stone: true, wins: [[0, 0.9, 0.8, 1.2, true]] }),
+      front: wallP(stone, { trim: '#fbf6ea', stone: true, wins: [[-1.3, 0.95, 0.8, 1.25, true], [1.3, 0.95, 0.8, 1.25, true]], door: [0, 0.9, 1.75], doorCol: '#7d6a8f' }), roof: plainP('#d9cdb6') });
+    put(H, rb.top, [rect(0.6, 1.1), wallP('#a9705a', { trim: '#d9c3a8', bricks: true })], { x: 1.4, z: -0.9 });
+    put(H, rb.top, K.fenceArt({ w: 4.4, h: 0.45, n: 10, wood: '#f2ede4' }), { z: 1.72 });
+    for (const [x, c] of [[-1.4, '#f2a9b6'], [-0.5, '#f6d36a']]) put(H, rb.top, F.plant(c === '#f2a9b6' ? '#5a8a6a' : '#4f8a6a'), { x, z: 1.2 }).scale.setScalar(0.6);
+    const In = rb.inside, back = -d / 2 + 0.06;
+    lay(H, In, F.rug('#c78ad0', '#f6d36a'), { x: 0.0, z: 0.6 });
+    at(In, bedArts.elders(), -0.35, -0.75, { s: 0.95 });
+    at(In, homeArts.grandclock(), -1.85, -1.3, { s: 0.85 }); at(In, F.frame(2), -0.85, back, { y: 1.65, s: 0.8 }); at(In, F.frame(0), 0.15, back, { y: 1.75, s: 0.7 });
+    at(In, shelfArt({ w: 1.1, h: 1.7 }), 2.1, -0.5, { ry: -PI / 2, s: 0.85 }); at(In, F.armchair('#7fb08a'), 1.35, 0.55, { ry: -0.3, s: 0.8 }); at(In, F.knitting(), 0.75, 0.95, { s: 0.75 });
+    lampC = at(In, F.floorlamp(), 1.85, 0.15, { s: 0.8 }); at(In, homeArts.radio(), -1.55, 0.6, { s: 0.85 }); at(In, F.slippers(), -0.75, 0.25); at(In, F.slippers(), 0.25, 0.3);
+    zz = at(In, zzArt, -0.4, -0.6, { y: 1.35, s: 0.85 }); height = h + 1.4;
+  } else {                          // a tall narrow lavender house, steep orange roof; inside: asleep at her desk, an empty bed, the cat
+    const w = 3.8, d = 3.2, h = 3.4, lav = '#ddd3f0';
+    rb = roomBox(H, { w, d, h, openFront: false, inside: wallpaperP('#ece8fb', '#b9a8e6', { kind: 'stars' }), floor: boardsP('#c4976e'),
+      outside: wallP(lav, { trim: '#ffffff', wins: [[0, 1.2, 0.8, 1.4]], shutter: '#c977a6' }),
+      front: wallP(lav, { trim: '#ffffff', wins: [[-0.85, 1.0, 0.85, 1.55], [0.95, 2.45, 0.6, 0.6, true]], boxes: [[-0.85, 0.85, 1.05]], door: [0.95, 0.75, 1.75], doorCol: '#c977a6' }), roof: plainP('#efc08a') });
+    gable(H, rb.node, { w: w + 0.14, d: d + 0.14, h: h + 0.08, rh: 2.2, col: '#e0a35a', tiles: 'scallop' });
+    const In = rb.inside, back = -d / 2 + 0.06;
+    lay(H, In, F.rug('#6f86d6', '#f2a9b6'), { x: -0.2, z: 0.55 });
+    at(In, bedArts.student(), 0.55, -0.6, { s: 0.98 });
+    lampC = at(In, tableLampArt({ col: '#f6d79a' }), 1.45, -0.62, { y: 1.07, s: 0.6 });
+    at(In, homeArts.bed('#a9bce6'), -1.0, -1.1, { s: 0.82 });
+    at(In, nightWindowArt({ w: 0.9, h: 1.0 }), 0.3, back, { y: 1.45 }); at(In, homeArts.cat(), 0.3, back + 0.12, { y: 1.33, s: 0.8 });
+    at(In, homeArts.cork(), -1.0, back, { y: 1.8, s: 0.9 }); at(In, shelfArt({ w: 0.9, h: 1.5 }), 1.85, 0.4, { ry: -PI / 2, s: 0.8 }); at(In, F.plant('#4f8a6a'), -1.55, 0.95, { s: 0.65 });
+    zz = at(In, zzArt, 0.25, -0.55, { y: 1.85, s: 0.85 }); height = h + 2.4;
   }
-  return lamp;
+  zz.userData.y0 = zz.position.y;
+  return { rb, lampC, zz, height };
 }
