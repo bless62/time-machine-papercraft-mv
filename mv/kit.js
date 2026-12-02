@@ -153,7 +153,8 @@ export function cardboardBox(H, { w = 1.3, d = 0.95, h = 0.75, col = '#c9a27a', 
   // side flaps upright in their own plane). Closed, the side flaps tuck in a hair under the front and back ones: a cube.
   const flaps = [[w, d / 2, 0, d / 2, 0], [w, d / 2, 0, -d / 2, Math.PI], [d, w / 2 - 0.01, -w / 2, 0, -Math.PI / 2], [d, w / 2 - 0.01, w / 2, 0, Math.PI / 2]].map(([len, dd, x, z, ry], i) => {
     const p = new THREE.Group(); p.rotation.order = 'YXZ'; p.position.set(x, h - (i > 1 ? 0.025 : 0), z); p.rotation.y = ry; g.add(p); const m = card(H, flapP(len, dd)); p.add(m); return p; });
-  const open = (k) => flaps.forEach((p, i) => { p.rotation.x = lerp(-Math.PI / 2, 0.35 + (i % 2) * 0.15, k); });   // closed: lying in over the top; open: leaning out
+  // closed: lying in over the top; open: leaning out (or `out`: e.g. 3.05 folds them right down the outside of the walls)
+  const open = (k, out = null) => flaps.forEach((p, i) => { p.rotation.x = lerp(-Math.PI / 2, out ?? 0.35 + (i % 2) * 0.15, k); });
   open(0);
   return { group: g, open };
 }
