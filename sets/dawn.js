@@ -198,7 +198,7 @@ export default async function dawn(ctx) {
     const wx = lerp(30, 6, clamp01((T - 193.5) / 24)); walker.place(wx, 2.4, noProfile(-PI / 2, wx, 2.4, cam)); walker.stride((T - 193.5) * 1.4, T > 193.5 && T < 217.5 ? 1 : 0);
     dog.group.position.set(wx - 1.5, 0, 2.6); dog.group.rotation.y = PI; dog.update(T, T < 217.5 ? 1 : 0); leash.set(handAt(walker.doll, 1), V(wx - 1.85, 0.62, 2.62));
     auntie.place(LINE[0] + 0.4 + Math.sin(T * 0.3) * 0.5, LINE[1] + 0.7, 0); auntie.pose(POSE({ arms: T > 196.2 && T < 200.4 ? [2.5 + Math.sin(T * 3) * 0.2, 2.3] : [0.3, 0.3], head: [-0.25, 0] }));
-    grandpa.place(33, 8.5, 0, 0.5); grandpa.pose(POSE({ sit: 1, legs: [0.25, 0.2], lspread: [0.15, 0.15], arms: [0.5, 0.6], head: [0.1, Math.sin(T * 0.4) * 0.3], floor: -0.7 }));
+    grandpa.place(33, 8.5, 0, 0.5); grandpa.pose(POSE({ sit: 1, legs: [0.25, 0.2], lspread: [1.3, 1.25], arms: [0.5, 0.6], head: [0.1, Math.sin(T * 0.4) * 0.3], floor: -0.7 }));
     // him
     face.lids(T > 167.9 && T < 168.5 ? sstep(167.9, 168.1, T) * (1 - sstep(168.3, 168.5, T)) : 0);
     face.smile(sstep(178.4, 178.8, T) * (1 - sstep(180.6, 181.2, T)) + sstep(203.9, 204.3, T));

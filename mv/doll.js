@@ -148,7 +148,8 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
   const _lv = new THREE.Vector3(), _lm = new THREE.Matrix4(), LW = 0.1;
   const pose = ({ legs: lg = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0, floor = 0 } = {}) => {
     // sitting on the floor with the legs left straight down would bury them: they swing out sideways IN the card's plane
-    if (sit > 0.5 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(lspread[0], lspread[1]) < 0.3) lspread = [1.3 * sit, 1.25 * sit];
+    // (only on the floor: on a seat or a swing, floor < -0.3, the legs hang down in front of it, even while he gets up)
+    if (sit > 0.5 && (floor ?? 0) > -0.3 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(lspread[0], lspread[1]) < 0.3) lspread = [1.3 * sit, 1.25 * sit];
     // + forward; lspread swings a leg out sideways IN the card's plane (a flat puppet sitting cross-legged still shows its legs)
     legs[0].rotation.set(-lg[0], 0, -lspread[0]); legs[1].rotation.set(-lg[1], 0, lspread[1]);
     const flat = (f, s) => { const lim = 0.85, ex = Math.abs(f) - lim; return ex <= 0 ? [f, s] : [Math.sign(f) * lim, Math.max(-2.2, Math.min(2.9, s < -0.15 ? s - ex : s + ex))]; };
