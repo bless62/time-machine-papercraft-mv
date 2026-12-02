@@ -80,7 +80,10 @@ export default async function album(ctx) {
   { const t = card(H, [rect(4.6, 1.0, -2.3, -1.0), plainP('#fbf6ea')], { ppu: 50, t: 0.012 }); t.rotation.x = -PI / 2; frameTab.add(t); }
   // the box he packs them into, and his roll of tape
   const box = cardboardBox(H, { w: 1.1, d: 0.8, h: 0.6, label: 'CS' }); box.group.position.set(-1.6, PY, 6.2); box.group.rotation.y = 0.3; H.scene.add(box.group);
-  const tape = card(H, [rect(0.25, 1.25, -0.125, -0.62), plainP('#c9a86a')], { ppu: 120 }); tape.rotation.x = -PI / 2; tape.visible = false; box.group.add(tape); tape.position.y = 0.62;
+  // the tape: one strip over the closed top (the box's depth, no longer) and down a little over the front and the back
+  const tape = new THREE.Group(); tape.position.y = 0.615; tape.visible = false; box.group.add(tape);
+  const strip = card(H, [rect(0.25, 0.83, -0.125, -0.415), plainP('#c9a86a')], { ppu: 120 }); strip.rotation.x = -PI / 2; tape.add(strip);
+  const tabs = [1, -1].map((sd) => { const m = card(H, [rect(0.25, 0.2, -0.125, -0.2), plainP('#c9a86a')], { ppu: 120 }); m.position.z = sd * 0.418; m.rotation.y = sd > 0 ? 0 : PI; tape.add(m); return m; });
 
   // ---- 2. the autumn park beyond the frame: the blossom tree, the blanket and basket, ginkgos, the hill with its bench ------
   let rnd = K.rnd(3301);
@@ -177,7 +180,7 @@ export default async function album(ctx) {
       if (m.visible) { const sx = HILL[0] - 6 + (i * 1.73) % 10, sz = HILL[1] + 2 + (i * 0.91) % 6; m.position.set(sx + Math.sin(u * 5 + i) * 0.8 + u * 2, 0.3 + u * (9 + (i % 4) * 2), sz - u * 2); m.rotation.set(T * 2 + i, T * 1.3 + i, T * 1.7); } });
     // the box: flaps open while the photos go in, then closed and taped; he carries it out
     box.open(sstep(92.0, 92.5, T) * (1 - sstep(94.2, 94.6, T)));
-    tape.visible = T > 94.55; tape.scale.y = clamp01((T - 94.55) / 0.35) || 0.001;
+    tape.visible = T > 94.55; strip.scale.y = clamp01((T - 94.55) / 0.35) || 0.001; tabs.forEach((m) => (m.visible = T > 94.88));
     // him
     const [x, z, yaw] = pos(T); const onBook = Math.abs(x) < BOOK.w / 2 + 0.2 && Math.abs(z) < BOOK.d / 2 + 0.2;
     me.place(x, z, yaw, onBook ? PY : 0);

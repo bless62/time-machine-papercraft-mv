@@ -149,8 +149,10 @@ export function cardboardBox(H, { w = 1.3, d = 0.95, h = 0.75, col = '#c9a27a', 
   for (const [len, x, z, ry] of [[w, 0, d / 2, 0], [w, 0, -d / 2, Math.PI], [d, -w / 2, 0, -Math.PI / 2], [d, w / 2, 0, Math.PI / 2]]) { const m = card(H, side(len), { ppu: 70 }); m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); }
   const bottom = card(H, [rect(w, d, -w / 2, -d / 2), plainP(shade(col, -0.25))]); bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.02; g.add(bottom);
   const flapP = (len, dd) => [rect(len, dd), plainP(shade(col, 0.06))];
-  const flaps = [[w, d / 2, 0, d / 2, 0], [w, d / 2, 0, -d / 2, Math.PI], [d, w / 2, -w / 2, 0, -Math.PI / 2], [d, w / 2, w / 2, 0, Math.PI / 2]].map(([len, dd, x, z, ry]) => {
-    const p = new THREE.Group(); p.position.set(x, h, z); p.rotation.y = ry; g.add(p); const m = card(H, flapP(len, dd)); p.add(m); return p; });
+  // each flap folds about its own hinge (order YXZ: turned to its side first, then folded in its own frame; XYZ spun the
+  // side flaps upright in their own plane). Closed, the side flaps tuck in a hair under the front and back ones: a cube.
+  const flaps = [[w, d / 2, 0, d / 2, 0], [w, d / 2, 0, -d / 2, Math.PI], [d, w / 2 - 0.01, -w / 2, 0, -Math.PI / 2], [d, w / 2 - 0.01, w / 2, 0, Math.PI / 2]].map(([len, dd, x, z, ry], i) => {
+    const p = new THREE.Group(); p.rotation.order = 'YXZ'; p.position.set(x, h - (i > 1 ? 0.025 : 0), z); p.rotation.y = ry; g.add(p); const m = card(H, flapP(len, dd)); p.add(m); return p; });
   const open = (k) => flaps.forEach((p, i) => { p.rotation.x = lerp(-Math.PI / 2, 0.35 + (i % 2) * 0.15, k); });   // closed: lying in over the top; open: leaning out
   open(0);
   return { group: g, open };
