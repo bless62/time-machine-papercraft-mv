@@ -79,7 +79,7 @@ def assemble(a):
         with open(lst, 'w') as f:
             for p in segs: f.write(f"file '{os.path.abspath(p)}'\n")
         sec = os.path.join(segdir, f"sec{i}_{s['inst']}.mkv")
-        subprocess.run([FF, '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', sec], check=True)
+        subprocess.run([FF, '-nostdin', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', sec], check=True)
         n, want = frames_of(sec), s['r1'] - s['r0']
         print(f"{s['inst']}: {len(segs)} pieces, {n} frames (want {want})", flush=True)
         if n != want: sys.exit(f"{s['inst']}: frame count {n} != {want}")
@@ -97,7 +97,7 @@ def assemble(a):
     g.append(f'[{last}]format=yuv420p{sub}[v]')
     audio = os.path.join(ROOT, FILM['audio'])
     f1080, f720 = os.path.join(outdir, 'time_machine_1080.mp4'), os.path.join(outdir, 'time_machine_720.mp4')
-    cmd = [FF, '-y', '-v', 'error', '-stats']
+    cmd = [FF, '-nostdin', '-y', '-v', 'error', '-stats']
     for p in ins: cmd += ['-i', p]
     venc = (['-c:v', 'h264_nvenc', '-preset', 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', str(a.crf + 1), '-b:v', '0', '-maxrate', '40M', '-bufsize', '80M', '-profile:v', 'high']
             if a.encoder == 'nvenc' else ['-c:v', 'libx264', '-preset', a.preset, '-crf', str(a.crf)])
@@ -108,7 +108,7 @@ def assemble(a):
     print(f'wrote {f1080} ({frames_of(f1080)} frames, {time.time() - t0:.0f} s)', flush=True)
     v720 = (['-c:v', 'h264_nvenc', '-preset', 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', '27', '-b:v', '0', '-maxrate', '6M', '-bufsize', '12M', '-profile:v', 'high']
             if a.encoder == 'nvenc' else ['-c:v', 'libx264', '-preset', 'medium', '-crf', '25'])
-    subprocess.run([FF, '-y', '-v', 'error', '-i', f1080, '-vf', 'scale=1280:720:flags=lanczos', *v720, '-pix_fmt', 'yuv420p',
+    subprocess.run([FF, '-nostdin', '-y', '-v', 'error', '-i', f1080, '-vf', 'scale=1280:720:flags=lanczos', *v720, '-pix_fmt', 'yuv420p',
                     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', f720], check=True)
     print(f'wrote {f720} ({os.path.getsize(f720) / 2**20:.1f} MiB)', flush=True)
 
