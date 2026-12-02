@@ -34,7 +34,7 @@ SCAN = r"""async (a) => {
     d.getWorldPosition(E); const lying = Math.abs(d.rotation.x) > 0.3, tall = d.userData.height * sc.setFromMatrixScale(d.matrixWorld).y;
     now.set(d, [E.x, E.y, E.z, lying]);
     const p = prev.get(d); if (!p || p[3] || lying) continue;
-    const dx = E.x - p[0], dz = E.z - p[2], L = Math.hypot(dx, dz); if (L < 0.02 || L > 1.5) continue;   // standing still, or put somewhere else (a cut)
+    const dx = E.x - p[0], dz = E.z - p[2], L = Math.hypot(dx, dz); if (L < 0.02 || L > Math.max(1, 10 * (a.dt || 0.25))) continue;   // standing still, or faster than 10 units/s: put somewhere else (a cut)
     for (const k of [0.25, 0.5, 0.75]) {
       S.set(p[0], p[1] + tall * k, p[2]); D.set(dx, (E.y - p[1]), dz); const LL = D.length(); D.normalize();
       rc.set(S, D); rc.near = 0; rc.far = LL;
