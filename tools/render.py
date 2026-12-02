@@ -51,6 +51,25 @@ RENDERER = """(() => {
 })()"""
 
 
+# a GPU page can hand back black frames for its first seconds (the GPU is still rasterising the prints): render one
+# frame again and again until the picture is there, before any frame is kept
+WARM = """(a) => {
+  const P = window.__papercraft; P.restart(); P.step(a.seek, a.fps);
+  const c = document.querySelector('canvas'), s = document.createElement('canvas'); s.width = 64; s.height = 36;
+  const g = s.getContext('2d'); g.drawImage(c, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data;
+  let m = 0; for (let i = 0; i < d.length; i += 4) m += (d[i] + d[i + 1] + d[i + 2]) / 3; return m / (64 * 36);
+}"""
+
+
+async def warm(page, seek, fps, tag, limit=180):
+    t0, k = time.time(), 0
+    while True:
+        m = await page.evaluate(WARM, {'seek': seek, 'fps': fps}); k += 1
+        if m > 2 or time.time() - t0 > limit: break
+        await asyncio.sleep(0.5)
+    print(f'[{tag}] warm-up: {k} grabs, {time.time() - t0:.1f}s, mean {m:.1f}', flush=True)
+
+
 async def open_page(browser, url, w, h, tag):
     page = await browser.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1)
     errors = []
@@ -74,6 +93,7 @@ async def open_page(browser, url, w, h, tag):
 async def piece(browser, base, a, inst, f0, f1, tag, w, h):
     F0 = clock0(inst); assert f0 >= F0, f'{inst}: piece starts before its clock ({f0} < {F0})'
     page, errors = await open_page(browser, f'{base}&inst={inst}&f0={F0}', w, h, tag)
+    if a.warm: await warm(page, (sum(inst_of(inst)) / 2 - F0) / a.fps, a.fps, tag)
     out = f'{a.out}_{f0:05d}_{inst}.mp4'   # sorted by first frame; the instance in the name (sections overlap for transitions)
     vf = 'scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p'
     cmd = [shutil.which('ffmpeg'), '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(a.fps), '-c:v', 'mjpeg', '-i', '-',
@@ -104,6 +124,7 @@ async def queue(browser, base, a, items, tag, w, h):
 async def stills(browser, base, a, w, h):
     F0 = clock0(a.inst); F1 = inst_of(a.inst)[1] + FILM['fps']; fps = FILM['fps']
     page, errors = await open_page(browser, f'{base}&inst={a.inst}&f0={F0}', w, h, 'stills')
+    if a.warm: await warm(page, (sum(inst_of(a.inst)) / 2 - F0) / fps, fps, 'stills')
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
     for t in sorted(float(t) for t in a.stills.split(',')):
         t1 = time.time(); f = max(F0, min(F1 - 1, round(t * fps)))
@@ -123,6 +144,7 @@ async def main():
     ap.add_argument('--preset', default='medium'); ap.add_argument('--q', type=float, default=0.95)
     ap.add_argument('--channel', default='chrome', help="'chrome' = installed Google Chrome; '' = Playwright's Chromium")
     ap.add_argument('--gl', default='auto', help="auto (software: WARP / SwiftShader) | vulkan | egl (a real GPU)")
+    ap.add_argument('--flags', default='', help='extra Chrome switches, comma separated'); ap.add_argument('--no-warm', dest='warm', action='store_false')
     a = ap.parse_args()
     w, h = map(int, a.size.lower().split('x'))
     srv = serve()
@@ -134,6 +156,7 @@ async def main():
         elif a.gl == 'egl': args += ['--enable-gpu', '--use-gl=angle', '--use-angle=gl-egl']                                          # a real GPU through EGL
         elif sys.platform == 'win32': args += ['--enable-gpu', '--use-angle=d3d11']                   # this PC: WARP (no GPU)
         else: args += ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']                    # Linux CPU cloud: SwiftShader
+        args += [f for f in a.flags.split(',') if f]
         browser = await p.chromium.launch(channel=a.channel or None, headless=True, args=args)
         if a.stills:
             await stills(browser, base, a, w, h)
@@ -152,4 +175,5 @@ async def main():
         await browser.close()
     srv.shutdown()
 
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())

@@ -26,6 +26,13 @@ import { FOLK, folkActor, handAt, pencilize, faceKit, loneTree, flowerArt, dewTu
 const PI = Math.PI;
 const EASE_OUT = (u) => 1 - (1 - u) ** 3;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+/** a flat puppet seen edge-on is a line: keep its yaw out of the profile zone (60-120 deg between its front and the camera) */
+function noProfile(yaw, x, z, cam) {
+  const toCam = Math.atan2(cam.x - x, cam.z - z), d = wrap(yaw - toCam), ad = Math.abs(d), lim = PI / 3;
+  if (ad <= lim || ad >= PI - lim) return yaw;
+  return toCam + Math.sign(d) * (ad < PI / 2 ? lim : PI - lim);
+}
 
 export default async function dawn(ctx) {
   const moods = {
@@ -112,17 +119,17 @@ export default async function dawn(ctx) {
   const chestFlower = card(H, flowerArt(0.45), { ppu: 220 }); chestFlower.position.set(-0.18, 1.3, 0.07); chestFlower.visible = false; me.doll.userData.body.add(chestFlower);
   const her = actor(H, 'you', { x: 0.6, z: 2.15, yaw: 0 }); pencilize(her.doll);
   const baker = folkActor(H, FOLK.baker, { x: BAKERY[0] + 0.3, z: BAKERY[1] + 2.4, yaw: 0.2, seed: 910 });
-  const paperboy = folkActor(H, FOLK.paperboy, { x: 0, z: 3.4, yaw: PI / 2, seed: 920 });
+  const paperboy = folkActor(H, FOLK.paperboy, { x: 48, z: 3.4, yaw: 0, seed: 920 });
   const bike = makeBike(H, { col: '#3d8fb8' }); H.scene.add(bike.group);
   const walker = folkActor(H, FOLK.walker, { x: 30, z: 3, yaw: -PI / 2, seed: 930 });
   const dog = makeDog(H, {}); H.scene.add(dog.group); const leash = strand(H, { col: '#e0566a' });
   const auntie = folkActor(H, FOLK.auntie, { x: LINE[0] + 0.4, z: LINE[1] - 0.8, yaw: 0, seed: 940 });
   const CHILD = [20.0, 6.4];
   const child = folkActor(H, FOLK.child, { x: CHILD[0], z: CHILD[1], yaw: -0.5, seed: 950 });
-  const grandpa = folkActor(H, FOLK.grandpa, { x: 33, z: 8.0, yaw: 0, seed: 960 });
+  const grandpa = folkActor(H, FOLK.grandpa, { x: 33, z: 8.5, yaw: 0, seed: 960 });
   const balloon = new THREE.Group(); H.scene.add(balloon); balloon.add(card(H, balloonArt('#e4566a'), { ppu: 160 })); const bString = strand(H, { col: '#3a3448' });
   const folk = [baker, paperboy, walker, auntie, child, grandpa];
-  const props = [sign, bike.group, dog.group, leash.mesh, balloon, bString.mesh];
+  const props = [sign, dog.group, leash.mesh, balloon, bString.mesh];
 
   // ---- 4. life: birds over the waking town, chimney smoke, butterflies -------------------------------------------------------------
   const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: 2.1, seed: 71, wind: [0.8, 0.3], box: { w: 24, d: 20, h: 6 } });
@@ -186,27 +193,28 @@ export default async function dawn(ctx) {
     garments.forEach((p, i) => { p.visible = T > 196.4 + i * 0.8 && T < 215.4; p.rotation.z = Math.sin(T * 2 + i) * 0.08; });
     // the baker at his door; the paper boy riding down from the hill past him and along the street; the walker and the dog
     baker.place(BAKERY[0] + 0.3, BAKERY[1] + 2.4, 0.2); baker.pose(POSE({ arms: T > 194.3 && T < 195.3 ? [0.3, 1.5] : [0.2, 0.3], spread: [0, T > 194.3 && T < 195.3 ? 0.5 : 0], head: [0.05, 0.2], y: Math.sin(T * 2) * 0.01 }));
-    const bx = lerp(-2, 58, clamp01((T - 192.0) / 20)); bike.group.position.set(bx, 0, 3.3); bike.group.rotation.y = 0; bike.update(bx + 2);
-    paperboy.place(bx - 0.1, 3.32, PI / 2, 0.38); paperboy.pose(POSE({ sit: 0.8, legs: [0.7 + Math.sin(bx * 2.7) * 0.4, 0.7 - Math.sin(bx * 2.7) * 0.4], arms: [1.2, bx > 22 && bx < 26 ? 2.2 : 1.2], lean: 0.25 }));
-    const wx = lerp(30, 6, clamp01((T - 193.5) / 24)); walker.place(wx, 2.4, -PI / 2); walker.stride((T - 193.5) * 1.4, T > 193.5 && T < 217.5 ? 1 : 0);
+    const bx = lerp(50, -22, clamp01((T - 193.0) / 22)); bike.group.position.set(bx, 0, 3.3); bike.group.rotation.y = PI; bike.update(50 - bx);
+    bike.group.visible = paperboy.h.group.visible = T > 192.6 && T < 215.4;
+    paperboy.place(bx + 0.1, 3.36, 0, 0.36); paperboy.pose(POSE({ sit: 0.8, legs: [0.5 + Math.sin(bx * 2.7) * 0.35, 0.5 - Math.sin(bx * 2.7) * 0.35], arms: [1.1, bx > 22 && bx < 27 ? 2.3 : 1.1], spread: [0, bx > 22 && bx < 27 ? 0.6 : 0], lean: 0.2 }));
+    const wx = lerp(30, 6, clamp01((T - 193.5) / 24)); walker.place(wx, 2.4, noProfile(-PI / 2, wx, 2.4, cam)); walker.stride((T - 193.5) * 1.4, T > 193.5 && T < 217.5 ? 1 : 0);
     dog.group.position.set(wx - 1.5, 0, 2.6); dog.group.rotation.y = PI; dog.update(T, T < 217.5 ? 1 : 0); leash.set(handAt(walker.doll, 1), V(wx - 1.85, 0.62, 2.62));
     auntie.place(LINE[0] + 0.4 + Math.sin(T * 0.3) * 0.5, LINE[1] - 0.8, 0); auntie.pose(POSE({ arms: T > 196.2 && T < 200.4 ? [2.5 + Math.sin(T * 3) * 0.2, 2.3] : [0.3, 0.3], head: [-0.25, 0] }));
-    grandpa.place(33, 8.0, 0, 0.5); grandpa.pose(POSE({ sit: 1, legs: [1.4, 1.3], arms: [0.5, 0.6], head: [0.1, Math.sin(T * 0.4) * 0.3] }));
+    grandpa.place(33, 8.5, 0, 0.5); grandpa.pose(POSE({ sit: 1, legs: [1.4, 1.3], arms: [0.5, 0.6], head: [0.1, Math.sin(T * 0.4) * 0.3] }));
     // him
     face.lids(T > 167.9 && T < 168.5 ? sstep(167.9, 168.1, T) * (1 - sstep(168.3, 168.5, T)) : 0);
     face.smile(sstep(178.4, 178.8, T) * (1 - sstep(180.6, 181.2, T)) + sstep(203.9, 204.3, T));
     let mx, mz, myaw;
-    if (T < A0) { [mx, mz, myaw] = mPos(T); me.place(mx, mz, myaw, 0); if (T < 167.1) me.stride((T - 165.64) * 1.6 * 1.3, 1 - sstep(166.8, 167.1, T), { arms: [0.2, 0.2] }); else me.pose(mPose(T)); }
-    else if (T < A1) { const s = (T - A0) * 2.1; [mx, mz, myaw] = pathA.at(s); me.place(mx, mz, myaw, 0); me.stride(s * 1.3, sstep(A0, A0 + 0.3, T) * (1 - sstep(A1 - 0.3, A1, T))); }
+    if (T < A0) { [mx, mz, myaw] = mPos(T); me.place(mx, mz, T < 167.4 ? noProfile(myaw, mx, mz, cam) : myaw, 0); if (T < 167.1) me.stride((T - 165.64) * 1.6 * 1.3, 1 - sstep(166.8, 167.1, T), { arms: [0.2, 0.2] }); else me.pose(mPose(T)); }
+    else if (T < A1) { const s = (T - A0) * 2.1; [mx, mz, myaw] = pathA.at(s); me.place(mx, mz, noProfile(myaw, mx, mz, cam), 0); me.stride(s * 1.3, sstep(A0, A0 + 0.3, T) * (1 - sstep(A1 - 0.3, A1, T))); }
     else if (T < B0) { [mx, mz] = pathA.at(pathA.total); const ty = sstep(A1, A1 + 0.5, T) * (1 - sstep(191.2, B0, T)); myaw = lerp(pathA.at(pathA.total)[2], SUNYAW, ty); me.place(mx, mz, myaw, 0); me.pose(sunPose(T)); }
-    else if (T < B1) { const s = (T - B0) * 1.5; [mx, mz, myaw] = pathB.at(s); me.place(mx, mz, myaw, 0); me.stride(8 + s * 1.3, sstep(B0, B0 + 0.3, T) * (1 - sstep(B1 - 0.3, B1, T))); }
+    else if (T < B1) { const s = (T - B0) * 1.5; [mx, mz, myaw] = pathB.at(s); me.place(mx, mz, noProfile(myaw, mx, mz, cam), 0); me.stride(8 + s * 1.3, sstep(B0, B0 + 0.3, T) * (1 - sstep(B1 - 0.3, B1, T))); }
     else if (T < C0) {   // the balloon: he watches the girl, the balloon slips, he jumps and catches it, steps over and gives it back
       const step = sstep(202.8, 203.4, T) * (1 - sstep(203.9, 204.4, T)); mx = lerp(18.4, 19.0, sstep(202.8, 203.4, T)); mz = lerp(5.0, 5.4, sstep(202.8, 203.4, T));
       myaw = lerp(pathB.at(pathB.total)[2], 0.5, sstep(B1, B1 + 0.5, T)); me.place(mx, mz, myaw, 0);
       const up = T > 201.6 && T < 203.6;
       me.pose(POSE({ arms: [0.3, up ? 2.7 : 0.4], spread: [0, 0.15], head: [T > 200.6 && T < 202.4 ? -0.45 : 0.05, 0.25], legs: step > 0 ? [0.3 * Math.sin(step * PI), -0.2 * Math.sin(step * PI)] : [0, 0], y: T > 201.9 && T < 202.5 ? Math.sin((T - 201.9) / 0.6 * PI) * 0.35 : 0 }));
     }
-    else { const s = (T - C0) * 1.4; [mx, mz, myaw] = pathC.at(s); me.place(mx, mz, myaw, 0); me.stride(20 + s * 1.3, sstep(C0, C0 + 0.4, T) * (1 - sstep(214.6, 215.2, T))); }
+    else { const s = (T - C0) * 1.4; [mx, mz, myaw] = pathC.at(s); me.place(mx, mz, noProfile(myaw, mx, mz, cam), 0); me.stride(20 + s * 1.3, sstep(C0, C0 + 0.4, T) * (1 - sstep(214.6, 215.2, T))); }
     her.place(0.6, 2.15, 0, 0); her.pose(herPose(T));
     // the girl and her balloon
     child.place(CHILD[0], CHILD[1], -0.5);
@@ -236,7 +244,7 @@ export default async function dawn(ctx) {
     { t0: 180.8, t1: 185.0, a: { tgt: [0.1, 1.0, 2.1], az: -6, pitch: 10, dist: 5.2 }, b: { tgt: [0.3, 1.2, 1.2], az: 30, pitch: 7, dist: 4.8 }, ease: 'inout', focus: (T) => (T < 182.4 ? [FLOWER[0], 0.6, FLOWER[1]] : [lt.hollow[0], lt.hollow[1], 0.6]), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     // 32 the flower on his chest; down the path; he stops and faces the sun as it comes up, breathes in, goes on to the town
     { t0: 185.0, t1: 189.6, path: (e) => ({ tgt: [me.x + 1.2, 1.4, me.z], az: lerp(20, 42, e), pitch: lerp(8, 11, e), dist: lerp(5.4, 9, e) }), ease: 'inout', focus: meAt(1.3), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
-    { t0: 189.6, t1: 194.0, path: (e) => ({ tgt: [lerp(me.x + 2, me.x + 9, e), lerp(2.2, 5.2, e), lerp(me.z - 2, me.z - 10, e)], az: sunAz, pitch: lerp(5, 3, e), dist: lerp(7, 15, e) }), ease: 'inout', focus: meAt(1.4), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
+    { t0: 189.6, t1: 194.0, path: (e) => ({ tgt: [me.x + 0.66 * 8, lerp(2.4, 4.4, e), me.z - 0.75 * 8], az: sunAz, pitch: lerp(-2, 2, e), dist: lerp(13, 16, e) }), ease: 'inout', focus: meAt(1.4), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
     // 33 the town waking up (the sign, the bicycle, the dog, the laundry, smoke and birds); he arrives
     { t0: 194.0, t1: 198.6, a: { tgt: [26, 2.2, 1.5], az: 12, pitch: 15, dist: 20 }, b: { tgt: [22, 2.0, 3], az: 18, pitch: 13, dist: 15 }, ease: 'inout', focus: (T, e) => [lerp(24, me.x, e), 1.4, lerp(0, me.z, e)], lens: { focusBand: 0.55, ramp: 0.4, maxBlur: 10 } },
     // the girl's balloon; his first smile

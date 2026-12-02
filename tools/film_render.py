@@ -53,6 +53,7 @@ def render(a):
         spec = ';'.join(','.join(f"{p['inst']}:{p['f0']}-{p['f1']}" for p in q) for q in qs)
         cmd = [sys.executable, os.path.join(ROOT, 'tools', 'render.py'), '--queue', spec, '--out', os.path.join(a.segdir, 'seg'), '--crf', str(a.crf), '--gl', a.gl]
         if a.query: cmd += ['--query', a.query]
+        if a.flags: cmd += ['--flags', a.flags]
         log = open(os.path.join(segdir, f'proc{pi}.log'), 'w')
         print(f'proc{pi}: {spec}', flush=True)
         procs.append((subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT), log))
@@ -111,7 +112,7 @@ if __name__ == '__main__':
     r = sp.add_parser('render'); r.add_argument('--procs', type=int, default=2); r.add_argument('--tabs', type=int, default=2)
     r.add_argument('--only', default=''); r.add_argument('--limit', type=int, default=0); r.add_argument('--piece', type=int, default=0)
     r.add_argument('--segdir', default='out/film/segs'); r.add_argument('--crf', type=int, default=16); r.add_argument('--gl', default='vulkan')
-    r.add_argument('--query', default=''); r.add_argument('--keep', action='store_true')
+    r.add_argument('--query', default=''); r.add_argument('--keep', action='store_true'); r.add_argument('--flags', default='')
     s = sp.add_parser('assemble'); s.add_argument('--segdir', default='out/film/segs'); s.add_argument('--out', default='out/film')
     s.add_argument('--ass', default=''); s.add_argument('--fonts', default=''); s.add_argument('--crf', type=int, default=17); s.add_argument('--preset', default='medium')
     a = ap.parse_args()
