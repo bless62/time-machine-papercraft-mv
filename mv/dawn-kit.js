@@ -151,6 +151,7 @@ export function folkActor(H, look, { x = 0, z = 0, yaw = 0, scale = 0.75, seed =
     pose: (o = {}) => { const k = clamp01((h.p - 0.35) / 0.55); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k) }); },
     stride: (w, gait, o) => doll.userData.stride(w, gait * clamp01((h.p - 0.35) / 0.55), o),
   };
+  h.actor = a;   // mv/solid.js: this hinge is a puppet
   a.place(x, z, yaw);
   return a;
 }

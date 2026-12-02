@@ -40,7 +40,10 @@ SCAN = r"""async (a) => {
         for (const hh of hits) {
           const o = hh.object, t = top(o); tb.setFromObject(t);
           const other = owner.get(o);
-          res.push({ doll: d.userData.kind || 'doll', part: m.name || (m.parent && m.parent.name) || 'card', what: other ? 'puppet ' + (other.userData.kind || '') : (o.name || t.name || 'piece'),
+          let nm = ''; for (let q = o; q && q !== scene && !nm; q = q.parent) nm = q.name || (q.userData && q.userData.name) || '';
+          const mb = new THREE.Box3().setFromObject(o), mc = mb.getCenter(new THREE.Vector3());
+          res.push({ doll: d.userData.kind || 'doll', part: m.name || (m.parent && m.parent.name) || 'card', what: other ? 'puppet ' + (other.userData.kind || '') : (nm || t.name || 'piece'),
+            mesh: [+mc.x.toFixed(1), +mc.y.toFixed(1), +mc.z.toFixed(1), +(mb.max.x - mb.min.x).toFixed(1), +(mb.max.y - mb.min.y).toFixed(1), +(mb.max.z - mb.min.z).toFixed(1)],
             at: [+hh.point.x.toFixed(2), +hh.point.y.toFixed(2), +hh.point.z.toFixed(2)], piece: [+((tb.min.x + tb.max.x) / 2).toFixed(1), +((tb.min.z + tb.max.z) / 2).toFixed(1), +(tb.max.x - tb.min.x).toFixed(1), +(tb.max.y - tb.min.y).toFixed(1)] });
         }
       }
@@ -82,7 +85,7 @@ async def main():
             ft = round(F0 / fps + r['T'], 2)
             for h in r['res']:
                 k = (h['doll'], h['part'], h['what'], tuple(h['piece']))
-                c = contacts.setdefault(k, {'t0': ft, 't1': ft, 'n': 0, 'at': h['at']}); c['t1'] = ft; c['n'] += 1
+                c = contacts.setdefault(k, {'t0': ft, 't1': ft, 'n': 0, 'at': h['at'], 'mesh': h.get('mesh')}); c['t1'] = ft; c['n'] += 1
             for o in r['occ']:
                 k = tuple(o['piece']); c = occl.setdefault(k, {'t0': ft, 't1': ft, 'area': 0}); c['t1'] = ft; c['area'] = max(c['area'], o['area'])
             T += a.step
@@ -90,7 +93,7 @@ async def main():
     srv.shutdown()
     print(f'== {a.inst}: {T0:.2f}-{T1:.2f}s, step {a.step}s')
     for (doll, part, what, piece), c in sorted(contacts.items(), key=lambda kv: kv[1]['t0']):
-        print(f"CLIP {c['t0']:7.2f}-{c['t1']:7.2f}s x{c['n']:<3} {doll}/{part} through {what} piece@(x {piece[0]}, z {piece[1]}, w {piece[2]}, h {piece[3]}) first at {c['at']}")
+        print(f"CLIP {c['t0']:7.2f}-{c['t1']:7.2f}s x{c['n']:<3} {doll}/{part} through {what} piece@(x {piece[0]}, z {piece[1]}, w {piece[2]}, h {piece[3]}) first at {c['at']} card@{c['mesh']}")
     for piece, c in sorted(occl.items(), key=lambda kv: kv[1]['t0']):
         print(f"BLOCK {c['t0']:7.2f}-{c['t1']:7.2f}s piece@(x {piece[0]}, z {piece[1]}, w {piece[2]}, h {piece[3]}) covers up to {c['area'] * 100:.0f}% of the frame")
 

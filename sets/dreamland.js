@@ -22,6 +22,7 @@ import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { D, card, withGlow, rect, seg, starAt, plainP, wallpaperP, boardsP, put, lay, photoArt, tableLampArt, nightWindowArt, shelfArt } from '../mv/kit.js';
 import { F as FURN } from '../mv/town.js';
 import { pencilFade, edgeCurl, rainSheet, quiltCanvas } from '../mv/dreamland-kit.js';
+import { solidWorld } from '../mv/solid.js';
 
 const PI = Math.PI;
 const EASE_OUT = (u) => 1 - (1 - u) ** 3;
@@ -187,7 +188,8 @@ export default async function dreamland(ctx) {
       const p = lying ? footPos : seatPos; me.place(p.x, p.z, byaw, p.y - 0.02); me.pose(mPose(T)); }
     else { const jumpU = clamp01((T - 134.4) / 0.6); bed.group.updateMatrixWorld(true); BU.seat.getWorldPosition(seatPos);
       const runTo = [HER[0] - 0.9, HER[1] + 0.3], runU = sstep(135.0, 136.9, T);
-      const x = lerp(lerp(seatPos.x, seatPos.x + 1.0, jumpU), runTo[0], runU), z = lerp(lerp(seatPos.z, seatPos.z + 0.8, jumpU), runTo[1], runU), y = T < 135 ? lerp(seatPos.y, 0, jumpU) + Math.sin(jumpU * PI) * 0.6 : 0;
+      const rx = Math.cos(byaw), rz = -Math.sin(byaw), side = rx * (HER[0] - seatPos.x) + rz * (HER[1] - seatPos.z) >= 0 ? 1 : -1, land = [seatPos.x + rx * side * 1.45, seatPos.z + rz * side * 1.45];
+      const x = lerp(lerp(seatPos.x, land[0], jumpU), runTo[0], runU), z = lerp(lerp(seatPos.z, land[1], jumpU), runTo[1], runU), y = T < 135 ? lerp(seatPos.y, 0, jumpU) + Math.sin(jumpU * PI) * 0.7 : 0;
       const spin = T > 138.4 ? (T - 138.4) * 1.6 * (1 - sstep(140.2, 141.0, T)) + sstep(140.2, 141.0, T) * 1.6 * 1.8 : 0, cx = HER[0] - 0.45, cz = HER[1] + 0.15;
       const sx = cx + (x - cx) * Math.cos(spin) - (z - cz) * Math.sin(spin), sz = cz + (x - cx) * Math.sin(spin) + (z - cz) * Math.cos(spin);
       me.place(sx, sz, 0.9 + spin, y); if (T > 135.0 && T < 136.9) me.stride((T - 135) * 3.4, sstep(135.0, 135.2, T) * (1 - sstep(136.7, 136.9, T))); else me.pose(mPose(T));
@@ -213,6 +215,7 @@ export default async function dreamland(ctx) {
   ], { fov: 42 }));
 
   sketchReveal(H, F, sheet, { unAt: (x, z) => 139.0 + Math.max(0, 48 - Math.hypot(x - 63.7, z + 9.4)) * 0.05, at: frontAt({ origin: [0, -2], t0: 121.5, speed: 9, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h, her.h], ignore: [roomH, bed, ...(BU.parts || []), ...far] });
+  solidWorld(H, F);
   window.__dbg = { me, her, bed };
   H.start();
 }

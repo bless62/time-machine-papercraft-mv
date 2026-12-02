@@ -21,6 +21,7 @@ import { actor, pathOf } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { building } from '../mv/town.js';
 import { card, photoArt } from '../mv/kit.js';
+import { solidWorld } from '../mv/solid.js';
 import { FOLK, folkActor, handAt, pencilize, faceKit, loneTree, flowerArt, dewTuftArt, balloonArt, strand, makeDog, makeBike, lineArt, garmentArt, openSign, breadStandArt, coverArt } from '../mv/dawn-kit.js';
 
 const PI = Math.PI;
@@ -117,7 +118,7 @@ export default async function dawn(ctx) {
   const photo = holdIn(armR, photoArt({ w: 0.3, h: 0.36 }), 260); photo.position.set(0, -0.96, 0.12); photo.rotation.x = -0.3;
   const flowerR = holdIn(armR, flowerArt(0.5), 220), flowerL = holdIn(armL, flowerArt(0.5), 220);
   const chestFlower = card(H, flowerArt(0.45), { ppu: 220 }); chestFlower.position.set(-0.18, 1.3, 0.07); chestFlower.visible = false; me.doll.userData.body.add(chestFlower);
-  const her = actor(H, 'you', { x: 0.6, z: 2.15, yaw: 0 }); pencilize(her.doll);
+  const her = actor(H, 'you', { x: 0.6, z: 2.15, yaw: 0 }); const herInk = pencilize(her.doll);
   const baker = folkActor(H, FOLK.baker, { x: BAKERY[0] + 0.3, z: BAKERY[1] + 2.4, yaw: 0.2, seed: 910 });
   const paperboy = folkActor(H, FOLK.paperboy, { x: 48, z: 3.4, yaw: 0, seed: 920 });
   const bike = makeBike(H, { col: '#3d8fb8' }); H.scene.add(bike.group);
@@ -166,12 +167,10 @@ export default async function dawn(ctx) {
   const SUNYAW = Math.atan2(SUN[0] - 7.5, SUN[1] - 4.9);
   const sunPose = track([[A1, POSE({ arms: [0.2, 0.2] })], [190.3, POSE({ arms: [0.2, 0.2], head: [-0.1, 0] })], [190.9, POSE({ arms: [0.6, 0.6], spread: [0.45, 0.45], lean: -0.12, head: [-0.35, 0] })], [191.3, POSE({ arms: [0.2, 0.2] })]]);
 
-  at(F.FROM, () => { far.forEach((h) => h.reset(1)); daySky.reset(0); me.h.reset(1); her.h.reset(0); her.h.group.visible = false; flower.reset(0); flower.group.visible = false; folk.forEach((a) => a.h.reset(1));
+  at(F.FROM, () => { far.forEach((h) => h.reset(1)); daySky.reset(0); me.h.reset(1); her.h.reset(1); her.h.group.visible = false; flower.reset(0); flower.group.visible = false; folk.forEach((a) => a.h.reset(1));
     for (const m of [photo, flowerR, flowerL, chestFlower, photoInHollow]) m.visible = false; coverPiv.visible = false; });
   at(168.9, () => { photo.visible = true; }); at(170.9, () => { photo.visible = false; });
-  at(170.9, () => { her.h.group.visible = true; H.fold(her.h, true); });
-  at(179.6, () => H.fold(her.h, false));
-  at(180.4, () => { her.h.group.visible = false; flower.group.visible = true; H.fold(flower, true); });
+  at(180.4, () => { flower.group.visible = true; H.fold(flower, true); });
   at(181.0, () => { flower.group.visible = false; flowerR.visible = true; });
   at(182.2, () => { flowerR.visible = false; flowerL.visible = true; });
   at(183.0, () => { photo.visible = true; }); at(184.4, () => { photo.visible = false; photoInHollow.visible = true; });
@@ -215,7 +214,7 @@ export default async function dawn(ctx) {
       me.pose(POSE({ arms: [0.3, up ? 2.7 : 0.4], spread: [0, 0.15], head: [T > 200.6 && T < 202.4 ? -0.45 : 0.05, 0.25], legs: step > 0 ? [0.3 * Math.sin(step * PI), -0.2 * Math.sin(step * PI)] : [0, 0], y: T > 201.9 && T < 202.5 ? Math.sin((T - 201.9) / 0.6 * PI) * 0.35 : 0 }));
     }
     else { const s = (T - C0) * 1.4; [mx, mz, myaw] = pathC.at(s); me.place(mx, mz, noProfile(myaw, mx, mz, cam), 0); me.stride(20 + s * 1.3, sstep(C0, C0 + 0.4, T) * (1 - sstep(214.6, 215.2, T))); }
-    her.place(0.6, 2.15, 0, 0); her.pose(herPose(T));
+    her.place(0.6, 2.15, 0, 0); her.pose(herPose(T)); her.h.group.visible = T > 170.9 && T < 180.4; herInk.setOpacity(sstep(170.9, 171.8, T) * (1 - sstep(179.5, 180.35, T)));
     // the girl and her balloon
     child.place(CHILD[0], CHILD[1], -0.5);
     child.pose(POSE({ arms: [0.3, T > 200.6 && T < 203.6 ? 2.4 : 1.3], spread: [0, 0.2], head: [T > 200.6 && T < 203.6 ? -0.45 : 0, 0.15], y: T > 204.0 && T < 205.0 ? Math.abs(Math.sin((T - 204.0) * 6.3)) * 0.15 : 0 }));
@@ -257,6 +256,8 @@ export default async function dawn(ctx) {
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [-3, 4], t0: 165.8, speed: 7.0, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h, ...folk.map((a) => a.h)], ignore: [her.h, flower, ...far],
     unAt: (x, z) => 214.6 + Math.max(0, 75 - Math.hypot(x - 20, z)) * 0.035 });
+  paperboy.h.solid = false;
+  solidWorld(H, F);
   window.__dbg = { me, her, child };
   H.start();
 }

@@ -18,6 +18,7 @@ import { prismFold } from 'papercraft/lib/paperkit-3d.js';
 import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, printText, circlePts, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
 import { actor } from '../mv/doll.js';
+import { solidWorld } from '../mv/solid.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { building, gable } from '../mv/town.js';
 import { D, card, withGlow, rect, seg, plainP, boardsP, facadeP, put, bird } from '../mv/kit.js';
@@ -271,6 +272,7 @@ export default async function station(ctx) {
 
   // ---- 8. the page stands up from the photo: colour and pop-up from her outward ------------------------------------------
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [2, 2], t0: 47.5, speed: 7.5, R: 8, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [conductor, ...far] });
+  solidWorld(H, F);
   H.start();
 }
 /** the conductor: navy uniform with brass buttons, a peaked cap, a moustache (nothing like him) */

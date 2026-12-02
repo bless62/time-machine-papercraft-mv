@@ -19,6 +19,7 @@ import * as K from '../mv/props.js';
 import { memoryPhoto } from '../mv/memories.js';
 import { actor } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
+import { solidWorld } from '../mv/solid.js';
 import { building, F as FURN } from '../mv/town.js';
 import { D, card, withGlow, rect, seg, starAt, plainP, wallpaperP, boardsP, facadeP, roomBox, put, lay, tableLampArt } from '../mv/kit.js';
 
@@ -126,24 +127,25 @@ export default async function sleepless(ctx) {
   // ---- 4. the timeline --------------------------------------------------------------------------------------------------------
   const { at, each } = F, cam = H.camera.position;
   const R = (x, z) => { const c = Math.cos(0.15), s = Math.sin(0.15); return [ROOM[0] + x * c + z * s, ROOM[1] - x * s + z * c]; };   // room-local to world
-  const deskAt = R(-2.0, -0.9), winAt = R(1.2, -1.6), seatAt = R(1.2, -1.9);
+  const deskAt = R(-1.6, -1.0), winAt = R(1.2, -1.6), seatAt = R(1.2, -1.9), Rp = (x, z, yaw, y = 0) => [...R(x, z), yaw, y];
   const mPos = track([
-    [141.3, [R(-0.9, 1.3)[0], R(-0.9, 1.3)[1], 0.15, 0.42]], [142.9, [R(-0.9, 1.3)[0], R(-0.9, 1.3)[1], 0.15, 0.42]],     // sitting up in bed
-    [143.4, [R(-0.2, 1.4)[0], R(-0.2, 1.4)[1], 0.6, 0]], [143.9, [deskAt[0], deskAt[1], PI + 0.3, 0]], [145.0, [deskAt[0], deskAt[1], 0.3, 0]],   // to the desk, coffee
-    [145.8, [R(0.8, 1.2)[0], R(0.8, 1.2)[1], 1.2, 0]], [146.4, [R(-0.6, 1.0)[0], R(-0.6, 1.0)[1], -1.4, 0]], [146.9, [R(0.2, 0.6)[0], R(0.2, 0.6)[1], 0.2, 0]],   // pacing
-    [147.3, [R(0.2, 0.6)[0], R(0.2, 0.6)[1], 0.2, 0]], [147.8, [R(0.2, 0.4)[0], R(0.2, 0.4)[1], PI + 0.25, 0]], [149.0, [R(0.2, 0.4)[0], R(0.2, 0.4)[1], PI + 0.25, 0]],   // turns to her in the window
-    [149.4, [R(0.2, 0.6)[0], R(0.2, 0.6)[1], 0.15, 0]], [150.0, [R(0.2, 0.6)[0], R(0.2, 0.6)[1], 0.1, 0]], [150.6, [winAt[0], winAt[1], PI + 0.15, 0]], [151.0, [winAt[0], winAt[1], PI + 0.15, 0]], [151.3, [seatAt[0], seatAt[1], 0.15, 0]],   // the curtains
+    [141.3, Rp(-0.9, 1.3, 0.15, 0.7)], [142.9, Rp(-0.9, 1.3, 0.15, 0.7)], [143.15, Rp(-1.4, 1.3, 0.15, 0.7)],     // sitting up in bed; shuffles to its edge
+    [143.45, Rp(-2.15, 1.25, -1.2)], [143.95, Rp(-2.15, 0.0, PI + 0.3)], [144.4, Rp(-1.6, -1.0, PI + 0.3)], [145.3, Rp(-1.6, -1.0, 0.3)],   // steps down; round the bed's head to the desk, coffee
+    [146.1, Rp(0.45, -0.25, 1.6)], [146.6, Rp(0.9, 0.5, 0.2)], [147.3, Rp(0.9, 0.5, 0.2)],   // away from the desk, stops in the middle of the room
+    [147.8, Rp(0.9, 0.35, PI + 0.25)], [149.0, Rp(0.9, 0.35, PI + 0.25)],   // turns to her in the window
+    [149.4, Rp(0.9, 0.5, 0.15)], [150.0, Rp(0.9, 0.5, 0.1)], [150.6, [winAt[0], winAt[1], PI + 0.15, 0]], [151.0, [winAt[0], winAt[1], PI + 0.15, 0]], [151.3, [seatAt[0], seatAt[1], 0.15, 0]],   // the curtains
     [151.8, [seatAt[0], seatAt[1], 0.15, 0]], [153.4, [WS[0] - 1.2, WS[1] + 2.6, 1.2, 0]], [154.0, [WS[0] - 0.6, WS[1] + 1.2, PI - 0.3, 0]],             // out to the workshop
     [155.0, [M0[0] + 2.0, M0[1] + 2.0, PI, 0]], [155.6, [M0[0] + 2.0, M0[1] + 1.7, PI, 2.2]], [156.0, [M0[0] + 2.0, M0[1] + 1.7, PI, 2.2]], [156.4, [M0[0] + 2.0, M0[1] + 2.0, PI, 0]],   // up the ladder with a gear
     [156.8, [M0[0] + 1.0, M0[1] + 4.4, 0.4, 0]], [157.6, [M0[0] + 0.6, M0[1] + 5.0, 0.3, 0]], [162.4, [M0[0] + 0.6, M0[1] + 5.0, 0.3, 0]],
     [163.0, [M0[0] + 0.9, M0[1] + 4.6, -0.7, 0]], [167.64, [M0[0] + 10.5, M0[1] - 9.5, 2.4, 0]],
   ], 'inout');
-  const WALKS = [[142.9, 143.9], [145.0, 146.9], [150.0, 150.6], [151.8, 155.0], [156.4, 157.6], [163.0, 167.64]];
+  const WALKS = [[143.45, 144.4, 2.6], [145.3, 146.6, 2.4], [150.0, 150.6, 1.8], [151.8, 155.0, 1.8], [156.4, 157.6, 1.8], [163.0, 167.64, 1.8]];
   const mPose = track([
     [141.3, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.0, 0.95], arms: [1.3, 2.0], spread: [0.1, -0.35], lean: -0.1, head: [-0.2, 0] })],   // still holding on to her hand
     [142.5, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.0, 0.95], arms: [0.9, 1.6], spread: [0.2, 0.2], lean: -0.25, head: [-0.3, 0], y: 0.05 })], [142.9, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.0, 0.95], arms: [0.5, 0.6], lean: 0.2, head: [0.3, 0] })],
-    [143.9, POSE({ arms: [0.3, 0.3] })], [144.2, POSE({ arms: [0.3, 1.7], spread: [0, -0.4], head: [-0.4, 0] })], [144.6, POSE({ arms: [0.3, 1.8], spread: [0, -0.4], head: [-0.45, 0] })],   // drinks
-    [144.8, POSE({ arms: [1.8, 1.8], spread: [-0.5, -0.5], head: [0.1, 0] })], [145.0, POSE({ arms: [0.3, 0.3] })],       // slaps his cheeks
+    [143.15, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.0, 0.95], arms: [0.5, 0.5], lean: 0.2, head: [0.2, 0] })], [143.45, POSE({ arms: [0.3, 0.3] })],   // steps down
+    [144.4, POSE({ arms: [0.3, 0.3] })], [144.65, POSE({ arms: [0.3, 1.7], spread: [0, -0.4], head: [-0.4, 0] })], [144.95, POSE({ arms: [0.3, 1.8], spread: [0, -0.4], head: [-0.45, 0] })],   // drinks
+    [145.1, POSE({ arms: [1.8, 1.8], spread: [-0.5, -0.5], head: [0.1, 0] })], [145.3, POSE({ arms: [0.3, 0.3] })],       // slaps his cheeks
     [146.9, POSE({ arms: [0.3, 0.3] })], [147.3, POSE({ arms: [0.3, 0.3], head: [-0.15, 0.5] })], [147.8, POSE({ arms: [0.3, 0.3], head: [-0.2, 0] })],   // notices her, turns to the window
     [148.3, POSE({ arms: [0.5, 1.2], spread: [0, 0.45], head: [-0.2, 0] })], [148.7, POSE({ arms: [0.5, 1.2], spread: [0, 0.5], head: [-0.15, 0] })], [149.0, POSE({ arms: [0.3, 0.3], head: [0.3, 0] })],   // reaches toward her; lowers his hand
     [149.5, POSE({ arms: [2.4, 2.4], spread: [-0.5, -0.5], head: [0.35, 0] })], [149.9, POSE({ arms: [2.4, 2.4], spread: [-0.5, -0.5], head: [0.4, 0] })],   // turns away, hands over his eyes
@@ -170,7 +172,7 @@ export default async function sleepless(ctx) {
     H.lampLights.forEach((Lt, i) => { Lt.intensity = (i === 0 ? 3.6 * (1 - sstep(152, 153.5, T)) : 3.6 * (1 - sstep(161, 164, T))); });
     // the coffee cups appear as he drinks; the quilt reaches out for him
     cups.forEach((p, i) => { p.visible = T > 143.95 + i * 0.22; });
-    if (BU.blanketPiv) BU.blanketPiv.rotation.x = -PI / 2 + (T > 143 && T < 151 ? Math.max(0, Math.sin((T - 143) * 2.2)) * 0.9 : 0);
+    if (BU.blanketPiv) BU.blanketPiv.rotation.x = -PI / 2 + (T > 143.6 && T < 145.6 ? Math.max(0, Math.sin((T - 143.6) * 2.2)) * 0.9 : 0);
     // her silhouette in the window: rises on the sill, waves, lowers her hand when he reaches out, waves again; gone behind the curtains
     { const up = sstep(146.9, 147.5, T), shut = T > 151.05; ghost.visible = T > 146.85 && !shut;
       ghost.scale.y = Math.max(0.02, up + Math.sin(clamp01((T - 146.9) / 0.6) * PI) * 0.08);
@@ -181,9 +183,9 @@ export default async function sleepless(ctx) {
     // the machine's pieces turn while they stand, sway before they fall
     parts.forEach((h, i) => { h.group.rotation.z = Math.sin(T * 30 + i * 1.7) * 0.04 * sstep(156.3, 156.6, T) * (1 - sstep(157.2, 157.6, T)); });
     // him
-    const [x, z, yaw, y] = mPos(T); const inBed = T < 142.95; me.place(x, z, yaw, inBed ? 0.7 : y);
+    const [x, z, yaw, y] = mPos(T); me.place(x, z, yaw, y);
     const w = WALKS.find(([a, b]) => T > a && T < b), p = mPose(T);
-    if (w) me.stride((T - w[0]) * 1.8, sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.25, w[1], T)), w[0] === 156.4 ? { arms: [2.4, 2.4], spread: [-0.4, -0.4] } : {});
+    if (w) me.stride((T - w[0]) * w[2], sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.25, w[1], T)), w[0] === 156.4 ? { arms: [2.4, 2.4], spread: [-0.4, -0.4] } : {});
     else me.pose({ ...p, y: (p.y || 0) + Math.sin(T * (T < 143 ? 6 : 2.2)) * (T < 143 ? 0.03 : 0.012) });
   });
 
@@ -204,6 +206,8 @@ export default async function sleepless(ctx) {
   ], { fov: 42 }));
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [ROOM[0] + 4, 2], t0: 151.6, speed: 7.5, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h], ignore: [roomH, bed, ...(BU.parts || []), ...parts, ladder, ...far] });
+  ladder.collide = false;
+  solidWorld(H, F);
   window.__dbg = { me };
   H.start();
 }

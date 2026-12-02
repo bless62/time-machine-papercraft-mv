@@ -19,6 +19,7 @@ import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clam
 import * as K from '../mv/props.js';
 import { memoryPhoto } from '../mv/memories.js';
 import { actor } from '../mv/doll.js';
+import { solidWorld } from '../mv/solid.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { D, card, withGlow, rect, seg, starAt, plainP, boardsP, put, cardboardBox, goldify } from '../mv/kit.js';
 
@@ -73,8 +74,10 @@ export default async function album(ctx) {
   });
   // the last photo: a standing frame he steps through into the park (its picture is the park behind it)
   const frameG = new THREE.Group();
-  frameG.add(card(H, [rect(4.6, 5.4, -2.3, 0), plainP('#fbf6ea')], { holes: [rect(3.9, 4.0, -1.95, 1.0)], ppu: 50 }));
-  const frame = popup(null, null, { node: frameG, height: 5.5, x: FRAME[0], z: FRAME[1], yaw: -PI / 2 + 0.25, level: true }); frame.group.position.y = PY;
+  frameG.add(card(H, [[[-2.3, 0], [-1.95, 0], [-1.95, 4.0], [1.95, 4.0], [1.95, 0], [2.3, 0], [2.3, 4.4], [-2.3, 4.4]], plainP('#fbf6ea')], { ppu: 50 }));
+  const frame = popup(null, null, { node: frameG, height: 4.5, x: FRAME[0], z: FRAME[1], yaw: -PI / 2 + 0.25, level: true }); frame.group.position.y = PY;
+  const frameTab = new THREE.Group(); frameTab.position.set(FRAME[0], PY + 0.006, FRAME[1]); frameTab.rotation.y = -PI / 2 + 0.25; H.scene.add(frameTab);
+  { const t = card(H, [rect(4.6, 1.0, -2.3, -1.0), plainP('#fbf6ea')], { ppu: 50, t: 0.012 }); t.rotation.x = -PI / 2; frameTab.add(t); }
   // the box he packs them into, and his roll of tape
   const box = cardboardBox(H, { w: 1.1, d: 0.8, h: 0.6, label: 'CS' }); box.group.position.set(-1.6, PY, 6.2); box.group.rotation.y = 0.3; H.scene.add(box.group);
   const tape = card(H, [rect(0.25, 1.25, -0.125, -0.62), plainP('#c9a86a')], { ppu: 120 }); tape.rotation.x = -PI / 2; tape.visible = false; box.group.add(tape); tape.position.y = 0.62;
@@ -87,7 +90,7 @@ export default async function album(ctx) {
   blanketCard.rotation.x = -PI / 2; blanketCard.position.set(TREE[0] - 0.5, 0.04, TREE[1] + 1.8); H.scene.add(blanketCard);
   const basket = put(H, H.scene, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#b07a58'); D.poly(g, [[-0.45, 0], [0.45, 0], [0.55, 0.5], [-0.55, 0.5]]); g.strokeStyle = '#8a5a40'; g.fillStyle = ink('#8a5a40'); seg(g, [-0.4, 0.5], [0, 0.95], 0.07); seg(g, [0, 0.95], [0.4, 0.5], 0.07);
     g.fillStyle = ink('#e0766a', 'print'); D.ell(g, -0.2, 0.55, 0.12, 0.1); g.fillStyle = ink('#f6d36a', 'print'); D.ell(g, 0.15, 0.55, 0.14, 0.08); }, { w: 1.2, h: 1.0, name: 'basket' }), { x: TREE[0] + 0.7, z: TREE[1] + 1.2, ry: -0.3 });
-  for (const [x, z, s, c] of [[21, -14, 1.1, 0], [33, 0, 1.0, 1], [36, -6, 1.2, 2], [19, 4, 0.9, 3], [47, -6, 1.1, 1], [30, -22, 1.0, 0], [48, -26, 1.2, 2], [24, -28, 1.0, 3], [52, -14, 0.9, 0], [16, -20, 1.0, 1]]) ginkgo(x, z, s, c);
+  for (const [x, z, s, c] of [[21, -14, 1.1, 0], [28, -17, 1.0, 1], [38, -29, 1.2, 2], [17, -9, 0.9, 3], [56, -8, 1.1, 1], [30, -22, 1.0, 0], [48, -26, 1.2, 2], [24, -28, 1.0, 3], [52, -14, 0.9, 0], [16, -20, 1.0, 1]]) ginkgo(x, z, s, c);
   for (let k = 0; k < 4; k++) popup(...K.hillArt(rnd, { w: 26 - k * 4, h: 6 - k * 1.3, col: ['#c9a24a', '#d4ae58', '#dfba66', '#e8c87a'][k], crest: ['#e4c070', '#ecca7c', '#f2d68c', '#f6e0a0'][k], bumps: 1 }), { x: HILL[0] + 2 - k * 0.6, z: HILL[1] - 4 + k * 1.6, yaw: -0.3, res: 0.9 });
   const bench = popup(...K.benchArt({ wood: '#a46b4a', iron: '#3a3046' }), { x: HILL[0], z: HILL[1] + 1.0, yaw: -0.4, res: 1.4 });
   // a lamp post, a bin, two more benches, leaf piles, a squirrel
@@ -122,11 +125,11 @@ export default async function album(ctx) {
   // his path: up from the page edge, along the photos, through the frame, to the blanket, up the hill, back, the box, the arch
   const P = [
     [70.94, [-13.6, 7.0, 0.9]], [71.94, [-12.6, 6.4, 1.2]], [72.8, [-10.0, 5.0, 1.6]], [73.6, [-9.6, 4.6, 2.6]],        // up and over to the bookshop photo
-    [74.4, [-5.6, 0.2, 2.4]], [75.0, [-4.6, -0.5, 1.6]], [75.8, [1.4, 2.6, 1.3]], [76.2, [2.0, 3.6, 1.6]],             // the rainy eaves, the footbridge
-    [77.0, [10.5, -2.0, 1.75]], [77.6, [13.0, -2.6, 1.6]], [78.6, [TREE[0] - 3.4, TREE[1] + 2.5, 1.55]], [79.0, [TREE[0] - 2.4, TREE[1] + 2.4, 0.4]],   // through the frame, to the blanket
+    [74.0, [-7.4, 3.7, 2.0]], [74.4, [-5.6, 0.2, 2.4]], [75.0, [-4.6, -0.5, 1.6]], [75.8, [1.4, 2.6, 1.3]], [76.2, [2.0, 3.6, 1.6]],             // the rainy eaves, the footbridge
+    [76.45, [4.8, 3.45, 1.7]], [77.0, [10.5, -2.0, 1.75]], [77.6, [13.0, -2.6, 1.6]], [78.6, [TREE[0] - 3.4, TREE[1] + 2.5, 1.55]], [79.0, [TREE[0] - 2.4, TREE[1] + 2.4, 0.4]],   // through the frame, to the blanket
     [83.0, [TREE[0] - 2.4, TREE[1] + 2.4, 0.4]], [83.9, [TREE[0] - 1.0, TREE[1] + 1.6, 2.4]], [86.5, [HILL[0] - 1.8, HILL[1] + 3.2, 2.2]], [89.3, [HILL[0] - 1.8, HILL[1] + 3.2, 0.5]],  // up the hill
-    [91.4, [12.8, -2.4, -1.9]], [92.0, [7.5, 0.4, -1.8]], [92.6, [3.2, 2.2, -1.7]], [93.2, [-2.6, 0.2, -1.6]], [93.8, [-7.4, 3.0, -1.9]], [94.4, [-2.6, 5.4, 0.2]],   // back: the photos down, to the box
-    [95.0, [-2.4, 5.6, 0.25]], [96.94, [-13.6, 7.4, -0.6]],
+    [91.4, [12.8, -2.4, -1.9]], [92.0, [7.5, 3.9, -1.7]], [92.6, [3.2, 4.1, -1.6]], [93.2, [-3.6, -1.2, -2.2]], [93.8, [-8.6, 4.3, -1.9]], [94.4, [-2.9, 5.2, 0.9]],   // back: the photos down, to the box
+    [95.0, [-2.35, 5.7, 0.6]], [96.94, [-13.6, 7.4, -0.6]],
   ];
   const pos = track(P, 'inout');
   const WALKS = [[71.94, 73.6], [73.6, 76.2], [76.2, 78.6], [83.9, 86.5], [89.3, 94.4], [95.0, 96.94]];
@@ -140,15 +143,15 @@ export default async function album(ctx) {
     [82.4, POSE({ arms: [0.4, 1.6], spread: [0, 0.4], lean: 0.25, head: [-0.3, -0.6] })], [83.0, POSE({ arms: [0.4, 2.2], spread: [0, 0.2], lean: 0.35, head: [-0.35, -0.6] })],   // reaches for her hand
     [86.5, POSE({ arms: [0.4, 2.8], spread: [0, 0.1], head: [-0.6, 0], y: 0.25 })], [87.6, POSE({ arms: [2.4, 2.8], spread: [0.15, 0.1], head: [-0.6, 0.1], y: 0.05 })],   // jumps, reaches up
     [88.6, POSE({ arms: [1.8, 2.0], head: [-0.5, 0] })], [89.3, POSE({ arms: [0.2, 0.25], head: [0.35, 0] })],
-    [91.4, POSE({ arms: [0.2, 0.2] })], [92.0, POSE({ arms: [1.0, 1.1], lean: 0.45, head: [0.4, 0] })], [92.3, POSE({ arms: [0.3, 0.6] })],
-    [92.6, POSE({ arms: [1.0, 1.1], lean: 0.45, head: [0.4, 0] })], [92.9, POSE({ arms: [0.3, 0.6] })], [93.2, POSE({ arms: [1.0, 1.1], lean: 0.45, head: [0.4, 0] })],
+    [92.0, POSE({ arms: [0.2, 0.2] })], [92.6, POSE({ arms: [1.0, 1.1], lean: 0.45, head: [0.4, 0] })], [92.9, POSE({ arms: [0.3, 0.6] })],
+    [93.2, POSE({ arms: [1.0, 1.1], lean: 0.45, head: [0.4, 0] })], [93.5, POSE({ arms: [0.3, 0.6] })], [93.8, POSE({ arms: [1.0, 1.1], lean: 0.45, head: [0.4, 0] })],
     [94.4, POSE({ arms: [0.9, 0.9], spread: [-0.2, -0.2], lean: 0.5, head: [0.45, 0] })], [94.7, POSE({ arms: [1.2, 1.0], spread: [-0.1, 0.2], lean: 0.4, head: [0.45, 0.2] })],   // the tape across
-    [95.0, POSE({ arms: [1.1, 1.1], spread: [-0.25, -0.25], lean: 0.05, head: [0.1, 0] })],
+    [95.0, POSE({ arms: [0.85, 0.85], spread: [-0.05, -0.05], lean: 0.05, head: [0.1, 0] })],
   ]);
   const herPose = track([[77.4, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.3], head: [0, 0.3] })], [79.4, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 1.8], spread: [0.4, 0.3], head: [-0.4, 0.2] })],
     [81.2, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 1.2], head: [-0.4, 0] })], [82.2, POSE({ arms: [1.8, 1.4], spread: [0.5, 0.5], head: [-0.3, 0] })]]);
   // the photos stir when touched, lie down when he lays them down, then go into the box
-  const touch = [73.6, 74.9, 76.0], laydown = [93.2, 92.6, 92.0];
+  const touch = [73.6, 74.9, 76.0], laydown = [93.8, 93.2, 92.6];
   at(F.FROM, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); her.h.reset(1); frame.reset(0); photos.forEach((p) => p.h.reset(0)); box.open(0.0); tape.visible = false; });
   photos.forEach((p, i) => { at(71.95 + i * 0.6, () => H.fold(p.h, true)); at(laydown[i], () => H.fold(p.h, false)); });
   at(75.9, () => H.fold(frame, true));
@@ -157,7 +160,8 @@ export default async function album(ctx) {
   each((T, dt) => {
     life.setNight(0);
     // the photos' cut-outs stir when he touches them
-    photos.forEach((p, i) => { const u = clamp01((T - touch[i]) / 1.2); p.lay.rotation.z = Math.sin(u * PI * 3) * 0.18 * (1 - u); p.lay.position.y = LAYY[p.kind] + Math.sin(u * PI) * 0.15; p.h.group.visible = T < laydown[i] + 0.9; });
+    photos.forEach((p, i) => { const u = clamp01((T - touch[i]) / 1.2); p.lay.rotation.z = Math.sin(u * PI * 3) * 0.18 * (1 - u); p.lay.position.y = LAYY[p.kind] + Math.sin(u * PI) * 0.15; p.h.group.visible = T < laydown[i] + 0.6; });
+    frameTab.visible = (frame.p ?? 0) > 0.3;
     // the kite flies on its string until it snaps, then drifts away; she is lifted like a sheet and folds away
     const kx = TREE[0] + 4 + Math.sin(T * 0.7) * 1.2, ky = 9 + Math.sin(T * 1.1) * 0.6, kz = TREE[1] - 4;
     if (T < 81.0) kite.position.set(kx, ky, kz); else { const u = T - 81.0; kite.position.set(kx + u * 2.4, ky + u * 1.8, kz - u * 1.6); }
@@ -174,12 +178,12 @@ export default async function album(ctx) {
     // the box: flaps open while the photos go in, then closed and taped; he carries it out
     box.open(sstep(92.0, 92.5, T) * (1 - sstep(94.2, 94.6, T)));
     tape.visible = T > 94.55; tape.scale.y = clamp01((T - 94.55) / 0.35) || 0.001;
-    if (T > 95.0) { const p = new THREE.Vector3(); me.h.group.localToWorld(p.set(0, 1.05, 0.45)); box.group.position.copy(p); box.group.rotation.y = me.yaw; }
+    if (T > 95.0) { const p = new THREE.Vector3(); me.h.group.localToWorld(p.set(0, 0.95, 0.78)); box.group.position.copy(p); box.group.rotation.y = me.h.group.rotation.y; }
     // him
     const [x, z, yaw] = pos(T); const onBook = Math.abs(x) < BOOK.w / 2 + 0.2 && Math.abs(z) < BOOK.d / 2 + 0.2;
     me.place(x, z, yaw, onBook ? PY : 0);
     const w = WALKS.find(([a, b]) => T > a && T < b), p = pose(T);
-    if (w) me.stride((T - w[0]) * (w[0] === 83.9 ? 3.6 : 1.8), sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.25, w[1], T)), T > 95 ? { arms: [1.1, 1.1], spread: [-0.25, -0.25] } : { ...p, legs: undefined, arms: undefined });
+    if (w) me.stride((T - w[0]) * (w[0] === 83.9 ? 3.6 : 1.8), sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.25, w[1], T)), T > 95 ? { arms: [0.85, 0.85], spread: [-0.05, -0.05] } : { ...p, legs: undefined, arms: undefined });
     else me.pose({ ...p, y: (p.y || 0) + Math.sin(T * 2.2) * 0.012 });
   });
 
@@ -204,6 +208,7 @@ export default async function album(ctx) {
   // ---- 7. colour and pop-up from where he gets up; the park drains back to pencil after he leaves it ----------------------------
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [-13, 7], t0: 71.0, speed: 6.5, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [frame, ...photos.map((p) => p.h), ...far],
     unAt: (x, z) => (x > 15 ? 90.0 + Math.hypot(x - 15, z + 3) * 0.08 : 1e6) });
+  solidWorld(H, F);
   window.__dbg = { me, her };
   H.start();
 }

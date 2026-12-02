@@ -194,6 +194,7 @@ export function actor(H, kind, { x = 0, z = 0, yaw = 0, scale = 0.75, seed } = {
     pose: (o = {}) => { const k = Math.min(1, Math.max(0, (h.p - 0.35) / 0.55)); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k) }); },
     stride: (w, gait, o) => doll.userData.stride(w, gait * Math.min(1, Math.max(0, (h.p - 0.35) / 0.55)), o),
   };
+  h.actor = a;   // mv/solid.js: this hinge is a puppet (it rests on surfaces and is kept out of solid things)
   a.place(x, z, yaw);
   return a;
 }

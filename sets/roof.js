@@ -17,6 +17,7 @@ import { createLife } from 'papercraft/lib/paper-life.js';
 import { makeCard, prismFold } from 'papercraft/lib/paperkit-3d.js';
 import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, lerp3, clamp01, twinkle, lift, hangIn, starPts, circlePts, crescentPts, printText } from '../mv/core.js';
 import * as K from '../mv/props.js';
+import { solidWorld } from '../mv/solid.js';
 import { actor, pathOf } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { building, gable, F } from '../mv/town.js';
@@ -271,7 +272,8 @@ export default async function roof(ctx) {
   { const m = card(H, [[[-0.62, 0], [0.62, 0], [0.5, -1.1], [-0.5, -1.1]], plaid]); m.rotation.y = PI; shawl.add(m); }
   shawl.rotation.x = -PI / 2; shawl.visible = false;
   const fairYou = actor(H, 'you', { x: 6.5, z: 15.5, yaw: 0, seed: 740, scale: PS });
-  const treeYou = actor(H, 'you', { x: TREE[0] - 2.4, z: TREE[1] + 3.4, yaw: -2.4, seed: 760, scale: PS });
+  const YOU_AT = [TREE[0] - 0.9, TREE[1] + 2.0];
+  const treeYou = actor(H, 'you', { x: YOU_AT[0], z: YOU_AT[1], yaw: -2.4, seed: 760, scale: PS });
   for (const a of [fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
   const moonMem = new THREE.Group(); moonMem.position.z = 0.25; phaseHolder.add(moonMem);
   { const mm = card(H, moonMemoryArt(), { ppu: 40, glow: 1.6 }); mm.scale.setScalar(1.15); mm.position.y = -4.8 * 1.15; moonMem.add(mm); }
@@ -323,9 +325,11 @@ export default async function roof(ctx) {
     [23.98, [1.95, RF, -1.75, 2.55]], [24.5, [-1.6, RF, -1.2, PI]], [26.7, [-1.6, RF, -1.2, PI]],                // back to the blanket: the nights
     [27.5, [-1.5, RF, -0.9, 1.7]], [28.9, [0.95, RF, 0.0, 1.57]], [29.6, [wishAt[0], RF, wishAt[1], 0]],         // the run along the roof
     [35.6, [wishAt[0], RF, wishAt[1], 0]], [36.2, [lieAt[0], RF, lieAt[1], PI]], [41.4, [lieAt[0], RF, lieAt[1], PI]],
+    [41.9, [-1.5, RF, -1.1, 1.6]], [42.4, [0.9, RF, -0.9, 1.6]], [42.7, [1.3, RF, -1.05, PI]], [42.8, [1.3, RF - 0.05, -1.1, PI]],   // up, to the hatch
+    [43.8, [1.3, AT, -1.1, PI]], [43.9, [1.3, AT, -1.05, PI]], [44.6, [-0.2, AT, 0.7, PI * 2]],                                       // down the ladder, across the attic
     [44.8, [-0.2, AT, 0.7, PI * 2]], [47.6, [-0.2, AT, 0.7, PI * 2]],
   ], 'inout');
-  const WALKS = [[8.0, 9.1], [11.4, 13.6], [18.0, 21.0], [23.98, 24.5], [27.5, 28.9], [35.6, 36.0]];
+  const WALKS = [[8.0, 9.1], [11.4, 13.6], [18.0, 21.0], [23.98, 24.5], [27.5, 28.9], [35.6, 36.0], [41.9, 42.7], [43.9, 44.6]];
   const SIT = POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 0.5], head: [0.1, 0] });
   const dPose = track([
     [0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.2], lean: 0.2, head: [0.3, -0.4], twist: -0.3 })],
@@ -357,6 +361,9 @@ export default async function roof(ctx) {
     [34.2, POSE({ arms: [0.95, 1.05], spread: [-0.42, -0.42], head: [0.42, 0.05] })], [34.9, POSE({ arms: [0.6, 0.7], spread: [-0.2, -0.2], head: [0.1, 0.4] })],
     [35.6, POSE({ arms: [0.4, 0.5], head: [0.05, 0.3] })], [36.2, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4] })],
     [36.8, POSE({ lie: 1, arms: [0.3, 2.9], spread: [0.4, -0.1] })], [40.4, POSE({ lie: 1, arms: [0.3, 2.9], spread: [0.4, -0.1] })], [41.2, POSE({ lie: 1, arms: [0.3, 0.4], spread: [0.4, 0.3] })],
+    [41.6, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 0.4], head: [0.1, 0] })], [41.9, POSE({ arms: [0.3, 0.3] })],
+    [42.7, POSE({ arms: [0.3, 0.3] })], [42.9, POSE({ arms: [2.6, 2.2], legs: [0.6, 0], head: [-0.2, 0] })], [43.35, POSE({ arms: [2.2, 2.7], legs: [0, 0.6], head: [-0.2, 0] })],
+    [43.8, POSE({ arms: [2.6, 2.2], legs: [0.5, 0], head: [-0.1, 0] })], [43.9, POSE({ arms: [0.3, 0.3] })], [44.6, POSE({ arms: [0.3, 0.3] })],
     [44.8, POSE({ sit: 1, legs: [0.3, 0.3], lspread: [0.8, 0.8], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.3, head: [0.35, 0] })], [47.6, POSE({ sit: 1, legs: [0.3, 0.3], lspread: [0.8, 0.8], arms: [1.25, 1.25], spread: [-0.3, -0.3], lean: 0.32, head: [0.45, 0] })],
   ], 'inout');
   const tracePose = (T) => { const s = Math.sin((T - 36.8) * 0.9) * 0.28, u = sstep(38.6, 39.6, T); return { spread: [0.4, lerp(-0.1 + s, -0.25, u)] }; };
@@ -367,7 +374,7 @@ export default async function roof(ctx) {
   at(15.95, () => { photo.visible = true; });
   at(18.3, () => { photo.visible = false; });
   at(18.6, () => pathStars.forEach((h, i) => H.fold(h, true, 0.9 + i * 0.17)));
-  at(21.4, () => { treeYou.place(TREE[0] - 2.4, TREE[1] + 3.4, -2.4); show(treeYou); });
+  at(21.4, () => { treeYou.place(YOU_AT[0], YOU_AT[1], -2.4); show(treeYou); });
   at(23.6, () => H.fold(treeYou.h, false));
   at(24.2, () => { hide(treeYou); pathStars.forEach((h, i) => H.fold(h, false, i * 0.05)); });
   at(25.2, () => { photo.visible = true; }); at(25.75, () => { photo.visible = false; });
@@ -461,7 +468,7 @@ export default async function roof(ctx) {
     { t0: 15.5, t1: 17.94, a: { tgt: [-1.3, 9.6, -4], az: -10, pitch: 5, dist: 15 }, b: { tgt: [-1.2, 9.7, -4.2], az: -7, pitch: 5, dist: 13 }, ease: 'sine', focus: (T) => (T > 16.0 && T < 17.75 ? [12, 24, -86] : [me.x, RF + 1.0, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 11 } },
     // 4 to the back corner, the star steps; then back along the star path to the lone tree and her
     { t0: 17.94, t1: 21.0, a: { tgt: [0.0, 7.6, -1.4], az: -58, pitch: 16, dist: 13 }, b: { tgt: [1.8, 7.5, -2.4], az: -48, pitch: 14, dist: 14 }, ease: 'sine', focus: meAt(1.6), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
-    { t0: 21.0, t1: 23.98, a: { tgt: [6, 5, -9], az: -42, pitch: 20, dist: 26 }, b: { tgt: [21, 2.8, -31], az: -34, pitch: 18, dist: 40 }, ease: 'inout', focus: (T) => (T < 22.0 ? [me.x, RF + 1.6, me.z] : [TREE[0] - 2.4, 2.2, TREE[1] + 3.4]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
+    { t0: 21.0, t1: 23.98, a: { tgt: [6, 5, -9], az: -42, pitch: 20, dist: 26 }, b: { tgt: [21, 2.8, -31], az: -34, pitch: 18, dist: 40 }, ease: 'inout', focus: (T) => (T < 22.0 ? [me.x, RF + 1.6, me.z] : [YOU_AT[0], 2.2, YOU_AT[1]]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
     // 5 the nights go by: moon phases behind him, the calendar, the jars, his poses
     { t0: 23.98, t1: 26.72, a: { tgt: [-1.5, 9.8, -1.6], az: -24, pitch: 12, dist: 12.5 }, b: { tgt: [-1.4, 9.8, -1.7], az: -20, pitch: 12, dist: 11.5 }, ease: 'sine', focus: [-1.6, RF + 1, -1.2], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     // 6 the falling star, the run along the roof, the catch
@@ -479,6 +486,7 @@ export default async function roof(ctx) {
   // ---- 9. the pencil page and its reveal (from his house outward) --------------------------------------------------------
   const rv = sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, 0], t0: 0.7, speed: 4.8, R: 9, wobble: 1.0 }), cell: 5.0, flatOnly: pathStars, keepUp: [me.h], ignore: [fairYou.h, treeYou.h, ...fair.map((f) => f.h), ...far] });
   window.__dbg = { me, houses, sleepers, rv };
+  solidWorld(H, F);
   H.start();
 }
 
