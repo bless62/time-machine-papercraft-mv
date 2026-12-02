@@ -210,7 +210,7 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
  * Put a doll on the page as a pop-up (it rises with a hinge like any piece) and give it a simple actor API in FILM
  * time: actor.place(x, z, yaw), actor.walkTo path following (walk(T, path, t0, t1)), poses.
  */
-export function actor(H, kind, { x = 0, z = 0, yaw = 0, scale = 0.75, seed } = {}) {   // 0.75: ~2.06 tall, two thirds of a storey (real proportions)
+export function actor(H, kind, { x = 0, z = 0, yaw = 0, scale = kind === 'you' ? 0.66 : 0.75, seed } = {}) {   // him 0.75: ~2.1 tall, two thirds of a storey; her 0.66: a head shorter, petite beside him
   const doll = makeDoll(H, kind, { seed: seed ?? (kind === 'you' ? 700 : 500) });
   const h = H.popup(null, null, { node: doll, height: doll.userData.height, x, z, yaw, scale, level: true });
   const a = { h, doll, scale, kind, x, z, yaw, walked: 0,
