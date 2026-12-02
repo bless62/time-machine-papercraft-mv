@@ -20,8 +20,8 @@ import { memoryPhoto } from '../mv/memories.js';
 import { actor, walkPlan } from '../mv/doll.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { solidWorld } from '../mv/solid.js';
-import { building, F as FURN } from '../mv/town.js';
-import { D, card, withGlow, rect, seg, starAt, plainP, wallpaperP, boardsP, facadeP, roomBox, put, lay, tableLampArt } from '../mv/kit.js';
+import { building, gable, F as FURN } from '../mv/town.js';
+import { D, card, withGlow, rect, seg, starAt, plainP, wallpaperP, boardsP, facadeP, roomBox, put, lay, tableLampArt, shelfArt } from '../mv/kit.js';
 
 const PI = Math.PI;
 const EASE_OUT = (u) => 1 - (1 - u) ** 3;
@@ -50,14 +50,21 @@ export default async function sleepless(ctx) {
   });
 
   // ---- 1. his bedroom: the bed whose quilt reaches for him, the desk, the coffee cups, the clock at three, window and curtains ------
-  const rb = roomBox(H, { w: 6.4, d: 5.0, h: 3.2, front: false, inside: wallpaperP('#cfd6f0', '#f6efd8', { kind: 'stars' }), floor: boardsP('#b98c66'),
-    outside: facadeP('#e9e3f2', { trim: '#ffffff', wins: [[0, 1.2, 1.2, 1.2]] }), roof: plainP('#8a86a8') });
+  // the walls inside: star wallpaper over a panelled wainscot, a chair rail, a skirting board and a cornice
+  const WAIN = '#8f7aa8';
+  const roomWallP = (P) => { wallpaperP('#cfd6f0', '#f6efd8', { kind: 'stars' })(P);
+    P.layer((g) => { const { x0, x1 } = P.box; g.fillStyle = WAIN; g.fillRect(x0 - 1, 0, x1 - x0 + 2, 1.0); }, WAIN, { lip: 0.5 });
+    P.layer((g) => { const { x0, x1 } = P.box; g.fillStyle = shade(WAIN, 0.12); for (let x = Math.floor(x0 / 0.7) * 0.7; x < x1; x += 0.7) D.rect(g, x + 0.09, 0.2, 0.52, 0.66, 0.04); }, shade(WAIN, 0.12), { depth: 0.3 });
+    P.layer((g) => { const { x0, x1, y1 } = P.box; g.fillStyle = '#f3ead6'; g.fillRect(x0 - 1, 0.97, x1 - x0 + 2, 0.08); g.fillRect(x0 - 1, y1 - 0.14, x1 - x0 + 2, 0.14); g.fillStyle = '#5e4c78'; g.fillRect(x0 - 1, 0, x1 - x0 + 2, 0.13); }, '#f3ead6', { lip: 0.8 }); };
+  const rb = roomBox(H, { w: 6.4, d: 5.0, h: 3.2, front: false, inside: roomWallP, floor: boardsP('#b98c66'),
+    outside: facadeP('#e9e3f2', { trim: '#ffffff', wins: [[0, 1.2, 1.2, 1.2]], shutter: '#7d78b8' }), roof: plainP('#8a86a8') });
+  gable(H, rb.node, { w: 6.4 + 0.14, d: 5.0 + 0.14, h: 3.2 + 0.08, rh: 1.5, col: '#6f6aa8', tiles: 'scallop' });   // a tiled roof over it, not a flat lid
   const In = rb.inside;
   // a real doorway cut into the right wall (inside and outside card, 1.5 wide, 2.5 tall, at room z -0.45 .. 1.05): he leaves the room through it
   { const D0 = -0.45, D1 = 1.05, DH = 2.5, wallOf = (x) => rb.node.children.find((c) => c.userData.card && Math.abs(c.position.x - x) < 0.01 && c.position.z === 0);
     const redo = (old, paint, x0, x1) => { const m = card(H, [[[-2.5, 0], [x0, 0], [x0, DH], [x1, DH], [x1, 0], [2.5, 0], [2.5, 3.2], [-2.5, 3.2]], paint], { ppu: 50, back: 'kraft' });
       m.position.copy(old.position); m.rotation.copy(old.rotation); rb.node.add(m); rb.node.remove(old); rb.cards[rb.cards.indexOf(old)] = m; };
-    redo(wallOf(3.2), wallpaperP('#cfd6f0', '#f6efd8', { kind: 'stars' }), D0, D1);      // inside wall: its local x runs along room z
+    redo(wallOf(3.2), (P) => { roomWallP(P); P.layer((g) => { g.fillStyle = '#f3ead6'; D.rect(g, D0 - 0.14, 0, 0.14, DH + 0.14, 0.02); D.rect(g, D1, 0, 0.14, DH + 0.14, 0.02); D.rect(g, D0 - 0.14, DH, D1 - D0 + 0.28, 0.14, 0.02); }, '#f3ead6', { lip: 0.8 }); }, D0, D1);   // inside wall (local x along room z), the doorway framed
     redo(wallOf(3.27), facadeP('#e9e3f2', { trim: '#ffffff' }), -D1, -D0); }                // outside wall: local x runs against room z
   // the window in the back wall with the moon outside, and the curtains that close
   const win = put(H, In, withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#ffffff'); D.rect(g, -0.9, 0, 1.8, 1.6, 0.04); g.fillStyle = ink('#2c3474'); D.rect(g, -0.8, 0.1, 1.6, 1.4);
@@ -65,14 +72,35 @@ export default async function sleepless(ctx) {
   const curtains = [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(1.2 + s * 1.05, 2.75, -2.38); In.add(p);
     p.add(card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#c977a6'); D.poly(g, [[-0.5, 0], [0.5, 0], [0.45, -1.75], [-0.4, -1.8]]); g.fillStyle = ink('#f6d36a', 'print'); for (let y = -0.3; y > -1.7; y -= 0.4) starAt(g, 0, y, 0.07); }, { w: 1.05, h: 1.85, name: 'curtain' }), { ppu: 90 })); p.userData.s = s; return p; });
   const desk = new THREE.Group(); desk.position.set(-2.0, 0, -1.7); In.add(desk);
-  put(H, desk, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#a2785a'); D.rect(g, -0.9, 0.7, 1.8, 0.12); D.rect(g, -0.85, 0, 0.1, 0.72); D.rect(g, 0.75, 0, 0.1, 0.72); }, { w: 1.9, h: 0.9, name: 'desk' }), {});
+  put(H, desk, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#a2785a'); D.rect(g, -0.92, 0.7, 1.84, 0.12, 0.03); D.rect(g, -0.86, 0, 0.1, 0.72); D.rect(g, 0.2, 0, 0.66, 0.72, 0.03);
+    g.fillStyle = ink(shade('#a2785a', 0.14), 'print'); for (const y of [0.06, 0.28, 0.5]) D.rect(g, 0.26, y, 0.54, 0.18, 0.02); g.fillStyle = ink('#e9c46a', 'print'); for (const y of [0.15, 0.37, 0.59]) D.ell(g, 0.53, y, 0.035, 0.035);
+    g.fillStyle = ink('#fbf6ea'); D.rect(g, -0.6, 0.82, 0.5, 0.03); D.rect(g, -0.55, 0.85, 0.42, 0.03); g.fillStyle = ink('#6f86d6'); D.rect(g, -0.05, 0.82, 0.16, 0.2, 0.03); g.fillStyle = ink('#e0766a', 'print'); D.rect(g, -0.03, 1.0, 0.02, 0.12); D.rect(g, 0.04, 1.0, 0.02, 0.14); }, { w: 1.9, h: 1.2, name: 'desk' }), {});
   const deskLamp = put(H, desk, tableLampArt({ col: '#f6c56a' }), { x: 0.6, y: 0.82, z: 0.05 }); deskLamp.scale.setScalar(0.75);
   const cups = [0, 1, 2, 3, 4].map((i) => { const p = new THREE.Group(); p.position.set(-0.75 + i * 0.26, 0.82, 0.12 + (i % 2) * 0.1); desk.add(p); put(H, p, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf6ea'); D.poly(g, [[-0.1, 0], [0.1, 0], [0.12, 0.24], [-0.12, 0.24]]); D.ell(g, 0.15, 0.13, 0.05, 0.05); g.fillStyle = ink(['#e0766a', '#6f8fd0', '#f6d36a', '#7fb08a', '#c977a6'][i], 'print'); D.rect(g, -0.11, 0.08, 0.22, 0.05); }, { w: 0.34, h: 0.26, name: 'cup' }), { ppu: 160 }); p.visible = false; return p; });
   const clockP = put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e0766a'); D.ell(g, 0, 0.3, 0.3, 0.3); g.fillStyle = ink('#fbf6ea'); D.ell(g, 0, 0.3, 0.24, 0.24); g.fillStyle = ink('#e0766a'); D.ell(g, -0.22, 0.58, 0.08, 0.08); D.ell(g, 0.22, 0.58, 0.08, 0.08);
     g.fillStyle = ink('#3a3046', 'print'); seg(g, [0, 0.3], [0, 0.48], 0.03); seg(g, [0, 0.3], [0.15, 0.3], 0.03); }, { w: 0.7, h: 0.7, name: 'clock at three' }), { x: 2.4, y: 0.62, z: -1.6 });
-  put(H, In, [rect(0.7, 0.62), plainP('#8a6a5a')], { x: 2.4, z: -1.6 });
+  put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#8a6a5a'); D.rect(g, -0.36, 0, 0.72, 0.62, 0.04);
+    g.fillStyle = ink(shade('#8a6a5a', 0.15), 'print'); D.rect(g, -0.3, 0.33, 0.6, 0.22, 0.03); D.rect(g, -0.3, 0.1, 0.6, 0.2, 0.03); g.fillStyle = ink('#e9c46a', 'print'); D.ell(g, 0, 0.44, 0.035, 0.035); D.ell(g, 0, 0.2, 0.035, 0.035); }, { w: 0.76, h: 0.64, name: 'bedside cabinet' }), { x: 2.4, z: -1.6 });
   lay(H, In, FURN.rug('#6a5aa8', '#f6d36a'), { x: 0.3, z: 0.7 });
   put(H, In, memoryPhoto('stars', { w: 0.9, h: 1.05 }), { x: -1.0, y: 1.75, z: -2.44, ppu: 160 });   // their photo on his wall
+  // the door, open and standing back against the wall; a pendant lamp; his bookshelf and a small picture; the corkboard of
+  // time-machine sketches over the desk, the chair pushed in, the waste basket and the crumpled drafts; slippers; a plant
+  { const dl = card(H, [rect(1.5, 2.45, 0, 0), (P) => { base(P, '#b88a64', { k: 0.05 }); P.layer((g) => { g.fillStyle = shade('#b88a64', 0.12); D.rect(g, 0.15, 0.2, 1.2, 0.9, 0.04); D.rect(g, 0.15, 1.3, 1.2, 0.95, 0.04); }, shade('#b88a64', 0.12), { depth: 0.4 });
+      P.layer((g) => { g.fillStyle = '#e9c46a'; D.ell(g, 1.32, 1.15, 0.05, 0.05); }, '#e9c46a'); }], { ppu: 70 });
+    dl.position.set(3.1, 0.01, -0.5); dl.rotation.y = PI / 2; In.add(dl); }
+  put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#4a4560'); D.rect(g, -0.015, 0.3, 0.03, 0.55); g.fillStyle = ink('#f6e3b0'); D.poly(g, [[-0.32, 0], [0.32, 0], [0.16, 0.32], [-0.16, 0.32]]); g.fillStyle = ink('#e0a35a', 'print'); D.rect(g, -0.3, 0.04, 0.6, 0.05); }, { w: 0.7, h: 0.9, name: 'pendant lamp' }), { x: 0.3, y: 2.3, z: 0.2, ppu: 120 });
+  put(H, In, shelfArt({ w: 1.2, h: 2.0 }), { x: -3.12, z: 1.0, ry: PI / 2 });
+  put(H, In, FURN.frame(1), { x: -3.14, y: 1.65, z: -0.6, ry: PI / 2 }).scale.setScalar(0.9);
+  put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#b88a5a'); D.rect(g, -0.6, 0, 1.2, 0.8, 0.03); g.fillStyle = ink('#d9b07a'); D.rect(g, -0.55, 0.05, 1.1, 0.7);
+      g.fillStyle = ink('#e9f0ff', 'print'); D.rect(g, -0.5, 0.1, 0.5, 0.36); D.rect(g, 0.06, 0.38, 0.42, 0.32); g.fillStyle = ink('#fbf6ea', 'print'); D.rect(g, 0.1, 0.08, 0.36, 0.26);
+      g.strokeStyle = ink('#3c6ab8', 'print'); g.lineWidth = 0.02; g.beginPath(); g.arc(-0.33, 0.28, 0.1, 0, 7); g.stroke(); g.beginPath(); g.arc(-0.14, 0.24, 0.07, 0, 7); g.stroke(); g.strokeRect(0.12, 0.44, 0.3, 0.2);
+      g.beginPath(); g.arc(0.28, 0.21, 0.08, 0, 7); g.stroke(); for (const [x, y] of [[-0.25, 0.47], [0.27, 0.71], [0.28, 0.35]]) { g.fillStyle = ink('#e0766a', 'print'); D.ell(g, x, y, 0.025, 0.025); } }, { w: 1.25, h: 0.85, name: 'corkboard of sketches' }), { x: -2.1, y: 1.65, z: -2.44, ppu: 130 });
+  put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#7d6a8f'); D.rect(g, -0.28, 0, 0.06, 0.5); D.rect(g, 0.22, 0, 0.06, 0.5); D.rect(g, -0.3, 0.46, 0.6, 0.08, 0.03); D.rect(g, -0.28, 0.54, 0.56, 0.5, 0.06); g.fillStyle = ink('#e0766a', 'print'); D.rect(g, -0.2, 0.62, 0.4, 0.34, 0.04); }, { w: 0.62, h: 1.06, name: 'desk chair' }), { x: -2.35, z: -1.5 });
+  put(H, In, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#c9b8a0'); D.poly(g, [[-0.16, 0], [0.16, 0], [0.2, 0.36], [-0.2, 0.36]]); g.fillStyle = ink(shade('#c9b8a0', -0.15), 'print'); for (const x of [-0.08, 0, 0.08]) D.rect(g, x - 0.008, 0.04, 0.016, 0.3);
+      g.fillStyle = ink('#fbf6ea'); D.ell(g, -0.06, 0.38, 0.09, 0.07); D.ell(g, 0.08, 0.4, 0.08, 0.07); }, { w: 0.45, h: 0.5, name: 'waste basket' }), { x: -3.0, z: -1.2 });
+  for (const [x, z, r] of [[-3.0, -0.55, 0.09], [-2.85, 0.05, 0.08], [-0.95, -1.85, 0.08]]) lay(H, In, [circlePts(r, 9).map(([px, py], i) => [px * (i % 2 ? 0.8 : 1.1), py * (i % 2 ? 0.8 : 1.1)]), (P) => { base(P, '#fbf6ea', { k: 0.1 }); P.layer((g) => { g.strokeStyle = '#c9c0b0'; g.lineWidth = 0.012; g.beginPath(); g.moveTo(-r * 0.6, 0); g.lineTo(r * 0.5, r * 0.3); g.lineTo(-r * 0.2, -r * 0.5); g.stroke(); }, '#c9c0b0'); }], { x, z });   // crumpled drafts
+  put(H, In, FURN.slippers(), { x: -2.6, z: 2.0 });
+  put(H, In, FURN.plant('#4f8a6a'), { x: 2.85, z: 2.15 }).scale.setScalar(0.8);
   const roomH = popup(null, null, { node: rb.node, height: 3.6, x: ROOM[0], z: ROOM[1], yaw: 0.15, level: true });
   H.lamp(ROOM[0] - 1.4, 1.6, -1.6, 0.9, 7);
   const BS = 0.6, bedNode = K.makeBed(H, { seed: 6600, quilt: '#5f6fb8', quilt2: '#f3cf6a', wood: '#8a5a3e', ppu: 70 }); bedNode.scale.setScalar(BS);
@@ -178,9 +206,9 @@ export default async function sleepless(ctx) {
     const kD = sstep(158.6, 166.6, T); H.mixMood('night', 'dawn', kD * 0.85); life.setNight(1 - kD);
     rb.cards.forEach((c) => c.userData.setGlow?.(1.4)); deskLamp.userData.setGlow?.(2.0 * (1 - sstep(152, 153, T)));
     H.lampLights.forEach((Lt, i) => { Lt.intensity = (i === 0 ? 3.6 * (1 - sstep(152, 153.5, T)) : 3.6 * (1 - sstep(161, 164, T))); });
-    // the coffee cups appear as he drinks; the quilt reaches out for him
+    // the coffee cups appear as he drinks
     cups.forEach((p, i) => { p.visible = T > 143.95 + i * 0.22; });
-    if (BU.blanketPiv) BU.blanketPiv.rotation.x = -PI / 2 + (T > 143.6 && T < 145.6 ? Math.max(0, Math.sin((T - 143.6) * 2.2)) * 0.9 : 0);
+    if (BU.blanketPiv) BU.blanketPiv.rotation.x = -PI / 2;   // the quilt stays lying on the bed (a stiff card lifting off it read as the bed board standing up)
     // her silhouette in the window: rises on the sill, waves, lowers her hand when he reaches out, waves again; gone behind the curtains
     { const up = sstep(146.9, 147.5, T), shut = T > 151.05; ghost.visible = T > 146.85 && !shut;
       ghost.scale.y = Math.max(0.02, up + Math.sin(clamp01((T - 146.9) / 0.6) * PI) * 0.08);
