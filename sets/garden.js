@@ -72,11 +72,14 @@ export default async function garden(ctx) {
     for (let x = -w / 2 + 0.35; x < w / 2 - 0.1; x += 0.5) { g.fillStyle = ink(['#e0566a', '#f2a9b6', '#fbe0e6'][Math.round(x * 7) % 3 < 0 ? 0 : Math.round(x * 7) % 3]); D.ell(g, x, 0.7 + ((x * 3.7) % 0.6 + 0.6) % 0.6, 0.16, 0.15); } }, { w: w + 0.4, h: 2.1, name: 'rose wall' });
   const lanternArt = (c) => withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#3a3046'); D.rect(g, -0.06, 0, 0.12, 2.8); D.rect(g, -0.4, 2.7, 0.8, 0.1); g.fillStyle = ink(c); D.rect(g, -0.28, 2.0, 0.56, 0.7, 0.2); g.fillStyle = ink('#3a3046'); D.rect(g, -0.3, 2.62, 0.6, 0.1); }, { w: 0.9, h: 2.9, name: 'lantern' }), (g) => D.rect(g, -0.28, 2.0, 0.56, 0.7, 0.2));
   const topiary = () => P2.drawnPiece((g, ink) => { g.fillStyle = ink('#8a6a4a'); D.poly(g, [[-0.4, 0], [0.4, 0], [0.5, 0.6], [-0.5, 0.6]]); g.fillStyle = ink('#4f8a6a'); D.ell(g, 0, 1.4, 0.75, 0.75); D.ell(g, 0, 2.5, 0.5, 0.5); g.fillStyle = ink('#f2a9b6', 'print'); D.ell(g, 0.25, 1.6, 0.1, 0.1); D.ell(g, -0.2, 2.6, 0.08, 0.08); }, { w: 1.6, h: 3.1, name: 'topiary' });
-  const roseArch = () => P2.drawnPiece((g, ink) => {
+  // a real moon gate: the card is cut as an open arch (3.6 wide, 4.8 tall at the crown, nothing across the opening), not as the
+  // traced silhouette of its drawing, whose outline closed the opening with a sliver of paper that she and he walked through
+  const archCut = [[-2.3, 0], [-1.8, 0], [-1.8, 3.0], ...Array.from({ length: 25 }, (_, i) => { const a = PI - i / 24 * PI; return [Math.cos(a) * 1.8, 3.0 + Math.sin(a) * 1.8]; }), [1.8, 0], [2.3, 0], [2.3, 3.0], ...Array.from({ length: 25 }, (_, i) => { const a = i / 24 * PI; return [Math.cos(a) * 2.3, 3.0 + Math.sin(a) * 2.3]; })];
+  const roseArch = () => { const [, paint] = P2.drawnPiece((g, ink) => {
     g.fillStyle = ink('#4f8a6a'); g.beginPath(); g.arc(0, 3.0, 2.3, PI, 0, false); g.arc(0, 3.0, 1.8, 0, PI, true); g.closePath(); g.fill(); D.rect(g, -2.3, 0, 0.5, 3.0); D.rect(g, 1.8, 0, 0.5, 3.0);
     for (let i = 0; i < 18; i++) { const a = PI - i / 17 * PI; g.fillStyle = ink(['#e0566a', '#f2a9b6', '#fbe0e6'][i % 3]); D.ell(g, Math.cos(a) * 2.05, 3.0 + Math.sin(a) * 2.05, 0.3, 0.28); }
     for (const x of [-2.05, 2.05]) for (let y = 0.5; y < 3.0; y += 0.62) { g.fillStyle = ink(['#e0566a', '#f2a9b6'][Math.round(y * 3) % 2]); D.ell(g, x, y, 0.28, 0.26); }
-  }, { w: 5.0, h: 5.4, name: 'rose gate' });
+  }, { w: 5.0, h: 5.4, name: 'rose gate' }); return [archCut, paint]; };
   // row 1 behind the gazebo, the gate, rows 2 and 3 along her way out (all well clear of the path)
   const row1 = [[-6.4, '#5a9a6a'], [-3.7, '#4f8a6a'], [3.7, '#4f8a6a'], [6.4, '#5a9a6a']].map(([x, c]) => flat(roseWall(2.4, c), x, -3.2, { res: 1.1 }));
   const gate = flat(roseArch(), GATE[0], GATE[1], { res: 1.4, braceAt: [-2.05, 2.05] });   // the opening stays clear: they walk through it
@@ -111,7 +114,8 @@ export default async function garden(ctx) {
   { const tag = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#fbf3e6'); D.poly(g, [[-0.42, 0], [0.32, 0], [0.48, 0.18], [0.32, 0.36], [-0.42, 0.36]]); printText(g, '$9.99', -0.05, 0.08, 0.2, { color: '#c0405a', style: 'normal', weight: 'bold' }); g.fillStyle = ink('#3a3046', 'print'); D.ell(g, 0.32, 0.18, 0.04, 0.04); }, { w: 1.0, h: 0.4, name: 'price tag' }), { ppu: 200 });
     tag.position.set(0.25, 0.04, -0.05); tag.rotation.y = PI; sign.add(tag); }
   for (const sx of [-1, 1]) { const r = card(H, [rect(0.03, 0.3), plainP('#6a4a3a')], { ppu: 80 }); r.position.set(sx * 0.6, 0.42, 0); sign.add(r); }
-  popup(null, null, { node: gz, height: 4.2, x: GAZ[0], z: GAZ[1], yaw: 0, level: true });
+  const gzH = popup(null, null, { node: gz, height: 4.2, x: GAZ[0], z: GAZ[1], yaw: 0, level: true });
+  gzH.extraDelay = -0.7;   // the gazebo stands up before she sets off (it used to unfold over her at 96.5 s)
 
   // ---- 3. the people, her umbrella, the paper ring, the puddle -------------------------------------------------------------
   const me = actor(H, 'dreamer', { x: -0.3, z: -7.4, yaw: 0 });
@@ -151,13 +155,13 @@ export default async function garden(ctx) {
   const seatFloor = (yy, a) => Math.min(0, -(yy - 0.15) / a.scale);
   const onSeat = (dx, dz = 0.05) => { gz.updateMatrixWorld(true); sb.setFromObject(seatBox); return [(sb.min.x + sb.max.x) / 2 + dx, sb.max.z + dz, sb.max.y + 0.01]; };   // world x, z, y on the seat's front edge
   // him: through the gate to her, round the west side of the swing, sit; later up, after her, stop by the fallen gate
-  const mPos = track([[94.94, [-0.3, -7.4, 0]], [97.2, [-0.25, -1.5, 0]], [97.5, [-0.25, -1.5, 0]], [98.3, [-1.4, -0.2, 0.3]], [99.0, [-1.4, 1.9, 0.1]], [99.4, [-0.42, 1.55, 0]]], 'inout');
+  const mPos = track([[94.94, [-0.3, -7.4, 0]], [97.2, [-0.25, -1.5, 0]], [97.5, [-0.25, -1.5, 0]], [98.3, [-1.4, -0.2, 0.3]], [99.0, [-1.4, 1.9, 0.1]], [99.4, [-0.5, 1.8, 0]]], 'inout');
   const mWalk = [[94.94, 97.2], [97.5, 99.4]];
   const runPos = track([[107.6, [-0.42, 2.1, -1.5]], [108.0, [-1.45, 1.95, PI]], [108.7, [-1.45, -0.3, PI]], [109.7, [-0.35, -3.4, PI]], [110.5, [-0.3, -5.0, PI]], [113.4, [-0.3, -5.0, PI]], [116.9, [-0.3, -5.0, PI]], [117.4, [-0.2, -4.8, 0.6]], [119.32, [2.0, -2.0, 0.75]]], 'inout');
   const mRun = [[107.6, 110.5], [117.4, 119.32]];
   const SITM = (o = {}) => POSE({ sit: 1, legs: [0.5, 0.5], lspread: [0.08, 0.08], floor: -0.88, ...o });
   const mPose = track([
-    [94.94, POSE({ arms: [0.2, 0.2] })], [97.2, POSE({ arms: [0.2, 0.3], head: [0.1, 0.2] })], [97.5, POSE({ arms: [0.2, 0.2], spread: [0, 0.6], head: [0.05, 0.3] })],   // she takes his hand
+    [94.94, POSE({ arms: [0.2, 0.2] })], [97.2, POSE({ arms: [0.2, 0.3], head: [0.1, 0.2] })], [97.5, POSE({ arms: [0.2, 0.2], spread: [0, 0.42], head: [0.05, 0.3] })],   // she takes his hand
     [99.4, POSE({ arms: [0.2, 0.3] })], [99.7, SITM({ arms: [0.3, 0.3] })],
     [99.9, SITM({ arms: [0.3, 0.15], spread: [0, 0.45], head: [0.1, 0.3] })], [100.5, SITM({ arms: [0.3, 0.15], spread: [0, 0.5], head: [0.15, 0.25] })],   // holds out his hand: the ring
     [101.0, SITM({ arms: [0.3, 0.3], spread: [0, 0.2], head: [-0.05, 0.25] })], [102.0, SITM({ arms: [0.35, 0.3], spread: [0.1, 0.25], head: [-0.1, 0.1] })],
@@ -169,11 +173,11 @@ export default async function garden(ctx) {
     [116.0, POSE({ sit: 1, legs: [0.15, 0.15], arms: [0.3, 0.3], spread: [0.25, 0], lean: 0.15, head: [0.4, -0.2] })], [116.9, POSE({ arms: [0.3, 0.3], head: [0.2, 0] })], [119.32, POSE({ arms: [0.2, 0.2] })],
   ]);
   // her: waiting, takes his hand, round the east side of the swing, sits; gets up, the umbrella, away through the gate
-  const hPos = track([[94.94, [3.0, -2.3, PI]], [96.0, [3.0, -2.3, PI]], [96.3, [2.8, -2.2, -1.3]], [97.0, [0.75, -1.55, -1.3]], [97.2, [0.55, -1.5, 0]], [97.5, [0.55, -1.5, 0]], [98.3, [1.45, -0.2, -0.3]], [99.0, [1.45, 1.9, -0.1]], [99.4, [0.42, 1.55, 0]]], 'inout');
+  const hPos = track([[94.94, [3.0, -2.3, PI]], [96.0, [3.0, -2.3, PI]], [96.3, [2.8, -2.2, -1.3]], [97.0, [0.75, -1.55, -1.3]], [97.2, [0.55, -1.5, 0]], [97.5, [0.55, -1.5, 0]], [98.3, [1.45, -0.2, -0.3]], [99.0, [1.45, 1.9, -0.1]], [99.4, [0.5, 1.87, 0]]], 'inout');
   const hWalk = [[96.0, 97.2], [97.5, 99.4]];
   const awayPos = track([[104.9, [0.42, 2.1, 1.5]], [105.4, [1.45, 2.0, PI]], [106.4, [1.45, -0.3, PI]], [107.6, [0.4, -3.0, PI]], [108.8, [0.3, -5.5, PI]], [113.2, [0.3, -18.5, PI]]], 'inout');
   const hPose = track([
-    [94.94, POSE({ arms: [0.3, 0.3] })], [96.0, POSE({ arms: [0.3, 0.3], head: [0, 0.2] })], [97.5, POSE({ arms: [0.2, 0.3], spread: [0.6, 0], head: [0.05, -0.3] })],
+    [94.94, POSE({ arms: [0.3, 0.3] })], [96.0, POSE({ arms: [0.3, 0.3], head: [0, 0.2] })], [97.5, POSE({ arms: [0.2, 0.3], spread: [0.42, 0], head: [0.05, -0.3] })],
     [99.4, POSE({ arms: [0.2, 0.2] })], [99.7, SITM({ arms: [0.3, 0.3] })],
     [99.9, SITM({ arms: [0.15, 0.3], spread: [0.45, 0], head: [0.1, -0.35] })], [100.5, SITM({ arms: [0.15, 0.3], spread: [0.5, 0], head: [0.15, -0.3] })],   // slips the ring on his finger
     [101.0, SITM({ arms: [0.3, 0.3], head: [-0.05, -0.3] })], [102.0, SITM({ arms: [0.35, 0.3], head: [0.0, -0.2] })], [104.4, SITM({ arms: [0.3, 0.3], head: [0.2, 0] })],
@@ -201,13 +205,13 @@ export default async function garden(ctx) {
     rainGeo.attributes.position.needsUpdate = true; rain.visible = n > 0;
     // him
     if (T < 99.4) { const [x, z, yaw] = mPos(T); me.place(x, z, yaw, 0); const w = mWalk.find(([a, b]) => T >= a && T < b);
-      if (w) me.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0, 0.6] : undefined }); else me.pose(mPose(T)); }
+      if (w) me.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0, 0.42] : undefined }); else me.pose(mPose(T)); }
     else if (T < 107.6) { const [x, z, y] = onSeat(-0.5), up = sstep(107.3, 107.6, T), yy = T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up); me.place(x, lerp(z, 2.1, up), 0, yy); me.pose({ ...mPose(T), floor: seatFloor(yy, me) }); }
     else { const [x, z, yaw] = runPos(T); me.place(x, z, yaw, 0); const w = mRun.find(([a, b]) => T >= a && T < b);
       if (w) { const run = w[0] < 110; me.stride((T - w[0]) * (run ? 3.4 : 1.5), sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.3, w[1], T)), run ? { arms: [0.9, 0.9] } : {}); } else me.pose(mPose(T)); }
     // her
     if (T < 99.4) { const [x, z, yaw] = hPos(T); her.place(x, z, yaw, 0); const w = hWalk.find(([a, b]) => T >= a && T < b);
-      if (w) her.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0.6, 0] : undefined }); else her.pose(hPose(T)); }
+      if (w) her.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0.42, 0] : undefined }); else her.pose(hPose(T)); }
     else if (T < 104.9) { const [x, z, y] = onSeat(0.5, 0.12), up = sstep(104.4, 104.85, T), yy = T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up); her.place(x, lerp(z, 2.1, up), 0, yy); her.pose({ ...hPose(T), floor: seatFloor(yy, her) }); }
     else { const [x, z, yaw] = awayPos(T); her.place(x, z, yaw, 0); her.stride((T - 104.9) * 2.4, sstep(104.9, 105.2, T), { arms: [0.3, 0.4], spread: [0, 0.25] }); }
     her.h.group.visible = T < 113.2;
@@ -235,6 +239,6 @@ export default async function garden(ctx) {
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, -4], t0: 95.0, speed: 7.0, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [...far] });
   solidWorld(H, F);
-  window.__dbg = { me, her };
+  window.__dbg = { me, her, gzH };
   H.start();
 }
