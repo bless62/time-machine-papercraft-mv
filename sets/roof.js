@@ -88,7 +88,7 @@ export default async function roof(ctx) {
     outside: facadeP('#f0d9cf', { trim: '#ffffff', wins: [[0, 1.0, 1.0, 1.0, true]] }), roof: boardsP('#b8a690'), ceiling: plainP('#efe9e0') });
   attic.node.position.y = ATTIC_Y - 0.03; house.add(attic.node);
   // the attic: a shelf, her scarf on a hook, the round window, a lamp, a rug, the box of her things, the ladder up to the
-  // hatch at the back left (it comes up inside the stair hut on the roof)
+  // hatch at the back left (a trapdoor in the roof deck)
   const I = attic.inside;
   put(H, I, shelfArt({ w: 1.4, h: 2.2 }), { x: 1.75, z: -HD / 2 + 0.12 });
   put(H, I, nightWindowArt({ w: 1.1, h: 1.1, round: true }), { x: -0.35, y: 1.1, z: -HD / 2 + 0.06 });
@@ -101,7 +101,7 @@ export default async function roof(ctx) {
   { const lt = card(H, [rect(0.42, 0.3, -0.21, -0.15), (P) => { base(P, '#f6efe0', { k: 0.04 }); P.layer((g) => { g.fillStyle = '#e9a9b2'; g.fillRect(-0.03, -0.15, 0.06, 0.3); g.fillRect(-0.21, -0.03, 0.42, 0.06); g.fillStyle = '#c9b8a0'; for (const y of [0.08, -0.09]) g.fillRect(-0.17, y, 0.1, 0.015); }, '#e9a9b2'); }], { ppu: 160 });
     lt.rotation.set(-PI / 2, 0, 0.35); lt.position.set(-0.08, 0.3, 0.06); box.group.add(lt);
     const ps = card(H, K.starArt(0.15, { col: '#f6d36a', inner: '#fff2c8' }), { ppu: 160 }); ps.position.set(0.2, 0.05, -0.14); box.group.add(ps); }
-  put(H, I, ladderArt({ h: H2 + 0.5, w: 0.75 }), { x: -1.55, z: -1.88 });
+  put(H, I, ladderArt({ h: H2 - 0.05, w: 0.75 }), { x: -1.55, z: -1.88 });   // up to the ceiling: the trapdoor closes flat over it
   // the roof deck: a railing, the weathervane, the light string, plants
   const R = attic.top;
   for (const [x, z, ry, w] of [[0, -HD / 2 - 0.05, 0, HW], [-HW / 2 - 0.05, 0, PI / 2, HD], [HW / 2 + 0.05, 0, PI / 2, HD]]) put(H, R, K.fenceArt({ w, h: 0.75, n: Math.round(w * 1.6), wood: '#f2ede4' }), { x, z, ry });
@@ -132,29 +132,17 @@ export default async function roof(ctx) {
   const PILLOW = { me: FU.x0 + (FU.x1 - FU.x0) * 0.25, you: FU.x0 + (FU.x1 - FU.x0) * 0.75 };
   put(H, R, pillow('#6f8fd0', false), { x: PILLOW.me, y: FU.h + 0.02, z: FU.z1 - 0.05, rx: -PI / 2 }).scale.setScalar(0.7);   // lying flat at the head
   put(H, R, pillow('#f2a9b6', true), { x: PILLOW.you, y: FU.h + 0.02, z: FU.z1 - 0.05, rx: -PI / 2 }).scale.setScalar(0.7);
-  // the stair hut over the hatch (back left): the ladder from the attic comes up inside it and he steps out of its door
-  const HUT = { x0: -2.6, x1: -0.5, z0: -2.05, z1: -0.25, h: 2.6 };   // wide enough to lift his arms to the ladder inside
-  const hut = new THREE.Group(); hut.position.set((HUT.x0 + HUT.x1) / 2, 0, (HUT.z0 + HUT.z1) / 2); R.add(hut);
-  const hutDoor = new THREE.Group();
-  { const hw = HUT.x1 - HUT.x0, hd = HUT.z1 - HUT.z0, H0 = HUT.h, DW = 1.0, DH = 2.3;   // a doorway he fits through, arms and all
-    const wallP = facadeP('#f0d9cf', { trim: '#ffffff', bands: false }), sideP = facadeP('#f0d9cf', { trim: '#ffffff', bands: false, wins: [[0, 1.35, 0.5, 0.5, true]] });
-    const wall = (pts, paint, x, z, ry, holes = null) => { const m = card(H, [pts, paint], { ppu: 70, back: 'kraft', holes }); m.position.set(x, 0, z); m.rotation.y = ry; hut.add(m); return m; };
-    const slope = (len, hi, lo) => [[-len / 2, 0], [len / 2, 0], [len / 2, lo], [-len / 2, hi]];   // the shed roof falls to the back
-    wall(rect(hw, H0 + 0.25), wallP, 0, hd / 2, 0, [rect(DW, DH, -DW / 2, 0)]);                       // the front, the doorway cut in it
-    wall(rect(hw, H0 - 0.15), wallP, 0, -hd / 2, PI);
-    wall(slope(hd, H0 - 0.15, H0 + 0.25), sideP, -hw / 2, 0, -PI / 2);
-    wall(slope(hd, H0 + 0.25, H0 - 0.15), sideP, hw / 2, 0, PI / 2);
-    const roofC = card(H, [rect(hw + 0.36, Math.hypot(hd + 0.3, 0.4), -(hw + 0.36) / 2, 0), boardsP('#7d6a8f')], { ppu: 60, back: 'kraft' });
-    roofC.rotation.x = -PI / 2 - Math.atan2(0.4, hd + 0.3); roofC.position.set(0, H0 + 0.3, hd / 2 + 0.15); hut.add(roofC);
-    // the door on its hinge at the doorway's left edge: it swings out to the left, toward the rail, clear of his way
-    hutDoor.position.set(-DW / 2, 0.01, hd / 2 + 0.05); hut.add(hutDoor);
-    const dm = card(H, [rect(DW, DH, 0, 0), (P) => { base(P, '#5ea6a0'); P.layer((g) => { g.fillStyle = shade('#5ea6a0', -0.15); D.rect(g, 0.12, 0.25, DW - 0.24, 0.8, 0.04); D.rect(g, 0.12, 1.25, DW - 0.24, 0.85, 0.04); g.fillStyle = '#f2c45a'; D.ell(g, DW - 0.14, 1.12, 0.05, 0.05); }, shade('#5ea6a0', -0.15)); }], { ppu: 90 });
-    hutDoor.add(dm);
-    const lampH = put(H, hut, withGlow(P2.drawnPiece((g, ink) => { g.fillStyle = ink('#4a4560'); D.rect(g, -0.05, 0.3, 0.1, 0.12); g.fillStyle = ink('#f6d79a'); D.rect(g, -0.13, 0, 0.26, 0.32, 0.06); }, { w: 0.3, h: 0.45, name: 'hut lamp' }), (g) => D.rect(g, -0.13, 0, 0.26, 0.32, 0.06)), { x: DW / 2 + 0.17, y: DH - 0.25, z: hd / 2 + 0.04, ppu: 160 });
-    lampH.userData.setGlow?.(2.0);
-  }
-  const setDoor = (k) => { hutDoor.rotation.y = -1.9 * k; };   // 0 shut .. 1 swung wide open (outward, to the left)
-  setDoor(0);
+  // the hatch (back left): a trapdoor set flush in the deck, boards in a frame with a ring pull. He pushes it up as he climbs
+  // out and it stands on its hinge at the hatch's left edge, leaning a little toward the rail (an open door, never a flat
+  // thing lying on the deck); he lowers it after him on the way back down
+  const HATCH = { x: -1.55, z: -1.5, s: 0.9 };
+  const trap = new THREE.Group(); trap.position.set(HATCH.x - HATCH.s / 2, -0.035, HATCH.z); R.add(trap);
+  { const s0 = HATCH.s, wood = '#a8845e';
+    const tm = card(H, [rect(s0, s0, 0, -s0 / 2), (P) => { boardsP(wood)(P); P.layer((g) => { g.strokeStyle = shade(wood, -0.3); g.lineWidth = 0.07; g.strokeRect(0.05, -s0 / 2 + 0.05, s0 - 0.1, s0 - 0.1); }, shade(wood, -0.3), { lip: 0.6 });
+      P.layer((g) => { g.strokeStyle = '#8c8c96'; g.lineWidth = 0.035; g.beginPath(); g.arc(s0 - 0.18, 0, 0.07, 0, 7); g.stroke(); g.fillStyle = '#6a6a74'; D.rect(g, s0 - 0.13, -0.03, 0.06, 0.06, 0.01); }, '#8c8c96'); }], { ppu: 120 });
+    tm.rotation.x = -PI / 2; trap.add(tm); }
+  const setHatch = (k) => { trap.rotation.z = 1.66 * k; };   // 0 shut, flush .. 1 standing up, leaning back toward the rail
+  setHatch(0);
   // the calendar, the tea, the jars of paper stars (they pile up over the nights): the front left of the deck
   const cal = new THREE.Group(); cal.position.set(-1.0, 0, 1.35); cal.scale.setScalar(0.55); R.add(cal);
   put(H, cal, [rect(0.9, 1.0), plainP('#4a4560')], { rx: -0.15 });
@@ -176,8 +164,8 @@ export default async function roof(ctx) {
       (g) => D.rect(g, -0.28, 0, 0.56, 0.68, 0.12), 0.6), {});
     p.scale.setScalar(0.6); p.rotation.x = -PI / 2; return p;
   });
-  // three pigeons, two on the back railing and one on the hut's roof (they take off when the star falls)
-  const pigeons = [[0.3, 0.85, -2.3], [1.1, 0.85, -2.32], [-1.25, HUT.h + 0.24, -0.45]].map(([x, y, z], i) => { const b = bird(H, { col: ['#7a7f98', '#8a8fa6', '#6c7190'][i], s: 0.55, seed: i }); b.group.position.set(x, y, z); b.group.rotation.y = i % 2 ? 0.4 : -0.3; R.add(b.group); b.home = [x, y, z]; return b; });
+  // three pigeons on the back railing (they take off when the star falls)
+  const pigeons = [[-0.2, 0.85, -2.3], [-0.9, 0.85, -2.32], [-1.55, 0.85, -2.3]].map(([x, y, z], i) => { const b = bird(H, { col: ['#7a7f98', '#8a8fa6', '#6c7190'][i], s: 0.55, seed: i }); b.group.position.set(x, y, z); b.group.rotation.y = i % 2 ? 0.4 : -0.3; R.add(b.group); b.home = [x, y, z]; return b; });
   const homeH = popup(null, null, { node: house, height: ROOF_Y + 2, x: 0, z: 0, yaw: 0, level: true });
   const houseGlowCards = [...ground1.cards, ...attic.cards];
 
@@ -287,12 +275,9 @@ export default async function roof(ctx) {
   const me = actor(H, 'dreamer', { x: -0.9, z: 0.5, yaw: -0.3, scale: PS });
   const photo = card(H, photoArt({ w: 0.3, h: 0.36 }), { ppu: 260 }); photo.position.set(0, -0.96, 0.12); photo.rotation.x = -0.3; photo.visible = false; me.doll.userData.arms[1].add(photo);
   const handStar = card(H, K.starArt(0.38, { col: '#f8dc8a', inner: '#fff2c8' }), { ppu: 150, glow: 2.4 }); handStar.position.set(0, -0.95, 0.12); handStar.visible = false; me.doll.userData.arms[1].add(handStar);
-  const shawl = new THREE.Group(); shawl.position.set(0, 1.95, -0.07); me.doll.userData.body.add(shawl);
-  { const m = card(H, [[[-0.62, 0], [0.62, 0], [0.5, -1.1], [-0.5, -1.1]], plaid]); m.rotation.y = PI; shawl.add(m); }
-  shawl.rotation.x = -PI / 2; shawl.visible = false;
-  const fairYou = actor(H, 'you', { x: 6.5, z: 15.5, yaw: 0, seed: 740, scale: PS });
+  const fairYou = actor(H, 'you', { x: 6.5, z: 15.5, yaw: 0, seed: 740 });
   const YOU_AT = [TREE[0] - 0.6, TREE[1] + 1.7];
-  const treeYou = actor(H, 'you', { x: YOU_AT[0], z: YOU_AT[1], yaw: -2.4, seed: 760, scale: PS });
+  const treeYou = actor(H, 'you', { x: YOU_AT[0], z: YOU_AT[1], yaw: -2.4, seed: 760 });
   for (const a of [fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
   const moonMem = new THREE.Group(); moonMem.position.z = 0.25; phaseHolder.add(moonMem);
   { const mm = card(H, moonMemoryArt(), { ppu: 40, glow: 1.6 }); mm.scale.setScalar(1.15); mm.position.y = -4.8 * 1.15; moonMem.add(mm); }
@@ -340,13 +325,13 @@ export default async function roof(ctx) {
     { t0: 6.45, t1: 8.15, to: [[-1.15, -0.55], [-1.55, -1.1], FOOT], yaw: PI },                              // across the attic to the ladder
     { t0: 8.25, t1: 10.95, y: RF },                                                                           // up, rung by rung
     { t0: 10.95, t1: 11.3, yaw: 0.1 },                                                                        // turns round at the top
-    { t0: 11.3, t1: 11.9, to: [LANDING] },                                                                    // off the ladder onto the hut's floor
-    { t0: 12.05, t1: 14.25, to: [[-1.55, 0.3], [-0.45, 0.5], [0.05, -0.2], SITP], yaw: PI },               // out of the door, onto the futon
+    { t0: 11.3, t1: 11.9, to: [LANDING] },                                                                    // out of the hatch onto the deck
+    { t0: 12.05, t1: 14.25, to: [[-0.6, 0.1], [0.05, -0.2], SITP], yaw: PI },                                // across the deck, onto the futon
     { t0: 18.6, t1: 21.2, to: [[0.0, -0.5], [0.15, -1.55], LOOKOUT], yaw: 2.55 },                             // round the futon to the back corner
     { t0: 23.98, jump: [SITP[0], RF, SITP[1], PI] },                                                          // (a cut) the nights on the futon
     { t0: 27.45, t1: 28.6, to: [[0.0, 0.2], wishAt], yaw: 0, run: true },                                     // the run for the falling star
     { t0: 35.6, jump: [SITP[0], RF, SITP[1], PI] },                                                           // (a cut) lying under the constellations
-    { t0: 41.75, t1: 43.45, to: [[0.15, 0.25], [-0.6, 0.5], [-1.55, 0.35], LANDING], yaw: PI },                // back into the hut
+    { t0: 41.75, t1: 43.45, to: [[-0.4, -0.5], LANDING], yaw: PI },                                          // back to the hatch
     { t0: 43.45, t1: 43.9, to: [FOOT] },                                                                      // onto the ladder
     { t0: 43.9, t1: 45.3, y: AT },                                                                            // down
     { t0: 45.3, t1: 45.75, to: [NOOK], yaw: -0.25 },                                                           // a step into the attic
@@ -374,7 +359,6 @@ export default async function roof(ctx) {
     [8.15, POSE({ arms: [0.2, 0.2], head: [-0.25, 0] })],                                                                    // at the ladder, looking up
     [10.95, POSE({ arms: [0.3, 0.3], head: [-0.1, 0] })],
     [11.9, POSE({ arms: [0.25, 0.25], head: [0, 0] })],
-    [12.15, POSE({ arms: [1.35, 0.25], head: [0, 0] })],                                                                     // pushes the door open
     [12.55, POSE({ arms: [0.3, 0.25], head: [0, 0] })],
     [14.25, POSE({ arms: [0.25, 0.25], head: [0.25, 0] })],
     [14.7, POSE({ ...SITK, arms: [0.5, 0.5], spread: [-0.15, -0.15], lean: 0.1, head: [0.1, 0] })],                         // sits down on the futon
@@ -393,7 +377,7 @@ export default async function roof(ctx) {
     [24.95, POSE({ ...SITK, arms: [1.3, 1.3], spread: [-0.3, -0.3], lean: 0.35, head: [0.1, 0.2] })],
     [25.2, POSE({ ...LIE, arms: [1.6, 1.7], head: [-0.2, 0] })],                                                             // night 2: on his back, the photo up
     [25.65, POSE({ ...LIE, arms: [1.7, 1.6], head: [-0.2, 0.1] })],
-    [25.9, POSE({ ...SITK, arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.25, head: [0.5, 0] })],                          // night 3: dozing in the shawl
+    [25.9, POSE({ ...SITK, arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.25, head: [0.5, 0] })],                          // night 3: dozing, his head nodding
     [26.3, POSE({ ...SITK, arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.3, head: [0.7, 0.1] })],
     [26.72, POSE({ ...SITK, arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.32, head: [0.75, 0.1] })],
     [27.0, POSE({ ...SITK, arms: [0.4, 0.4], lean: -0.05, head: [-0.45, 0.3] })],                                           // startled
@@ -413,7 +397,7 @@ export default async function roof(ctx) {
   ], 'inout');
   const tracePose = (T) => { const s = Math.sin((T - 36.8) * 0.9) * 0.28, u = sstep(38.6, 39.6, T); return { spread: [0.25, lerp(-0.1 + s, -0.25, u)] }; };
   const hide = (a) => { a.h.reset(0); a.h.group.visible = false; }, show = (a) => { a.h.group.visible = true; a.h.reset(0); H.fold(a.h, true); };
-  at(0, () => { far.forEach((h) => h.reset(1)); hide(me); [fairYou, treeYou].forEach(hide); moonMem.visible = false; fair.forEach((f) => f.h.reset(0)); pathStars.forEach((h) => h.reset(0)); sleepers.forEach((s) => (s.rb.front.rotation.x = 0)); photo.visible = false; handStar.visible = false; shawl.visible = false; });
+  at(0, () => { far.forEach((h) => h.reset(1)); hide(me); [fairYou, treeYou].forEach(hide); moonMem.visible = false; fair.forEach((f) => f.h.reset(0)); pathStars.forEach((h) => h.reset(0)); sleepers.forEach((s) => (s.rb.front.rotation.x = 0)); photo.visible = false; handStar.visible = false; });
   at(2.0, () => show(me));                                       // he rises from the page kneeling by the box
   at(18.6, () => pathStars.forEach((h, i) => H.fold(h, true, 0.9 + i * 0.17)));
   at(21.4, () => { treeYou.place(YOU_AT[0], YOU_AT[1], -2.4); show(treeYou); });
@@ -454,14 +438,12 @@ export default async function roof(ctx) {
     });
     // the attic box stands open, its flaps folded right down its sides
     box.open(1, 3.05);
-    // the hut's door: he pushes it open and it swings shut behind him (out at 12, back in at 43)
-    setDoor(sstep(12.0, 12.4, T) * (1 - sstep(13.0, 13.6, T)) + sstep(42.6, 42.95, T) * (1 - sstep(43.65, 44.1, T)));
+    // the trapdoor: pushed up as his hands come through on the way up, lowered after him on the way down
+    setHatch(sstep(8.65, 9.15, T) * (1 - sstep(44.95, 45.4, T)));
     // the jars pile up, calendar pages fly off
     jars.forEach((p, i) => { p.rotation.x = -PI / 2 * (1 - clamp01(lift(T, 24.4 + i * 0.45, 0.5))); });
     pages.forEach((p, i) => { const t0 = 24.3 + i * 0.42, u = clamp01((T - t0) / 0.9); if (T < t0) { p.rotation.set(-0.15, 0, 0); p.position.set(0, 0.98, 0.05 + (5 - i) * 0.012); p.visible = true; return; }
       p.rotation.set(-0.15 - u * 2.6, u * 1.5, u * 0.8); p.position.set(u * 2.2, 0.98 + u * 4.5, 0.05 + u * 1.0); p.visible = u < 1; });
-    // the shawl comes round his shoulders for the third night
-    shawl.visible = T > 25.75 && T < 26.95; shawl.rotation.x = -PI / 2 * (1 - sstep(25.75, 25.95, T)) + (-PI / 2) * sstep(26.75, 26.95, T);
     // the weathervane turns in the night wind
     vaneHead.rotation.y = Math.sin(T * 0.35) * 1.2 + T * 0.05;
     // the pigeons: settled, then off into the sky when the star comes
@@ -494,7 +476,7 @@ export default async function roof(ctx) {
     const back = 0.71 * p.lie;
     me.place(st.x + Math.sin(st.yaw) * back, st.z + Math.cos(st.yaw) * back, st.yaw, st.y); me.h.group.visible = T > 2.0;
     const walking = st.gait > 0.02 && !cl;
-    if (walking) me.stride(st.walked / PS, st.gait, { ...p, legs: undefined, knees: undefined, arms: (T > 28.2 && T < 28.7) || (T > 11.95 && T < 12.55) ? p.arms : undefined });
+    if (walking) me.stride(st.walked / PS, st.gait, { ...p, legs: undefined, knees: undefined, arms: (T > 28.2 && T < 28.7) ? p.arms : undefined });
     else me.pose({ ...p, snap: !p.lie && !(p.y > 0.001) });
     photo.visible = (T > 3.85 && T < 5.72) || (T > 15.75 && T < 18.05) || (T > 25.2 && T < 25.72) || T > 46.0;
     // the memory of the two of them on this roof: she points at the moon; the fair: she spins
@@ -513,11 +495,11 @@ export default async function roof(ctx) {
     { t0: 0, t1: 4.6, a: { tgt: [0, 3, 6], az: 8, pitch: 30, dist: 54 }, b: { tgt: [-0.6, 4.5, 0.4], az: 6, pitch: 12, dist: 10 }, ease: 'inout', focus: [-0.7, 4.4, 0.4], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     { t0: 4.6, t1: 6.4, a: { tgt: [-0.6, 4.5, 0.4], az: 6, pitch: 12, dist: 10 }, b: { tgt: [-0.6, 4.4, 0.4], az: 12, pitch: 12, dist: 8.5 }, ease: 'sine', focus: meAt(1.0), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
     // across the attic to the ladder at the back left and up it, seen level through the open front (he climbs into the
-    // hatch); then up to the roof, to the stair hut's door he comes out of
+    // hatch); then up to the roof, where he comes out of the trapdoor
     { t0: 6.4, t1: 10.7, a: { tgt: [-0.6, 4.4, 0.4], az: 12, pitch: 12, dist: 8.5 }, b: { tgt: [-1.2, 5.4, -0.6], az: 14, pitch: 4, dist: 8.5 }, ease: 'sine', focus: meAt(1.2), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
-    { t0: 10.7, t1: 11.88, a: { tgt: [-1.2, 5.4, -0.6], az: 14, pitch: 4, dist: 8.5 }, b: { tgt: [-1.5, 7.5, 0.3], az: 22, pitch: 16, dist: 11.5 }, ease: 'inout', focus: [-1.55, RF + 1.2, -0.3], lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
-    // 2 out of the hut's door to the futon, lying down, the empty pillow; the stars let down above the town
-    { t0: 11.88, t1: 15.5, a: { tgt: [-1.5, 7.5, 0.3], az: 22, pitch: 16, dist: 11.5 }, b: { tgt: [1.0, 6.9, -0.1], az: 40, pitch: 38, dist: 10 }, ease: 'sine', focus: meAt(0.6), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
+    { t0: 10.7, t1: 11.88, a: { tgt: [-1.2, 5.4, -0.6], az: 14, pitch: 4, dist: 8.5 }, b: { tgt: [-1.3, 7.4, -0.6], az: 22, pitch: 16, dist: 11.5 }, ease: 'inout', focus: [-1.55, RF + 1.0, -1.2], lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
+    // 2 out of the hatch to the futon, lying down, the empty pillow; the stars let down above the town
+    { t0: 11.88, t1: 15.5, a: { tgt: [-1.3, 7.4, -0.6], az: 22, pitch: 16, dist: 11.5 }, b: { tgt: [1.0, 6.9, -0.1], az: 40, pitch: 38, dist: 10 }, ease: 'sine', focus: meAt(0.6), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     // 3 the moon rises behind him; the photo against it; the gold memory of the two of them beside him
     { t0: 15.5, t1: 17.94, a: { tgt: [0.7, 9.6, -4], az: -10, pitch: 5, dist: 15 }, b: { tgt: [0.8, 9.7, -4.2], az: -7, pitch: 5, dist: 13 }, ease: 'sine', focus: (T) => (T > 16.0 && T < 17.75 ? [12, 24, -86] : [me.x, RF + 1.0, me.z]), lens: { focusBand: 0.48, ramp: 0.36, maxBlur: 11 } },
     // 4 to the back corner, the star steps; then back along the star path to the lone tree and her
