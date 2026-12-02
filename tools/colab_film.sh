@@ -11,8 +11,8 @@ echo "== film $(date)"
 cd /content/mv && git fetch -q && git reset -q --hard origin/main && git log --oneline -1
 mkdir -p fonts ~/.fonts ~/.config/fontconfig out/film
 get() { [ -s "$2" ] || curl -sSL -o "$2" "$1"; }
-get 'https://github.com/google/fonts/raw/main/ofl/quicksand/Quicksand%5Bwght%5D.ttf' fonts/Quicksand.ttf
-get 'https://github.com/google/fonts/raw/main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf' fonts/ZCOOLKuaiLe-Regular.ttf
+get 'https://github.com/google/fonts/raw/main/apache/satisfy/Satisfy-Regular.ttf' fonts/Satisfy-Regular.ttf
+get 'https://github.com/google/fonts/raw/main/ofl/zhimangxing/ZhiMangXing-Regular.ttf' fonts/ZhiMangXing-Regular.ttf
 get 'https://github.com/google/fonts/raw/main/ofl/gelasio/Gelasio%5Bwght%5D.ttf' ~/.fonts/Gelasio.ttf
 get 'https://github.com/google/fonts/raw/main/ofl/gelasio/Gelasio-Italic%5Bwght%5D.ttf' ~/.fonts/Gelasio-Italic.ttf
 printf '%s\n' '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>' \

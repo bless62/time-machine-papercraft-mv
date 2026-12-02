@@ -12,8 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
 ap.add_argument('--lyrics', default=r'D:\Music\time machine歌词.txt'); ap.add_argument('--out', default='out/lyrics.ass')
 ap.add_argument('--secret', action='store_true', help='also store it as the repository secret LYRICS_ASS')
-ap.add_argument('--en', default='Quicksand', help='English font'); ap.add_argument('--en-bold', type=int, default=1)
-ap.add_argument('--cn', default='ZCOOL KuaiLe', help='Chinese font')
+ap.add_argument('--en', default='Satisfy', help='English font (handwriting)'); ap.add_argument('--en-bold', type=int, default=0)
+ap.add_argument('--cn', default='Zhi Mang Xing', help='Chinese font (志莽行书, the same light handwriting)')
 a = ap.parse_args()
 
 raw = [l.strip().rstrip('，,').strip() for l in io.open(a.lyrics, encoding='utf-8').read().split('\n') if l.strip()]
@@ -47,7 +47,7 @@ def ts(t):
     return f'{h}:{m:02d}:{s:05.2f}'
 
 # every line sits at the same place, a little below the lower third (tools/font_preview.py uses the same numbers)
-EN_Y, CN_Y, EN_SIZE, CN_SIZE = 860, 936, 72, 66
+EN_Y, CN_Y, EN_SIZE, CN_SIZE = 860, 936, 84, 72
 head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920

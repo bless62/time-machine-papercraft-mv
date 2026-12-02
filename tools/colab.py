@@ -7,14 +7,17 @@ Run it with the CLI's own Python (uv tool install google-colab-cli puts it there
 
     D:/DevTools/UV/tools/google-colab-cli/Scripts/python.exe tools/colab.py usage        # first run: sign-in link + code
     D:/DevTools/UV/tools/google-colab-cli/Scripts/python.exe tools/colab.py new --gpu T4 -s mv
+    $env:COLAB_ACCOUNT='2'; ... tools/colab.py usage                                     # a second Google account
 """
 import os
 import sys
 
 import colab_cli.auth as auth
 
-auth.KEYRING_USERNAME = 'oauth_token_time_machine'
-SESSIONS = os.path.expanduser('~/.config/colab-cli/sessions-time-machine.json')
+# COLAB_ACCOUNT=2 (or any name) selects another Google account for this project: its own login slot and session file
+ACCOUNT = os.environ.get('COLAB_ACCOUNT', '').strip()
+auth.KEYRING_USERNAME = 'oauth_token_time_machine' + (f'_{ACCOUNT}' if ACCOUNT else '')
+SESSIONS = os.path.expanduser('~/.config/colab-cli/sessions-time-machine' + (f'-{ACCOUNT}' if ACCOUNT else '') + '.json')
 
 from colab_cli.cli import main  # noqa: E402  (after the patch, so every token read and write uses this entry)
 
