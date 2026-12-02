@@ -59,7 +59,8 @@ export default async function album(ctx) {
   const spine = card(H, [rect(0.5, BOOK.d, -0.25, -BOOK.d / 2), plainP('#8a3a3a')]); spine.rotation.x = -PI / 2; spine.position.y = BOOK.h - 0.02; bookG.add(spine);
   popup(null, null, { node: bookG, height: 1, x: 0, z: 0, yaw: 0, level: true });
   // the photos: a polaroid printed with the moment, and a cut-out layer in front that stirs when he touches it
-  const LAYY = { fireworks: 2.5, bikes: 2.75, tv: 2.35 };
+  // where each cut-out stands on its photo: inside the picture (y 0.7 .. 3.3 on a 3.5 tall polaroid), the stir included
+  const LAYY = { fireworks: 2.2, bikes: 2.55, tv: 2.35 }, STIR = 0.08;
   const layer = {
     fireworks: () => P2.drawnPiece((g, ink) => { for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; g.fillStyle = ink(i % 2 ? '#f6c85a' : '#f28ab0'); D.poly(g, [[Math.cos(a) * 0.08, 0.5 + Math.sin(a) * 0.08], [Math.cos(a + 0.12) * 0.45, 0.5 + Math.sin(a + 0.12) * 0.45], [Math.cos(a - 0.12) * 0.45, 0.5 + Math.sin(a - 0.12) * 0.45]]); }
       g.fillStyle = ink('#fff3c0'); D.ell(g, 0, 0.5, 0.1, 0.1); }, { w: 1.0, h: 1.0, name: 'a firework from the photo' }),
@@ -166,14 +167,15 @@ export default async function album(ctx) {
   each((T, dt) => {
     life.setNight(0);
     // the photos' cut-outs stir when he touches them
-    photos.forEach((p, i) => { const u = clamp01((T - touch[i]) / 1.2); p.lay.rotation.z = Math.sin(u * PI * 3) * 0.18 * (1 - u); p.lay.position.y = LAYY[p.kind] + Math.sin(u * PI) * 0.15; p.h.group.visible = T < laydown[i] + 0.6; });
+    photos.forEach((p, i) => { const u = clamp01((T - touch[i]) / 1.2); p.lay.rotation.z = Math.sin(u * PI * 3) * 0.18 * (1 - u); p.lay.position.y = LAYY[p.kind] + Math.sin(u * PI) * STIR; p.h.group.visible = T < laydown[i] + 0.6; });
     frameTab.visible = (frame.p ?? 0) > 0.3;
     // the kite flies on its string until it snaps, then drifts away; she is lifted like a sheet and folds away
-    const kx = TREE[0] + 4 + Math.sin(T * 0.7) * 1.2, ky = 9 + Math.sin(T * 1.1) * 0.6, kz = TREE[1] - 4;
-    if (T < 81.0) kite.position.set(kx, ky, kz); else { const u = T - 81.0; kite.position.set(kx + u * 2.4, ky + u * 1.8, kz - u * 1.6); }
+    // (up to the left of the blossom tree, over the lamp: in the frame of the park shot, its string clear of the crown)
+    const kx = TREE[0] - 4.6 + Math.sin(T * 0.7) * 0.7, ky = 5.6 + Math.sin(T * 1.1) * 0.35, kz = TREE[1] + 5.0;
+    if (T < 81.0) kite.position.set(kx, ky, kz); else { const u = T - 81.0; kite.position.set(kx - u * 1.6, ky + u * 2.0, kz - u * 2.2); }
     kite.rotation.set(0, Math.atan2(cam.x - kite.position.x, cam.z - kite.position.z), Math.sin(T * 1.7) * 0.25 + (T > 81 ? (T - 81) * 0.9 : 0)); kite.visible = T > 77.2 && T < 90;
     const hand = new THREE.Vector3(); me.doll.userData.arms[1].localToWorld(hand.set(0, -0.9, 0.05));
-    const sv = T > 77.5 && T < 81.0; stringLine.visible = sv;
+    const sv = T > 78.9 && T < 81.0; stringLine.visible = sv;   // from when he has sat down and raised it
     if (sv) { const a = hand, b = kite.position, mid = a.clone().add(b).multiplyScalar(0.5); stringLine.position.copy(mid); stringLine.scale.set(1, a.distanceTo(b), 1); stringLine.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); }
     her.h.group.visible = T > 77.0 && T < 86.5;
     if (T < 82.3) { her.place(HER[0], HER[1], -0.5, 0); her.pose(herPose(T)); her.h.group.rotation.set(0, -0.5, 0); }
