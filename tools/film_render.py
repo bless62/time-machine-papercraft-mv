@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILM = json.load(open(os.path.join(ROOT, 'film.json')))
 FPS = FILM['fps']
 HALF = FPS // 2           # frames each side of a boundary: a one-second transition centred on it
-TRANS = {'station': 'circleopen', 'album': 'coverleft', 'garden': 'smoothleft', 'dreamland': 'smoothright', 'sleepless': 'circleclose', 'dawn': 'fade'}
+TRANS = {'station': 'circleopen', 'album': 'coverleft', 'garden': 'smoothleft', 'dreamland': 'smoothright', 'sleepless': 'fade', 'dawn': 'fade'}
 FF = shutil.which('ffmpeg')
 
 

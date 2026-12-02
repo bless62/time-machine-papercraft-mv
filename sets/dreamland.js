@@ -80,7 +80,7 @@ export default async function dreamland(ctx) {
   const BS = 0.6, bedNode = K.makeBed(H, { machine: true, seed: 5600, quilt: '#5f6fb8', quilt2: '#f3cf6a', wood: '#8a5a3e', ppu: 70 }); bedNode.scale.setScalar(BS);
   const bed = popup(null, null, { node: bedNode, height: 2.2, x: -0.6, z: 1.6, yaw: 0, level: true });
   const BU = bedNode.userData;
-  const photo = card(H, photoArt(), { ppu: 160 });
+  const photo = card(H, photoArt({ w: 0.3, h: 0.36 }), { ppu: 260 });
 
   // ---- 2. the dream: houses hanging upside down from the stars, a paper whale, clouds, the road's seasons, the lone tree --------
   let rnd = K.rnd(5501);
@@ -116,10 +116,8 @@ export default async function dreamland(ctx) {
   // ---- 3. the people ----------------------------------------------------------------------------------------------------------
   const me = actor(H, 'dreamer', { x: 2.4, z: 4.6, yaw: PI });
   const her = actor(H, 'you', { x: HER[0], z: HER[1], yaw: -1.2 });
-  photo.position.set(0, -0.92, 0.07); photo.rotation.x = -0.3; photo.visible = false; me.doll.userData.arms[1].add(photo);
+  photo.position.set(0, -0.96, 0.12); photo.rotation.x = -0.3; photo.visible = false; me.doll.userData.arms[1].add(photo);
   const herPencil = pencilFade(her.doll);
-  const under = quiltCanvas({ a: '#5f6fb8', b: '#7684c8', star: '#f3cf6a' });
-  const curl = edgeCurl(H, { under });
 
   // ---- 4. life -----------------------------------------------------------------------------------------------------------
   const life = createLife({ scene: H.scene, camera: H.camera, heroHeight: 2.1, seed: 51, wind: [0.6, 0.2], box: { w: 22, d: 18, h: 6 } });
@@ -179,7 +177,6 @@ export default async function dreamland(ctx) {
     snow.forEach((m, i) => { const u = ((T * 0.4 + i * 0.137) % 1); m.visible = T > 129.4 && T < 132.5; m.position.set(10 + (i * 0.31) % 12, 7 - u * 7, -12 + (i * 0.53) % 10); m.lookAt(cam); });
     // the alarm clock rings; the dream rolls in from its edges; she fades to pencil
     alarm.rotation.z = T > 138.4 ? Math.sin(T * 42) * 0.12 : Math.sin(T * 0.5) * 0.03;
-    curl.update(EASE_OUT(clamp01((T - 139.6) / 2.7)), 5);
     herPencil.fade(clamp01((T - 139.2) / 2.4), T);
     // him: walk in, the coat, onto the bed, ride it, jump down, run to her
     if (T < 119.4) { const u = sstep(117.32, 118.3, T); me.place(lerp(2.4, 2.0, u), lerp(4.6, -0.4, u), lerp(PI + 0.1, PI - 0.6, u), 0); if (T < 118.3) me.stride((T - 117.32) * 1.6, 1 - sstep(118.0, 118.3, T)); else me.pose(mPose(T)); }
@@ -214,8 +211,7 @@ export default async function dreamland(ctx) {
     { t0: 137.2, t1: 143.3, a: { tgt: [63.7, 1.4, -9.2], az: 24, pitch: 10, dist: 8 }, b: { tgt: [63.8, 2.6, -9.4], az: 10, pitch: 6, dist: 10 }, ease: 'sine', focus: [63.75, 1.2, -9.4], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
   ], { fov: 42 }));
 
-  sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, -2], t0: 121.5, speed: 9, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h, her.h], ignore: [roomH, bed, ...(BU.parts || []), ...far] });
+  sketchReveal(H, F, sheet, { unAt: (x, z) => 139.0 + Math.max(0, 48 - Math.hypot(x - 63.7, z + 9.4)) * 0.05, at: frontAt({ origin: [0, -2], t0: 121.5, speed: 9, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h, her.h], ignore: [roomH, bed, ...(BU.parts || []), ...far] });
   window.__dbg = { me, her, bed };
-  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }

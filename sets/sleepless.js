@@ -185,7 +185,7 @@ export default async function sleepless(ctx) {
   const meAt = (dy = 1.2) => () => [me.x, me.h.group.position.y + dy, me.z];
   F.camera(cameraRig([
     // 25 the dream rolls shut into his bed: he jolts up; coffee, slaps, pacing; the quilt reaching for him
-    { t0: 141.3, t1: 143.2, a: { tgt: [R(-0.9, 1.2)[0], 1.0, R(-0.9, 1.2)[1]], az: 12, pitch: 60, dist: 3.4 }, b: { tgt: [R(-0.6, 0.8)[0], 1.5, R(-0.6, 0.8)[1]], az: 14, pitch: 18, dist: 7.5 }, ease: 'out', focus: meAt(1.0), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
+    { t0: 141.3, t1: 143.2, a: { tgt: [R(-0.6, 0.8)[0], 1.3, R(-0.6, 0.8)[1]], az: 8, pitch: 24, dist: 10.5 }, b: { tgt: [R(-0.6, 0.8)[0], 1.5, R(-0.6, 0.8)[1]], az: 14, pitch: 18, dist: 7.5 }, ease: 'out', focus: meAt(1.0), lens: { focusBand: 0.4, ramp: 0.32, maxBlur: 13 } },
     { t0: 143.2, t1: 146.16, a: { tgt: [R(-0.6, 0.8)[0], 1.5, R(-0.6, 0.8)[1]], az: 14, pitch: 18, dist: 7.5 }, b: { tgt: [R(-0.4, 0.4)[0], 1.4, R(-0.4, 0.4)[1]], az: 6, pitch: 16, dist: 8.5 }, ease: 'sine', focus: meAt(1.1), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     // 26 her face on the dream cards; turned over one by one; the curtains on the moon
     { t0: 146.16, t1: 151.8, a: { tgt: [R(0.2, 0.4)[0], 1.4, R(0.2, 0.4)[1]], az: 6, pitch: 12, dist: 7.5 }, b: { tgt: [R(0.8, -0.8)[0], 1.3, R(0.8, -0.8)[1]], az: 0, pitch: 12, dist: 7 }, ease: 'sine', focus: meAt(1.1), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
@@ -199,6 +199,5 @@ export default async function sleepless(ctx) {
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [ROOM[0] + 4, 2], t0: 151.6, speed: 7.5, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h], ignore: [roomH, bed, ...(BU.parts || []), ...parts, ladder, ...far] });
   window.__dbg = { me };
-  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }

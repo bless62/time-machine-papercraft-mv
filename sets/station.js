@@ -108,6 +108,7 @@ export default async function station(ctx) {
     return g;
   };
   const loco = carBody(5.6, '#3c5a8a', -10, 'loco'), car1 = carBody(7, '#b0533f', -4.0, 'car'), car2 = carBody(7, '#5ea6a0', 3.4, 'car2');
+  ['#e0a35a', '#8a7fd0', '#c977a6', '#6f86d6', '#7fb08a', '#d9705f'].forEach((c, i) => carBody(7, c, 10.8 + i * 7.4, i % 2 ? 'car2' : 'car'));   // a long train: eight cars in all
   const cab = prismFold([[-1.1, 0], [1.1, 0], [1.1, -2.4], [-1.1, -2.4]], { h: 1.6, roof: 'flat', paper: H.paper, seed: 2290, print: H.cardOpts(0, -2, 1, null, 1.2), paints: { wall: facadeP('#3c5a8a', { trim: '#fbf3e6', wins: [[1.1, 0.4, 0.8, 0.8]] }), roof: plainP('#2a3a5e') } });
   cab.position.set(1.6, 3.15, 1.2); loco.add(cab);
   const funnel = new THREE.Group(); funnel.position.set(-1.9, 3.15, 0); loco.add(funnel);
@@ -210,7 +211,7 @@ export default async function station(ctx) {
     let tx;
     if (T < 51.2) tx = 80; else if (T < 53.4) tx = lerp(80, 0, EASE_OUT((T - 51.2) / 2.2)); else if (T < 54.16) tx = 0;
     else { const u = T - 54.16; tx = -(u * u * 0.55) - (u > 2 ? (u - 2) * 2.5 : 0); tx += sstep(57.4, 58.2, T) * 2.4 * (1 - sstep(58.45, 58.9, T)) + sstep(58.45, 58.9, T) * 0; }
-    train.position.x = tx; train.visible = tx > -70;
+    train.position.x = tx; train.visible = tx > -140;
     const spin = (train.userData.last ?? tx) - tx; train.userData.last = tx; wheels.forEach((w) => { w.rotation.z += spin / 0.5; });
     // the clock hands and its gears
     minH.rotation.z = minAngle(T); hourH.rotation.z = -(PI * 0.62) - (T - 46) * 0.004;
@@ -270,7 +271,6 @@ export default async function station(ctx) {
 
   // ---- 8. the page stands up from the photo: colour and pop-up from her outward ------------------------------------------
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [2, 2], t0: 47.5, speed: 7.5, R: 8, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [conductor, ...far] });
-  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }
 /** the conductor: navy uniform with brass buttons, a peaked cap, a moustache (nothing like him) */

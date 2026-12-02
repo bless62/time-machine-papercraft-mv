@@ -114,7 +114,7 @@ export default async function dawn(ctx) {
   const face = faceKit(H, me.doll);
   const [armL, armR] = me.doll.userData.arms;
   const holdIn = (arm, art, ppu) => { const m = card(H, art, { ppu }); m.position.set(0, -0.98, 0.07); m.visible = false; arm.add(m); return m; };
-  const photo = holdIn(armR, photoArt(), 160); photo.position.y = -0.92; photo.rotation.x = -0.3;
+  const photo = holdIn(armR, photoArt({ w: 0.3, h: 0.36 }), 260); photo.position.set(0, -0.96, 0.12); photo.rotation.x = -0.3;
   const flowerR = holdIn(armR, flowerArt(0.5), 220), flowerL = holdIn(armL, flowerArt(0.5), 220);
   const chestFlower = card(H, flowerArt(0.45), { ppu: 220 }); chestFlower.position.set(-0.18, 1.3, 0.07); chestFlower.visible = false; me.doll.userData.body.add(chestFlower);
   const her = actor(H, 'you', { x: 0.6, z: 2.15, yaw: 0 }); pencilize(her.doll);
@@ -146,8 +146,8 @@ export default async function dawn(ctx) {
     [182.6, [0.0, 1.25, PI - 0.6]], [184.6, [0.0, 1.25, PI - 0.6]], [185.0, [0.2, 1.6, 0.35]], [185.8, [0.2, 1.6, 0.35]]], 'inout');
   const mPose = track([
     [165.64, POSE({ arms: [0.2, 0.2], lean: 0.12, head: [0.3, 0] })], [167.1, POSE({ arms: [0.3, 0.3], lean: 0.15, head: [0.3, 0] })],
-    [167.7, SIT({ arms: [0.4, 0.4], lean: -0.25, head: [0.2, 0] })], [168.2, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4] })],
-    [168.9, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, 0.2] })], [169.6, POSE({ lie: 1, arms: [0.3, 2.4], spread: [0.4, -0.1] })], [170.7, POSE({ lie: 1, arms: [0.3, 2.4], spread: [0.4, -0.1] })],   // the photo to the last star
+    [167.7, SIT({ arms: [0.4, 0.4], lean: -0.25, head: [0.2, 0] })], [168.2, SIT({ arms: [0.35, 0.35], lean: -0.3, head: [0.3, 0] })],
+    [168.9, SIT({ arms: [0.4, 0.7], lean: -0.2, head: [-0.1, 0] })], [169.6, SIT({ arms: [0.4, 2.6], spread: [0, 0.35], lean: -0.15, head: [-0.45, 0.2] })], [170.7, SIT({ arms: [0.4, 2.6], spread: [0, 0.35], lean: -0.15, head: [-0.45, 0.2] })],   // the photo to the last star
     [171.4, SIT({ arms: [0.4, 0.5], head: [-0.2, 0.3] })], [173.0, SIT({ arms: [0.4, 0.5], head: [-0.4, 0.1] })],   // turns to her; the sky
     [176.2, SIT({ arms: [0.4, 0.5], head: [-0.35, 0.05] })], [177.0, SIT({ arms: [0.4, 0.5], head: [0.05, -0.45] })],
     [177.6, SIT({ arms: [0.4, 0.5], head: [0.15, -0.5], lean: 0.08 })], [179.6, SIT({ arms: [0.5, 0.6], head: [0.1, -0.45] })],
@@ -168,7 +168,7 @@ export default async function dawn(ctx) {
 
   at(F.FROM, () => { far.forEach((h) => h.reset(1)); daySky.reset(0); me.h.reset(1); her.h.reset(0); her.h.group.visible = false; flower.reset(0); flower.group.visible = false; folk.forEach((a) => a.h.reset(1));
     for (const m of [photo, flowerR, flowerL, chestFlower, photoInHollow]) m.visible = false; coverPiv.visible = false; });
-  at(168.9, () => { photo.visible = true; photo.rotation.y = PI; }); at(170.9, () => { photo.visible = false; photo.rotation.y = 0; });
+  at(168.9, () => { photo.visible = true; }); at(170.9, () => { photo.visible = false; });
   at(170.9, () => { her.h.group.visible = true; H.fold(her.h, true); });
   at(179.6, () => H.fold(her.h, false));
   at(180.4, () => { her.h.group.visible = false; flower.group.visible = true; H.fold(flower, true); });
@@ -199,7 +199,7 @@ export default async function dawn(ctx) {
     const wx = lerp(30, 6, clamp01((T - 193.5) / 24)); walker.place(wx, 2.4, noProfile(-PI / 2, wx, 2.4, cam)); walker.stride((T - 193.5) * 1.4, T > 193.5 && T < 217.5 ? 1 : 0);
     dog.group.position.set(wx - 1.5, 0, 2.6); dog.group.rotation.y = PI; dog.update(T, T < 217.5 ? 1 : 0); leash.set(handAt(walker.doll, 1), V(wx - 1.85, 0.62, 2.62));
     auntie.place(LINE[0] + 0.4 + Math.sin(T * 0.3) * 0.5, LINE[1] - 0.8, 0); auntie.pose(POSE({ arms: T > 196.2 && T < 200.4 ? [2.5 + Math.sin(T * 3) * 0.2, 2.3] : [0.3, 0.3], head: [-0.25, 0] }));
-    grandpa.place(33, 8.5, 0, 0.5); grandpa.pose(POSE({ sit: 1, legs: [1.4, 1.3], arms: [0.5, 0.6], head: [0.1, Math.sin(T * 0.4) * 0.3] }));
+    grandpa.place(33, 8.5, 0, 0.5); grandpa.pose(POSE({ sit: 1, legs: [0.25, 0.2], lspread: [0.15, 0.15], arms: [0.5, 0.6], head: [0.1, Math.sin(T * 0.4) * 0.3], floor: -0.7 }));
     // him
     face.lids(T > 167.9 && T < 168.5 ? sstep(167.9, 168.1, T) * (1 - sstep(168.3, 168.5, T)) : 0);
     face.smile(sstep(178.4, 178.8, T) * (1 - sstep(180.6, 181.2, T)) + sstep(203.9, 204.3, T));
@@ -238,7 +238,7 @@ export default async function dawn(ctx) {
     // 29 up to the tree, down into the grass at its foot, eyes closed
     { t0: 165.64, t1: 168.4, path: (e) => ({ tgt: [lerp(-3, -0.6, e), 1.3, lerp(4.4, 2.2, e)], az: lerp(-20, 8, e), pitch: lerp(12, 22, e), dist: lerp(10, 6.5, e) }), ease: 'inout', focus: meAt(0.9), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     // 30 eyes open; the photo held up to the last star (low beside him, looking up past the crown)
-    { t0: 168.4, t1: 170.74, a: { pos: [-0.3, 0.9, 1.6], tgt: [-4.34, 3.82, -7.07] }, b: { pos: [-0.35, 0.95, 1.65], tgt: [-4.6, 4.2, -7.0] }, ease: 'sine', focus: [-0.5, 1.1, 0.15], lens: { focusBand: 0.6, ramp: 0.45, maxBlur: 9 } },
+    { t0: 168.4, t1: 170.74, a: { pos: [-3.5, 0.5, 7.5], tgt: [-4.3, 3.1, -2.5] }, b: { pos: [-3.3, 0.55, 7.1], tgt: [-4.5, 3.4, -2.8] }, ease: 'sine', focus: [-0.7, 1.3, 1.7], lens: { focusBand: 0.6, ramp: 0.45, maxBlur: 9 } },
     // 31 she sits beside him in pencil; the sky; her hand on his hair; she folds back; the flower; the photo into the hollow
     { t0: 170.74, t1: 180.8, a: { tgt: [0.1, 1.0, 2.1], az: 4, pitch: 8, dist: 6.4 }, b: { tgt: [0.1, 1.0, 2.1], az: -6, pitch: 7, dist: 5.2 }, ease: 'sine', focus: [0.1, 1.0, 2.1], lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
     { t0: 180.8, t1: 185.0, a: { tgt: [0.1, 1.0, 2.1], az: -6, pitch: 10, dist: 5.2 }, b: { tgt: [0.3, 1.2, 1.2], az: 30, pitch: 7, dist: 4.8 }, ease: 'inout', focus: (T) => (T < 182.4 ? [FLOWER[0], 0.6, FLOWER[1]] : [lt.hollow[0], lt.hollow[1], 0.6]), lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12 } },
@@ -258,6 +258,5 @@ export default async function dawn(ctx) {
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [-3, 4], t0: 165.8, speed: 7.0, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h, ...folk.map((a) => a.h)], ignore: [her.h, flower, ...far],
     unAt: (x, z) => 214.6 + Math.max(0, 75 - Math.hypot(x - 20, z)) * 0.035 });
   window.__dbg = { me, her, child };
-  clearView(H, F, { until: 214.5 });   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }

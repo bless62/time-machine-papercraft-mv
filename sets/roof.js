@@ -265,7 +265,7 @@ export default async function roof(ctx) {
   // ---- 4. the people: him, and the gold of the memories (the two of them on the roof; her at the fair and under the tree) ------
   const PS = 0.75;                                                                  // people ~2.06 tall: two thirds of a storey
   const me = actor(H, 'dreamer', { x: -0.9, z: 0.5, yaw: -0.3, scale: PS });
-  const photo = card(H, photoArt(), { ppu: 140 }); photo.position.set(0, -0.92, 0.07); photo.rotation.x = -0.4; photo.visible = false; me.doll.userData.arms[1].add(photo);
+  const photo = card(H, photoArt({ w: 0.3, h: 0.36 }), { ppu: 260 }); photo.position.set(0, -0.96, 0.12); photo.rotation.x = -0.3; photo.visible = false; me.doll.userData.arms[1].add(photo);
   const handStar = card(H, K.starArt(0.38, { col: '#f8dc8a', inner: '#fff2c8' }), { ppu: 150, glow: 2.4 }); handStar.position.set(0, -0.95, 0.12); handStar.visible = false; me.doll.userData.arms[1].add(handStar);
   const shawl = new THREE.Group(); shawl.position.set(0, 1.95, -0.07); me.doll.userData.body.add(shawl);
   { const m = card(H, [[[-0.62, 0], [0.62, 0], [0.5, -1.1], [-0.5, -1.1]], plaid]); m.rotation.y = PI; shawl.add(m); }

@@ -198,6 +198,5 @@ export default async function garden(ctx) {
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [0, -13], t0: 95.0, speed: 6.5, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [...far] });
   window.__dbg = { me, her };
-  clearView(H, F);   // nothing stands between the lens and the subject: it lies down as the camera passes
   H.start();
 }
