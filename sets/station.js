@@ -17,7 +17,7 @@ import { createLife } from 'papercraft/lib/paper-life.js';
 import { prismFold } from 'papercraft/lib/paperkit-3d.js';
 import { P2, THREE, film, cameraRig, track, POSE, shade, base, sstep, lerp, clamp01, lift, printText, circlePts, clearView } from '../mv/core.js';
 import * as K from '../mv/props.js';
-import { actor } from '../mv/doll.js';
+import { actor, walkPlan } from '../mv/doll.js';
 import { solidWorld } from '../mv/solid.js';
 import { sketchReveal, frontAt } from '../mv/reveal.js';
 import { building, gable } from '../mv/town.js';
@@ -97,26 +97,81 @@ export default async function station(ctx) {
     popup(null, null, { node: sg, height: 5.5, x: 22, z: -0.6, yaw: 0, level: true }); }
 
   // ---- 2. the train: a locomotive with its funnel and two carriages, wheels that turn ------------------------------------
-  const train = new THREE.Group(); H.scene.add(train); train.position.set(80, 0, TRACK_Z);
+  // The train stands on a hinge at the track (so mv/solid.js can lift a puppet onto its real floors and plates); train.x is its
+  // travel. Every carriage is built of cards: platform-side wall with two door openings, far wall, ends, floor, roof, a
+  // footboard under each door that reaches the platform edge, and two sliding leaves per door that run in pockets behind the wall.
+  const train = new THREE.Group(); train.position.set(80, 0, 0);
   const wheels = [];
-  const carBody = (len, col, x0, kind) => {
+  const SURF = 1.026, STEP = 0.094;   // the platform's walking surface (measured on the built page) and the height of each of the two steps up
+  const CAR = { h: 3.55, y0: 0.55, floor: SURF + 2 * STEP, dw: 1.6, dh: 2.45, dx: 1.6, hd: 1.3, plate: SURF + STEP, edge: 2.34 };   // body height and base, floor top, door width and height, door offset from the car's middle, half depth, footboard top, platform edge (z in the car's frame)
+  const wheelAt = (g, x, R, z = 1.36, hub = '#e0766a') => { const w = new THREE.Group(); w.position.set(x, 0.55, z); g.add(w); w.add(card(H, K.gearArt({ R, n: 14, col: '#3a3046', hub }), { ppu: 80 })); wheels.push(w); };
+  const carBody = (len, col, x0) => {   // the locomotive: a plain boiler box
     const g = new THREE.Group(); g.position.x = x0 + len / 2; train.add(g);
-    const wins = []; for (let x = 0.9; x < len - 0.6; x += 1.4) wins.push([x, 1.5, 0.9, 1.0]);
-    const side = facadeP(col, { trim: '#fbf3e6', wins: kind === 'loco' ? [[len - 1.1, 1.6, 0.9, 0.9]] : wins, door: kind === 'car2' ? [1.6, 0.8, 2.3] : null, doorCol: shade(col, -0.25), bands: true });
-    const box = prismFold([[-len / 2, 0], [len / 2, 0], [len / 2, -2.6], [-len / 2, -2.6]], { h: kind === 'loco' ? 2.6 : 3.0, roof: 'flat', paper: H.paper, seed: 2200 + wheels.length, print: H.cardOpts(0, -2, 1, null, 1.2), paints: { wall: [side, plainP(shade(col, -0.1)), side, plainP(shade(col, -0.1))], roof: plainP(shade(col, -0.3)) } });
+    const side = facadeP(col, { trim: '#fbf3e6', wins: [[len - 1.1, 1.6, 0.9, 0.9]], doorCol: shade(col, -0.25), bands: true });
+    const box = prismFold([[-len / 2, 0], [len / 2, 0], [len / 2, -2.6], [-len / 2, -2.6]], { h: 2.6, roof: 'flat', paper: H.paper, seed: 2200 + wheels.length, print: H.cardOpts(0, -2, 1, null, 1.2), paints: { wall: [side, plainP(shade(col, -0.1)), side, plainP(shade(col, -0.1))], roof: plainP(shade(col, -0.3)) } });
     box.position.set(0, 0.55, 1.3); g.add(box);
-    for (let x = -len / 2 + 0.9; x < len / 2 - 0.5; x += kind === 'loco' ? 1.3 : len - 1.8) { const w = new THREE.Group(); w.position.set(x, 0.55, 1.36); g.add(w); w.add(card(H, K.gearArt({ R: kind === 'loco' ? 0.55 : 0.45, n: 14, col: '#3a3046', hub: '#e0766a' }), { ppu: 80 })); wheels.push(w); }
+    for (let x = -len / 2 + 0.9; x < len / 2 - 0.5; x += 1.3) wheelAt(g, x, 0.55);
     return g;
   };
-  const loco = carBody(5.6, '#3c5a8a', -10, 'loco'), car1 = carBody(7, '#b0533f', -4.0, 'car'), car2 = carBody(7, '#5ea6a0', 3.4, 'car2');
-  ['#e0a35a', '#8a7fd0', '#c977a6', '#6f86d6', '#7fb08a', '#d9705f'].forEach((c, i) => carBody(7, c, 10.8 + i * 7.4, i % 2 ? 'car2' : 'car'));   // a long train: eight cars in all
-  const cab = prismFold([[-1.1, 0], [1.1, 0], [1.1, -2.4], [-1.1, -2.4]], { h: 1.6, roof: 'flat', paper: H.paper, seed: 2290, print: H.cardOpts(0, -2, 1, null, 1.2), paints: { wall: facadeP('#3c5a8a', { trim: '#fbf3e6', wins: [[1.1, 0.4, 0.8, 0.8]] }), roof: plainP('#2a3a5e') } });
+  const doorList = [];   // every door of the train: { car, c (its middle in the car's frame), L, R (the leaves), set(k) open 0..1, x() its middle in the world }
+  const carriage = (len, col, x0) => {
+    const g = new THREE.Group(); g.position.x = x0 + len / 2; train.add(g);
+    const { h: CH, y0: Y0, floor: FL, dw, dh, dx, hd } = CAR, trim = '#fbf3e6', hl = len / 2, fy = FL - Y0, doors = [-dx, dx];
+    const mk = (pts, paint, o = {}) => card(H, [pts, paint], { ppu: 60, ...o });
+    const WIN = [0, 1.6, 1.1, 1.1];
+    // the inside of a wall: cream with a wooden dado and the windows (painted on the card's back)
+    const inside = (wins) => (P) => {
+      base(P, '#efe2c8', { k: 0.05 });
+      const { x0, x1 } = P.box;
+      P.layer((gg) => { gg.fillStyle = '#b98f62'; gg.fillRect(x0 - 1, 0, x1 - x0 + 2, 0.95); }, '#b98f62', { lip: 0.6 });
+      for (const [cx, cy, w, h] of wins) P.draw((gg) => { gg.fillStyle = '#f7e1b0'; D.rect(gg, cx - w / 2, cy, w, h, 0.03); });
+      for (const [cx, cy, w, h] of wins) P.glow((gg) => D.rect(gg, cx - w / 2, cy, w, h, 0.03));
+    };
+    // the door frames printed round the openings (trim, raised like the window frames)
+    const frames = (P) => P.layer((gg) => {
+      gg.fillStyle = trim;
+      for (const c of doors) { D.rect(gg, c - dw / 2 - 0.13, fy, 0.13, dh + 0.13, 0.03); D.rect(gg, c + dw / 2, fy, 0.13, dh + 0.13, 0.03); D.rect(gg, c - dw / 2 - 0.13, fy + dh, dw + 0.26, 0.13, 0.03); }
+    }, trim, { lip: 0.8 });
+    const front = mk(rect(len, CH, -hl, 0), (P) => { facadeP(col, { trim, wins: [WIN], bands: true })(P); frames(P); }, { holes: doors.map((c) => rect(dw, dh, c - dw / 2, fy)), back: inside([WIN]) });
+    front.position.set(0, Y0, hd); g.add(front);
+    const farWins = [[-2.2, 1.6, 1.1, 1.1], WIN, [2.2, 1.6, 1.1, 1.1]];
+    const far = mk(rect(len, CH, -hl, 0), facadeP(col, { trim, wins: farWins, bands: true }), { back: inside(farWins) });
+    far.position.set(0, Y0, -hd); far.rotation.y = PI; g.add(far);
+    const endWin = [[0, 1.6, 0.8, 1.0]];
+    for (const sd of [-1, 1]) { const e = mk(rect(2 * (hd - 0.03), CH, -(hd - 0.03), 0), facadeP(shade(col, -0.1), { trim, wins: endWin, bands: true }), { back: inside(endWin) }); e.position.set(sd * (hl - 0.03), Y0, 0); e.rotation.y = sd * PI / 2; g.add(e); }
+    const roof = mk(rect(len + 0.1, 2 * hd + 0.1, -(len + 0.1) / 2, -(hd + 0.05)), plainP(shade(col, -0.3)), { back: plainP('#efe6d2') }); roof.rotation.x = -PI / 2; roof.position.y = Y0 + CH + 0.03; g.add(roof);
+    const floor = mk(rect(len - 0.1, 2 * hd - 0.08, -(len - 0.1) / 2, -(hd - 0.04)), boardsP('#b98a5e')); floor.rotation.x = -PI / 2; floor.position.y = FL - 0.03; g.add(floor);
+    // the footboard under each door: wooden planks with the yellow edge line, from the wall to the platform's edge
+    const PL = CAR.edge - hd - 0.03;
+    const plateP = (P) => { boardsP('#a8845e')(P); P.layer((gg) => { const { x0, x1, y0 } = P.box; gg.fillStyle = '#f2c94c'; gg.fillRect(x0, y0, x1 - x0, 0.14); }, '#f2c94c', { lip: 0.6 }); };
+    // the two leaves of a door: painted doors with a lit pane, in a pocket a little behind the wall; they slide apart along it
+    const leafP = (P) => {
+      const dcol = shade(col, -0.28);
+      base(P, dcol, { k: 0.05 });
+      P.layer((gg) => { gg.fillStyle = shade(dcol, 0.16); D.rect(gg, -0.3, 0.3, 0.6, dh - 0.6, 0.05); }, shade(dcol, 0.16), { depth: 0.3 });
+      P.draw((gg) => { gg.fillStyle = '#f7e1b0'; D.rect(gg, -0.2, dh * 0.5, 0.4, 0.8, 0.04); });
+      P.glow((gg) => D.rect(gg, -0.2, dh * 0.5, 0.4, 0.8, 0.04));
+    };
+    const leaves = doors.map((c) => {
+      const pl = mk(rect(dw, PL, -dw / 2, -PL), plateP, { t: 0.04 }); pl.rotation.x = -PI / 2; pl.position.set(c, CAR.plate - 0.02, hd + 0.03); g.add(pl);
+      const leaf = (z) => { const m = mk(rect(0.84, dh, -0.42, 0), leafP, { t: 0.05 }); m.position.set(c, Y0 + fy + 0.02, z); g.add(m); return m; };
+      const L = leaf(hd - 0.14), R = leaf(hd - 0.2);
+      const d = { car: g, c, L, R, k: 0, set(k) { d.k = k; L.position.x = c - 0.4 - 0.86 * k; R.position.x = c + 0.4 + 0.86 * k; }, x: () => train.position.x + g.position.x + c };
+      d.set(0); doorList.push(d); return d;
+    });
+    for (const x of [-3.0, 3.0]) wheelAt(g, x, 0.45);
+    return { g, doors: leaves };
+  };
+  const loco = carBody(5.6, '#3c5a8a', -10), car1 = carriage(7, '#b0533f', -4.0), car2 = carriage(7, '#5ea6a0', 3.4);
+  ['#e0a35a', '#8a7fd0', '#c977a6', '#6f86d6', '#7fb08a', '#d9705f'].forEach((c, i) => carriage(7, c, 10.8 + i * 7.4));   // a long train: eight cars in all, every one with its doors
+  const boardDoor = car2.doors[0], DOOR_X = car2.g.position.x + boardDoor.c;   // where the door she boards by stands once the train has stopped (train x = 0)
+  const cab = prismFold([[-1.1, 0], [1.1, 0], [1.1, -2.4], [-1.1, -2.4]], { h: 1.6, roof: 'flat', paper: H.paper, seed: 2290, print: H.cardOpts(0, -2, 1, null, 1.2), paints: { wall: facadeP('#3c5a8a', { trim: '#fbf3e6', wins: [[0.62, 0.45, 0.7, 0.8]], door: [1.55, 0.7, 1.0], doorCol: '#2a3a5e' }), roof: plainP('#2a3a5e') } });
   cab.position.set(1.6, 3.15, 1.2); loco.add(cab);
   const funnel = new THREE.Group(); funnel.position.set(-1.9, 3.15, 0); loco.add(funnel);
   funnel.add(card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#2a2a3a'); D.poly(g, [[-0.35, 0], [0.35, 0], [0.55, 1.3], [-0.55, 1.3]]); g.fillStyle = ink('#e9c46a'); D.rect(g, -0.6, 1.25, 1.2, 0.18, 0.05); }, { w: 1.3, h: 1.5, name: 'funnel' }), { ppu: 80 }));
   const steamAt = new THREE.Object3D(); steamAt.position.set(0, 1.5, 0); funnel.add(steamAt);
   { const cc = card(H, P2.drawnPiece((g, ink) => { g.fillStyle = ink('#e0766a'); D.poly(g, [[-0.45, 0], [0.45, 0], [0.45, 0.9]]); }, { w: 1, h: 1, name: 'cowcatcher' })); cc.position.set(-3.1, 0.3, 1.32); loco.add(cc); }
-  const trainX = track([[0, 80], [51.2, 80], [53.4, 0], [54.4, 0]], 'lin');                // arrival handled below with an ease-out
+  const trainH = popup(null, null, { node: train, height: 4.2, x: 0, z: TRACK_Z, yaw: 0, level: true }); trainH.group.position.y = 0;   // on the ground at the track; its x is train.position.x
 
   // ---- 3. the people: him (in the memory), her with her suitcase, the conductor ------------------------------------------
   const me = actor(H, 'dreamer', { x: -8, z: 2.4, yaw: 0.75 });
@@ -167,9 +222,21 @@ export default async function station(ctx) {
 
   // ---- 6. the timeline -------------------------------------------------------------------------------------------------
   const { at, each } = F, cam = H.camera.position;
-  // her: along the platform with the suitcase, a look back, onto the train
-  const hPos = track([[46.6, [-0.6, 2.4, 1.35]], [47.6, [0.6, 2.4, 1.35]], [49.9, [5.4, 2.2, 1.45]], [50.4, [5.6, 2.2, 0.2]], [51.6, [5.6, 2.2, -0.6]], [53.5, [5.6, 2.2, -0.7]], [54.1, [5.9, 0.9, PI + 0.1]]], 'inout');
-  const hWalk = [[46.6, 49.9], [53.5, 54.1]];
+  // her: along the platform with the suitcase, a look back at him; then the train has stopped, its door slides open, she walks
+  // up to it, steps onto the footboard and over the sill into the carriage (floors from the cards: solidWorld lifts her onto
+  // them), walks in, and the door closes behind her. She is hidden only by the carriage's own walls.
+  const SX = DOOR_X + 0.1;                                     // she goes through the door a hair off its middle (the suitcase hand side)
+  const herPlan = walkPlan([-0.2, 0, 2.4, 1.35], [
+    { t0: 46.6, t1: 50.0, to: [[SX, 2.2]] },                                // along the platform to the door
+    { t0: 50.3, t1: 50.85, yaw: -0.6 },                                     // turns to look back at him
+    { t0: 51.3, t1: 55.1, to: [[SX, -2.0], [SX - 1.1, -2.7]] },             // turns to the train, walks to the door, up and in, then along the aisle
+  ]);
+  const herRise = (z) => STEP * sstep(0.14, -0.06, z) + STEP * sstep(-0.85, -1.07, z);   // the footboard, then the sill: the body rises as the leading foot lands
+  const doorOpen = (T) => sstep(52.3, 52.85, T) * (1 - sstep(53.75, 54.15, T));          // the boarding door: slides open as the train stops, closes behind her
+  const stepLegs = (a, walkedDoll, k) => {   // the leg that swings lifts its knee higher while she climbs
+    const { legs, shins, stepLen } = a.doll.userData;
+    for (let i = 0; i < 2; i++) { const u = (((walkedDoll / stepLen) + i) % 2 + 2) % 2; if (u >= 1) continue; const b = Math.sin(Math.PI * u) * k; legs[i].rotation.x -= 0.5 * b; shins[i].rotation.x += 0.85 * b; }
+  };
   // him: at the far end, fists, half a step, then the run to the clock, the push, thrown off, sitting in the dusk
   const mPos = track([[46.6, [-8.2, 2.4, 0.8]], [51.0, [-8.2, 2.4, 0.8]], [51.6, [-7.6, 2.4, 0.85]], [54.6, [-7.6, 2.4, 0.85]], [57.2, [1.9, 3.6, 0.35]], [57.4, [2.25, 3.75, 0.1]],
     [58.45, [2.3, 3.8, 0.05]], [58.9, [1.0, 3.5, 0.25]], [59.4, [0.6, 3.4, 0.35]], [72.9, [0.6, 3.4, 0.35]]], 'inout');
@@ -196,7 +263,7 @@ export default async function station(ctx) {
   const pageFly = (m, i, T) => { const t0 = 67.6 + i * 0.2, u = clamp01((T - t0) / 3.2); m.visible = T > t0 && u < 1 && T < 71.95;
     if (!m.visible) return; const a = i * 2.39; m.position.set(CLOCK[0] + Math.cos(a) * 1.2 + u * (3 + i % 4) * (i % 2 ? 1 : -0.6), PY + 4.0 + Math.sin(a) * 1.2 + u * (5 + (i % 3) * 1.5), CLOCK[1] + 0.3 + u * 2.5);
     m.rotation.set(Math.sin(T * 2 + i) * 0.6, T * (1.5 + (i % 3) * 0.4) + i, Math.sin(T * 1.3 + i) * 0.5); };
-  at(F.FROM, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); her.h.reset(1); conductor.reset(0); ticket.visible = false; });
+  at(F.FROM, () => { far.forEach((h) => h.reset(1)); trainH.reset(1); me.h.reset(1); her.h.reset(1); conductor.reset(0); ticket.visible = false; });
   at(53.95, () => { suitcase.visible = true; });
   at(62.9, () => { ticket.visible = true; });
 
@@ -210,9 +277,10 @@ export default async function station(ctx) {
     border.visible = T < 49.3; border.rotation.x = -lerp(0, PI * 0.95, sstep(48.1, 49.2, T)); border.position.y = 1.6 + sstep(48.1, 49.2, T) * 6;
     // the train: in, stopped, out (with the little roll back while he pushes the hand), its wheels and steam
     let tx;
-    if (T < 51.2) tx = 80; else if (T < 53.4) tx = lerp(80, 0, EASE_OUT((T - 51.2) / 2.2)); else if (T < 54.16) tx = 0;
+    if (T < 50.4) tx = 80; else if (T < 52.4) tx = lerp(80, 0, EASE_OUT((T - 50.4) / 2.0)); else if (T < 54.16) tx = 0;
     else { const u = T - 54.16; tx = -(u * u * 0.55) - (u > 2 ? (u - 2) * 2.5 : 0); tx += sstep(57.4, 58.2, T) * 2.4 * (1 - sstep(58.45, 58.9, T)) + sstep(58.45, 58.9, T) * 0; }
-    train.position.x = tx; train.visible = tx > -140;
+    train.position.x = tx; trainH.group.visible = tx > -140;
+    boardDoor.set(doorOpen(T));
     const spin = (train.userData.last ?? tx) - tx; train.userData.last = tx; wheels.forEach((w) => { w.rotation.z += spin / 0.5; });
     // the clock hands and its gears
     minH.rotation.z = minAngle(T); hourH.rotation.z = -(PI * 0.62) - (T - 46) * 0.004;
@@ -238,11 +306,12 @@ export default async function station(ctx) {
       turnPage.quaternion.copy(H.camera.quaternion);
       tp.rotation.y = lerp(-PI * 0.55, 0, EASE_OUT(clamp01((T - 70.8) / 1.1)));
     } else turnPage.visible = false;
-    // her
-    const [hx, hz, hyaw] = hPos(T); her.place(hx, hz, hyaw, PY); her.h.group.visible = T < 54.1;
-    const hw = hWalk.find(([a, b]) => T > a && T < b);
-    if (hw) her.stride((T - hw[0]) * 1.8, sstep(hw[0], hw[0] + 0.25, T) * (1 - sstep(hw[1] - 0.25, hw[1], T)), { arms: [0.2, 0.05] });
-    else her.pose(POSE({ arms: [0.12, 0.05], head: T > 50.4 && T < 51.8 ? [0.1, 0.25] : [0.2, 0], lean: T > 51.8 ? 0.06 : 0, y: Math.sin(T * 2.1) * 0.01 }));
+    // her: the walk plan (feet planted: its walked is in world units, the doll's stride in doll units), the step up onto the footboard and over the sill
+    const hp = herPlan(T), rise = herRise(hp.z), inCar = hp.z < -1.15;
+    her.place(hp.x + (inCar ? tx : 0), hp.z, hp.yaw, SURF - 0.008 + rise); her.h.group.visible = trainH.group.visible;
+    const look = sstep(50.3, 50.7, T) * (1 - sstep(51.1, 51.5, T)), wd = hp.walked / her.scale;
+    if (hp.gait > 0.02) { her.stride(wd, hp.gait, { arms: [0.2, 0.05], head: [0.2 - 0.1 * look, 0.25 * look] }); stepLegs(her, wd, sstep(0.9, 0.3, hp.z) * sstep(-0.2, 0.2, hp.z) + sstep(-0.5, -0.8, hp.z) * sstep(-1.6, -1.3, hp.z)); }
+    else her.pose(POSE({ arms: [0.12, 0.05], head: [0.2 - 0.1 * look, 0.25 * look], y: Math.sin(T * 2.1) * 0.01 }));
     // him
     const [mx, mz, myaw] = mPos(T); me.place(mx, mz, myaw, PY);
     const mw = mWalk.find(([a, b]) => T > a && T < b);
@@ -258,7 +327,10 @@ export default async function station(ctx) {
     { t0: 47.6, t1: 49.8, a: { tgt: [1.5, 1.0, 2.5], az: 0, pitch: 84, dist: 20.5 }, b: { tgt: [2.4, 2.1, 2.0], az: 22, pitch: 16, dist: 11 }, ease: 'inout', focus: () => [her.x, PY + 1.2, her.z], lens: { focusBand: 0.45, ramp: 0.36, maxBlur: 12 } },
     // her look back down the platform to him; his half step; the train comes in behind them
     { t0: 49.8, t1: 51.4, a: { tgt: [2.4, 2.1, 2.0], az: 22, pitch: 16, dist: 11 }, b: { tgt: [-1.5, 2.0, 2.0], az: 10, pitch: 12, dist: 16 }, ease: 'inout', focus: () => (T_() < 50.6 ? [her.x, PY + 1.4, her.z] : [me.x, PY + 1.3, me.z]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
-    { t0: 51.4, t1: 54.16, a: { tgt: [-1.5, 2.0, 2.0], az: 10, pitch: 12, dist: 16 }, b: { tgt: [0, 2.4, 1.2], az: 4, pitch: 12, dist: 19 }, ease: 'sine', lens: { focusBand: 0.55, ramp: 0.4, maxBlur: 10 } },
+    // she turns to the train and walks up; it stops, its door slides open, she steps up and in, the door closes (the camera comes to the door)
+    { t0: 51.4, t1: 52.4, a: { tgt: [-1.5, 2.0, 2.0], az: 10, pitch: 12, dist: 16 }, b: { tgt: [4.2, 2.2, 1.0], az: 8, pitch: 10, dist: 12 }, ease: 'inout', focus: () => [her.x, her.h.group.position.y + 1.2, her.z], lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 10 } },
+    // cut in to the door: the door slides open, she steps up onto the footboard, over the sill and in; the door closes behind her
+    { t0: 52.4, t1: 54.16, a: { pos: [6.0, 3.3, 5.2], tgt: [5.7, 2.3, -0.5] }, b: { pos: [5.8, 3.0, 4.5], tgt: [5.6, 2.2, -1.0] }, ease: 'sine', focus: () => [her.x, her.h.group.position.y + 1.2, her.z], lens: { focusBand: 0.55, ramp: 0.4, maxBlur: 9 } },
     // 11 the train leaves; he runs to the clock, pushes the hand back, is thrown off
     { t0: 54.16, t1: 57.2, path: (e, T) => ({ tgt: [lerp(-5, 1.6, e), PY + 1.4, 2.0], az: lerp(28, 18, e), pitch: 12, dist: lerp(13, 11, e) }), ease: 'inout', focus: meAt(1.2), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     { t0: 57.2, t1: 59.58, a: { tgt: [2.6, 3.4, 2.4], az: 22, pitch: 6, dist: 10 }, b: { tgt: [1.8, 2.6, 2.4], az: 16, pitch: 10, dist: 11 }, ease: 'sine', focus: (T) => (T < 58.5 ? [2.4, PY + 2.5, 2.9] : [me.x, PY + 0.8, me.z]), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
@@ -271,7 +343,8 @@ export default async function station(ctx) {
   F.camera(rig);
 
   // ---- 8. the page stands up from the photo: colour and pop-up from her outward ------------------------------------------
-  sketchReveal(H, F, sheet, { at: frontAt({ origin: [2, 2], t0: 47.5, speed: 7.5, R: 8, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [conductor, ...far] });
+  clock.extraDelay = 1.0;   // the clock stands up after she has walked past it (its card swings out over the platform as it rises)
+  sketchReveal(H, F, sheet, { at: frontAt({ origin: [2, 2], t0: 47.5, speed: 7.5, R: 8, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [conductor, trainH, ...far] });
   solidWorld(H, F);
   H.start();
 }
