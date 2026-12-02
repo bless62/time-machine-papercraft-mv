@@ -12,8 +12,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
 ap.add_argument('--lyrics', default=r'D:\Music\time machine歌词.txt'); ap.add_argument('--out', default='out/lyrics.ass')
 ap.add_argument('--secret', action='store_true', help='also store it as the repository secret LYRICS_ASS')
-ap.add_argument('--en', default='Satisfy', help='English font (handwriting)'); ap.add_argument('--en-bold', type=int, default=0)
-ap.add_argument('--cn', default='Zhi Mang Xing', help='Chinese font (志莽行书, the same light handwriting)')
+ap.add_argument('--en', default='Cormorant Garamond SemiBold', help='English font (Cormorant Garamond, semibold italic)'); ap.add_argument('--en-bold', type=int, default=0)
+ap.add_argument('--en-italic', type=int, default=1)
+ap.add_argument('--cn', default='Ma Shan Zheng', help='Chinese font (马善政楷书)')
 a = ap.parse_args()
 
 raw = [l.strip().rstrip('，,').strip() for l in io.open(a.lyrics, encoding='utf-8').read().split('\n') if l.strip()]
@@ -47,7 +48,7 @@ def ts(t):
     return f'{h}:{m:02d}:{s:05.2f}'
 
 # every line sits at the same place, a little below the lower third (tools/font_preview.py uses the same numbers)
-EN_Y, CN_Y, EN_SIZE, CN_SIZE = 856, 944, 84, 88
+EN_Y, CN_Y, EN_SIZE, CN_SIZE = 852, 940, 90, 80   # the brush kaishu sits small in its em square: 80 sits beside the English (the size chosen)
 head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920
@@ -57,10 +58,10 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: EN,{a.en},{EN_SIZE},&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,{-1 if a.en_bold else 0},0,0,0,100,100,1,0,1,3,1.8,5,0,0,0,1
+Style: EN,{a.en},{EN_SIZE},&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,{-1 if a.en_bold else 0},{-1 if a.en_italic else 0},0,0,100,100,1,0,1,3,1.8,5,0,0,0,1
 Style: CN,{a.cn},{CN_SIZE},&H00F2F7FC,&H00F2F7FC,&H00542A2C,&H64301818,0,0,0,0,100,100,3,0,1,2.8,1.6,5,0,0,0,1
-Style: TITLE,{a.en},156,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,{-1 if a.en_bold else 0},0,0,0,100,100,1,0,1,4,3,5,80,80,0,1
-Style: ARTIST,{a.en},60,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,0,0,0,0,100,100,4,0,1,2.6,2,5,80,80,0,1
+Style: TITLE,{a.en},168,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,{-1 if a.en_bold else 0},{-1 if a.en_italic else 0},0,0,100,100,1,0,1,4,3,5,80,80,0,1
+Style: ARTIST,{a.en},64,&H00F4FAFF,&H00F4FAFF,&H004A2630,&H78301818,0,{-1 if a.en_italic else 0},0,0,100,100,4,0,1,2.6,2,5,80,80,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
