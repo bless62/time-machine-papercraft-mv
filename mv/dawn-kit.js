@@ -69,15 +69,22 @@ export function makeFolk(H, L, { seed = 900, ppu = 120 } = {}) {
   const torsoTop = torsoY + ext(torso).y1;
   mk(torso, { y: torsoY, z: Z.torso, back: plainBack(L.top), name: 'torso' });
 
-  // ---- legs on hip pivots ----
-  const LEG = long ? 0.62 : 0.9;
-  const legArt = P2.drawnPiece((gg, ink) => {
-    gg.fillStyle = ink(L.legs); D.rect(gg, -0.095, 0.16, 0.19, LEG - 0.14, 0.05);
+  // ---- legs: thigh and shin cards on hip and knee pivots (sitting folds the knees, the legs never splay) ----
+  const hipY = torsoY + 0.15, KNEE = hipY * 0.5, THIGH = hipY - KNEE, HIPDROP = 0.12;
+  const thighArt = P2.drawnPiece((gg, ink) => { gg.fillStyle = ink(L.legs); D.rect(gg, -0.095, 0, 0.19, THIGH + 0.08, 0.06); }, { w: 0.3, h: THIGH + 0.1, name: 'folk thigh' });
+  const shinArt = P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(L.legs); D.rect(gg, -0.095, 0.16, 0.19, KNEE - 0.1, 0.06);
     gg.fillStyle = ink(L.shoe); D.rect(gg, -0.12, 0, 0.24, 0.2, 0.08);
     gg.fillStyle = ink(shade(L.shoe, -0.25), 'print'); D.rect(gg, -0.12, 0.06, 0.24, 0.035);
-  }, { w: 0.3, h: LEG + 0.04, name: 'folk leg' });
-  const hipY = torsoY + 0.15, hipX = ext(legArt).x1 + T / 2 + SIDE;
-  const legs = [-hipX, hipX].map((x) => { const hip = new THREE.Group(); hip.position.set(x * (L.skirt ? 0.8 : 1), hipY, Z.legs); body.add(hip); mk(legArt, { y: -hipY, parent: hip, name: 'leg' }); return hip; });
+  }, { w: 0.3, h: KNEE + 0.1, name: 'folk shin' });
+  const hipX = ext(shinArt).x1 + T / 2 + SIDE, shins = [];
+  const legs = [-hipX, hipX].map((x) => {
+    const hip = new THREE.Group(); hip.position.set(x * (L.skirt ? 0.8 : 1), hipY, Z.legs); body.add(hip);
+    mk(thighArt, { y: -THIGH - 0.06, parent: hip, name: 'thigh' });
+    const knee = new THREE.Group(); knee.position.set(0, -THIGH, -0.014); hip.add(knee); shins.push(knee);
+    mk(shinArt, { y: -KNEE, parent: knee, name: 'shin' });
+    return hip;
+  });
 
   // ---- head on a neck pivot ----
   const neck = new THREE.Group(); neck.position.set(0, torsoTop - 0.04, 0); body.add(neck);
@@ -122,22 +129,46 @@ export function makeFolk(H, L, { seed = 900, ppu = 120 } = {}) {
   if (L.kid) neck.scale.setScalar(1.22);
 
   const height = shoulderY + 0.9;
-  const pose = ({ legs: lg = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0 } = {}) => {
-    legs[0].rotation.set(-lg[0], 0, -lspread[0]); legs[1].rotation.set(-lg[1], 0, lspread[1]);
+  const parts = []; body.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); parts.push(o); } });
+  body.updateMatrixWorld(true);
+  const _m = new THREE.Matrix4(), _p = new THREE.Vector3();
+  const lowest = () => {   // the figure's lowest point in g's parent frame, g at height 0 (as mv/doll.js)
+    g.position.y = 0; g.updateMatrix(); body.updateMatrix(); neck.updateMatrix();
+    for (const n of [...legs, ...shins, ...arms]) n.updateMatrix();
+    let low = Infinity;
+    for (const o of parts) {
+      _m.copy(o.matrix); for (let q = o.parent; q && q !== g; q = q.parent) _m.premultiply(q.matrix); _m.premultiply(g.matrix);
+      const b = o.geometry.boundingBox;
+      for (let k = 0; k < 8; k++) { _p.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(_m); if (_p.y < low) low = _p.y; }
+    }
+    return low;
+  };
+  const pose = ({ legs: lg = [0, 0], knees = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0, floor = 0, snap = false } = {}) => {
+    if (sit > 0.5 && (floor ?? 0) > -0.3 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(knees[0], knees[1]) < 0.3) { lg = [2.2 * sit, 2.15 * sit]; knees = [1.3 * sit, 1.25 * sit]; }
+    for (let i = 0; i < 2; i++) {
+      legs[i].position.y = hipY - HIPDROP * sit;
+      legs[i].rotation.set(-lg[i], 0, (i ? 1 : -1) * Math.max(-0.06, Math.min(0.12, lspread[i])));
+      shins[i].rotation.x = Math.max(0, Math.min(2.4, knees[i]));
+    }
     const flat = (f, s) => { const lim = 0.85, ex = Math.abs(f) - lim; return ex <= 0 ? [f, s] : [Math.sign(f) * lim, Math.max(-2.2, Math.min(2.9, s < -0.15 ? s - ex : s + ex))]; };
     const [f0, s0] = flat(am[0], spread[0]), [f1, s1] = flat(am[1], spread[1]);
-    arms[0].rotation.set(-f0, 0, -s0); arms[1].rotation.set(-f1, 0, s1);
+    arms[0].rotation.set(-f0 * Math.cos(s0), 0, -s0); arms[1].rotation.set(-f1 * Math.cos(s1), 0, s1);
     body.rotation.set(lean, twist, 0); neck.rotation.set(head[0], head[1], 0);
-    body.position.y = y - sit * (hipY - 0.1);
-    g.rotation.x = -lie * PI / 2; g.position.y = lie * 0.62;
+    body.position.y = y - sit * (torsoY - 0.02);
+    g.rotation.x = -lie * PI / 2;
+    if (floor === null) { g.position.y = 0; return; }
+    const lift = floor * g.scale.y - lowest();
+    g.position.y = snap || lie > 0.01 ? lift : Math.max(0, lift);
   };
-  const legLen = hipY, stepLen = 0.95, R = stepLen / (2 * legLen);
-  const legA = (ph, gait) => { const u = (ph / PI) % 2, A = gait * R; if (u >= 1) return A * (3 - 2 * u); const e = u * u * (3 - 2 * u); return A * (2 * e - 1); };
+  const legLen = hipY, R = 0.4, stepLen = 2 * legLen * R;
+  const swingU = (ph) => (ph / PI) % 2;
+  const legA = (ph, gait) => { const u = swingU(ph), A = gait * R; if (u >= 1) return A * (3 - 2 * u); const e = u * u * (3 - 2 * u); return A * (2 * e - 1); };
+  const kneeA = (ph, gait) => { const u = swingU(ph); return gait * (u < 1 ? 0.08 + 0.62 * Math.sin(PI * u) : 0.06); };
   const stride = (walked, gait, extra = {}) => {
-    const ph = walked / stepLen * PI, l0 = legA(ph, gait), l1 = legA(ph + PI, gait);
-    pose({ ...extra, legs: [l0, l1], arms: extra.arms || [l1 * 0.8, l0 * 0.8], y: (extra.y || 0) + Math.abs(Math.sin(ph)) * 0.04 * gait });
+    const ph = walked / stepLen * PI, l0 = legA(ph, gait), l1 = legA(ph + PI, gait), air = (extra.y || 0) > 0.001;
+    pose({ ...extra, legs: [l0, l1], knees: [kneeA(ph, gait), kneeA(ph + PI, gait)], arms: extra.arms || [l1 * 0.9, l0 * 0.9], snap: !air && gait > 0.05 });
   };
-  g.userData = { kind: 'folk', body, legs, arms, neck, pose, stride, height, stepLen, ARM };
+  g.userData = { kind: 'folk', body, legs, shins, arms, neck, pose, stride, height, stepLen, ARM };
   pose();
   return g;
 }
@@ -148,7 +179,7 @@ export function folkActor(H, look, { x = 0, z = 0, yaw = 0, scale = 0.75, seed =
   const h = H.popup(null, null, { node: doll, height: doll.userData.height, x, z, yaw, scale, level: true });
   const a = { h, doll, scale, x, z, yaw,
     place(px, pz, pyaw = a.yaw, py = 0) { a.x = px; a.z = pz; a.yaw = pyaw; h.group.position.set(px, py + 0.02, pz); h.group.rotation.y = a.profileOk ? pyaw : noProfile(pyaw, px, pz, H.camera.position); },   // never edge-on to the camera
-    pose: (o = {}) => { const k = clamp01((h.p - 0.35) / 0.55); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k) }); },
+    pose: (o = {}) => { const k = clamp01((h.p - 0.35) / 0.55); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k), knees: (o.knees || [0, 0]).map((v) => v * k) }); },
     stride: (w, gait, o) => doll.userData.stride(w, gait * clamp01((h.p - 0.35) / 0.55), o),
   };
   h.actor = a;   // mv/solid.js: this hinge is a puppet

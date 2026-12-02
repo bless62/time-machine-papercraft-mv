@@ -5,7 +5,7 @@
 //   you:     the one in the memories: butter-yellow A-line coat, round cream collar, plum tights, red shoes, long
 //            chestnut hair and a coral beret
 // Doll units: ~2.75 tall; place with scale 1.3 (~3.6 world units, the harness hero). Faces +z.
-// pose({ legs: [l, r], arms: [l, r], spread: [l, r], lean, head: [tilt, turn], sit, lie, y }) / stride(walked, gait)
+// pose({ legs: [l, r] (thighs, + forward), knees: [l, r] (+ shin folds back), arms, spread, lean, head: [tilt, turn], sit, lie, y, floor, snap }) / stride(walked, gait)
 import { makeCard } from 'papercraft/lib/paperkit-3d.js';
 import { P2, THREE, shade, noProfile } from './core.js';
 
@@ -69,24 +69,27 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
   }, { w: 0.6, h: TH + 0.05, name: `${kind} torso side` });
   const TORSO = 0.3, torsoSideZ = behind(torsoSide, Z.torso), torsoBack = Z.torso - T / 2 - GAP - TORSO;
 
-  // ---- legs: frontal + profile on hip pivots set apart --------------------------------------------------------------
-  const LEG = you ? 0.62 : 0.9;
-  const legFront = (i) => P2.drawnPiece((gg, ink) => {
-    gg.fillStyle = ink(C.legs); D.rect(gg, -0.095, 0.16, 0.19, LEG - 0.14, 0.05);
+  // ---- legs: a thigh card on the hip pivot and a shin card on the knee pivot ------------------------------------------
+  // a real knee: to sit the thighs swing forward and the shins fold back down; the legs never splay out sideways
+  const hipY = torsoY + 0.15, KNEE = hipY * 0.5, THIGH = hipY - KNEE;   // knee height above the sole; hip to knee
+  const thighArt = (i) => P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(C.legs); D.rect(gg, -0.095, 0, 0.19, THIGH + 0.08, 0.06);
+    if (!you) { gg.fillStyle = ink(shade(C.legs, 0.18), 'print'); D.rect(gg, -0.06, 0.08, 0.02, THIGH - 0.04); }
+  }, { w: 0.3, h: THIGH + 0.1, name: `${kind} thigh ${i}` });
+  const shinArt = (i) => P2.drawnPiece((gg, ink) => {
+    gg.fillStyle = ink(C.legs); D.rect(gg, -0.095, 0.16, 0.19, KNEE - 0.1, 0.06);
     gg.fillStyle = ink(C.shoe); D.rect(gg, -0.12, 0, 0.24, 0.2, 0.08);
     gg.fillStyle = ink(C.shoeTrim, 'print'); D.rect(gg, -0.12, 0.06, 0.24, 0.035);
-    if (!you) { gg.fillStyle = ink(shade(C.legs, 0.18), 'print'); D.rect(gg, -0.06, 0.24, 0.02, LEG - 0.32); }
-  }, { w: 0.3, h: LEG + 0.04, name: `${kind} leg ${i}` });
-  const legSide = (i) => P2.drawnPiece((gg, ink) => {
-    gg.fillStyle = ink(C.legsSide); D.rect(gg, -0.095, 0.16, 0.19, LEG - 0.14, 0.05);
-    gg.fillStyle = ink(C.shoe); D.rect(gg, -0.1, 0, 0.32, 0.2, 0.09);
-    gg.fillStyle = ink(C.shoeTrim, 'print'); D.rect(gg, -0.1, 0.06, 0.32, 0.035);
-  }, { w: 0.45, h: LEG + 0.04, name: `${kind} leg ${i} side` });
-  const hipY = torsoY + 0.15, hipX = ext(legFront(0)).x1 + T / 2 + SIDE;
+    if (!you) { gg.fillStyle = ink(shade(C.legs, 0.18), 'print'); D.rect(gg, -0.06, 0.24, 0.02, KNEE - 0.26); }
+  }, { w: 0.3, h: KNEE + 0.1, name: `${kind} shin ${i}` });
+  const shinPieces = [shinArt(0), shinArt(1)];
+  const hipX = ext(shinPieces[0]).x1 + T / 2 + SIDE, HIPDROP = 0.12;
+  const shins = [];
   const legs = [-hipX, hipX].map((x, i) => {
     const hip = new THREE.Group(); hip.position.set(x * (you ? 0.9 : 1), hipY, Z.legs); body.add(hip);
-    const side = legSide(i);
-    card(legFront(i), { y: -hipY, parent: hip, name: `leg ${i}` });
+    card(thighArt(i), { y: -THIGH - 0.06, parent: hip, name: `thigh ${i}` });
+    const knee = new THREE.Group(); knee.position.set(0, -THIGH, -0.014); hip.add(knee); shins.push(knee);   // the shin a hair behind the thigh
+    card(shinPieces[i], { y: -KNEE, parent: knee, name: `shin ${i}` });
     return hip;
   });
 
@@ -145,44 +148,59 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
 
   // ---- poses ---------------------------------------------------------------------------------------------------
   const height = shoulderY + 0.9;
-  const _lv = new THREE.Vector3(), _lm = new THREE.Matrix4(), LW = 0.1;
-  const pose = ({ legs: lg = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0, floor = 0 } = {}) => {
-    // sitting on the floor with the legs left straight down would bury them: they swing out sideways IN the card's plane
-    // (only on the floor: on a seat or a swing, floor < -0.3, the legs hang down in front of it, even while he gets up)
-    if (sit > 0.5 && (floor ?? 0) > -0.3 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(lspread[0], lspread[1]) < 0.3) lspread = [1.3 * sit, 1.25 * sit];
-    // + forward; lspread swings a leg out sideways IN the card's plane (a flat puppet sitting cross-legged still shows its legs)
-    legs[0].rotation.set(-lg[0], 0, -lspread[0]); legs[1].rotation.set(-lg[1], 0, lspread[1]);
+  // every card of the figure, for its lowest point (what rests on the floor, the seat or the mattress)
+  const parts = []; body.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); parts.push(o); } });
+  body.updateMatrixWorld(true);
+  const _m = new THREE.Matrix4(), _p = new THREE.Vector3();
+  const lowest = () => {   // in g's parent frame (the doll's scale included), with g at height 0
+    g.position.y = 0; g.updateMatrix(); body.updateMatrix(); neck.updateMatrix();
+    for (const n of legs) n.updateMatrix(); for (const n of shins) n.updateMatrix(); for (const n of arms) n.updateMatrix();
+    let low = Infinity;
+    for (const o of parts) {
+      _m.copy(o.matrix); for (let q = o.parent; q && q !== g; q = q.parent) _m.premultiply(q.matrix); _m.premultiply(g.matrix);
+      const b = o.geometry.boundingBox;
+      for (let k = 0; k < 8; k++) { _p.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(_m); if (_p.y < low) low = _p.y; }
+    }
+    return low;
+  };
+  const pose = ({ legs: lg = [0, 0], knees = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0, floor = 0, snap = false } = {}) => {
+    // sitting on the floor a person draws the knees up, feet flat in front: thighs up and forward, shins folded back down
+    // (a seat or a swing, floor < -0.3, keeps the legs it is given: thighs along the seat, shins hanging)
+    if (sit > 0.5 && (floor ?? 0) > -0.3 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(knees[0], knees[1]) < 0.3) { lg = [2.2 * sit, 2.15 * sit]; knees = [1.3 * sit, 1.25 * sit]; }
+    // + forward; a leg only ever opens a hair to the side (old poses that asked for a split get a natural stance)
+    for (let i = 0; i < 2; i++) {
+      legs[i].position.y = hipY - HIPDROP * sit;
+      legs[i].rotation.set(-lg[i], 0, (i ? 1 : -1) * Math.max(-0.06, Math.min(0.12, lspread[i])));
+      shins[i].rotation.x = Math.max(0, Math.min(2.4, knees[i]));
+    }
     const flat = (f, s) => { const lim = 0.85, ex = Math.abs(f) - lim; return ex <= 0 ? [f, s] : [Math.sign(f) * lim, Math.max(-2.2, Math.min(2.9, s < -0.15 ? s - ex : s + ex))]; };
     const [f0, s0] = flat(am[0], spread[0]), [f1, s1] = flat(am[1], spread[1]);
-    arms[0].rotation.set(-f0, 0, -s0); arms[1].rotation.set(-f1, 0, s1);   // + forward / + out to the side
+    // + forward / + out to the side; an arm raised above the shoulder still leans forward (a plain tilt would swing it
+    // back behind the head, where it looks cut off the body)
+    arms[0].rotation.set(-f0 * Math.cos(s0), 0, -s0); arms[1].rotation.set(-f1 * Math.cos(s1), 0, s1);
     body.rotation.set(lean, twist, 0);
     neck.rotation.set(head[0], head[1], 0);
-    let by = y - sit * (hipY - 0.1);
-    // never through the floor: lift the body until the lowest corner of either foot rests on it (floor: the surface under
-    // the doll's base, in its own units; a doll sitting on a bench passes the ground below the seat, e.g. floor: -0.66)
-    if (floor !== null && lie < 0.01) {
-      body.position.y = 0; body.updateMatrix(); let low = Infinity;
-      for (const hip of legs) { hip.updateMatrix(); for (const fx of [-LW, LW]) { _lv.set(fx, -hipY, 0).applyMatrix4(hip.matrix).applyMatrix4(body.matrix); low = Math.min(low, _lv.y); } }
-      by = Math.max(by, floor - low);
-    }
-    body.position.y = by;
+    body.position.y = y - sit * (torsoY - 0.02);   // sitting: the hem comes down onto the seat
     g.rotation.x = -lie * Math.PI / 2;
-    g.position.y = lie * 0.62;
-    // lying down or getting up the whole puppet turns about its feet: keep both feet above the floor on the way
-    if (floor !== null && lie >= 0.01) {
-      body.updateMatrix(); _lm.makeRotationX(g.rotation.x); let low = Infinity;
-      for (const hip of legs) { hip.updateMatrix(); for (const fx of [-LW, LW]) { _lv.set(fx, -hipY, 0).applyMatrix4(hip.matrix).applyMatrix4(body.matrix).applyMatrix4(_lm); low = Math.min(low, _lv.y); } }
-      g.position.y = Math.max(g.position.y, floor - low);
-    }
+    // rest on the floor (in the doll's own units: a doll sitting on a bench passes the ground below the seat, e.g. -0.66):
+    // the lowest point of the whole figure, standing, sitting, lying or on the way, never goes through it, and lying it
+    // lies ON the mattress or the ground, never above it. snap (walking): the stance foot stays on the floor.
+    if (floor === null) { g.position.y = 0; return; }
+    const lift = floor * g.scale.y - lowest();
+    g.position.y = snap || lie > 0.01 ? lift : Math.max(0, lift);
   };
-  // the stride (motion.md section 8): stance legs linear in distance, the swing eased, arms opposite, a double bob
-  const legLen = hipY, stepLen = 0.95, R = stepLen / (2 * legLen);
-  const legA = (ph, gait) => { const u = (ph / Math.PI) % 2, A = gait * R; if (u >= 1) return A * (3 - 2 * u); const e = u * u * (3 - 2 * u); return A * (2 * e - 1); };
+  // the stride (motion.md section 8): stance legs linear in distance, the swing eased with the knee bending through it,
+  // arms opposite; small steps (about 23 degrees each way) the way a real walk looks, the stance foot on the floor
+  const legLen = hipY, R = 0.4, stepLen = 2 * legLen * R;
+  const swingU = (ph) => (ph / Math.PI) % 2;
+  const legA = (ph, gait) => { const u = swingU(ph), A = gait * R; if (u >= 1) return A * (3 - 2 * u); const e = u * u * (3 - 2 * u); return A * (2 * e - 1); };
+  const kneeA = (ph, gait) => { const u = swingU(ph); return gait * (u < 1 ? 0.08 + 0.62 * Math.sin(Math.PI * u) : 0.06); };
   const stride = (walked, gait, extra = {}) => {
     const ph = walked / stepLen * Math.PI, l0 = legA(ph, gait), l1 = legA(ph + Math.PI, gait);
-    pose({ ...extra, legs: [l0, l1], arms: extra.arms || [l1 * 0.8, l0 * 0.8], y: (extra.y || 0) + Math.abs(Math.sin(ph)) * 0.04 * gait });
+    const air = (extra.y || 0) > 0.001;
+    pose({ ...extra, legs: [l0, l1], knees: [kneeA(ph, gait), kneeA(ph + Math.PI, gait)], arms: extra.arms || [l1 * 0.9, l0 * 0.9], snap: !air && gait > 0.05 });
   };
-  g.userData = { kind, body, legs, arms, neck, pose, stride, height, stepLen };
+  g.userData = { kind, body, legs, shins, arms, neck, pose, stride, height, stepLen };
   pose();
   return g;
 }
@@ -198,13 +216,68 @@ export function actor(H, kind, { x = 0, z = 0, yaw = 0, scale = 0.75, seed } = {
     place(px, pz, pyaw = a.yaw, py = 0) { a.x = px; a.z = pz; a.yaw = pyaw; h.group.position.set(px, py + 0.02, pz); h.group.rotation.y = a.profileOk ? pyaw : noProfile(pyaw, px, pz, H.camera.position); },   // never edge-on to the camera
     // while the figure's own pop-up lies folded (or is rising) its legs straighten, so a sitting figure lies flat on
     // its back with its legs along the page and bends them as it sits up
-    pose: (o = {}) => { const k = Math.min(1, Math.max(0, (h.p - 0.35) / 0.55)); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k) }); },
+    pose: (o = {}) => { const k = Math.min(1, Math.max(0, (h.p - 0.35) / 0.55)); doll.userData.pose(k >= 1 || !o.legs ? o : { ...o, legs: o.legs.map((v) => v * k), knees: (o.knees || [0, 0]).map((v) => v * k) }); },
     stride: (w, gait, o) => doll.userData.stride(w, gait * Math.min(1, Math.max(0, (h.p - 0.35) / 0.55)), o),
   };
   h.actor = a;   // mv/solid.js: this hinge is a puppet (it rests on surfaces and is kept out of solid things)
   a.place(x, z, yaw);
   return a;
 }
+
+/**
+ * walkPlan(start, moves): where a puppet is at film time T when it walks at a person's pace. start: [x, y, z, yaw];
+ * moves in time order, standing still between them:
+ *   { t0, t1, to: [[x, z], ...], yaw, run }   walk the polyline from where it stands: easing in and out over the first and
+ *                                             last 0.3 s, facing its way (corners rounded), turning to yaw at the end
+ *   { t0, t1, yaw }                           turn on the spot (small steps)
+ *   { t0, t1, y }                             climb straight up or down to height y (a ladder): climb = 0..1 on the way
+ *   { t0, jump: [x, y, z, yaw] }              somewhere else at once (only on a cut, while the camera is elsewhere)
+ * returns (T) => { x, y, z, yaw, walked (world units walked so far: the stride's planted feet), gait (0 standing .. 1
+ * walking, 1.3 running), climb (null, or how far up the ladder 0..1), climbed (world units climbed) }
+ */
+export function walkPlan(start, moves) {
+  const ang = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  let cur = { x: start[0], y: start[1], z: start[2], yaw: start[3] }, walked = 0;
+  const segs = moves.map((m) => {
+    if (m.jump) { const [x, y, z, yaw] = m.jump; cur = { x, y, z, yaw }; return { t0: m.t0, t1: m.t0, L: 0, turn: 0, walked0: walked, from: { ...cur }, end: { ...cur } }; }
+    const pts = [[cur.x, cur.z], ...(m.to || [])], cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const L = cum[cum.length - 1];
+    const at = (s) => { s = Math.max(0, Math.min(L, s)); let i = 1; while (i < pts.length - 1 && cum[i] < s) i++;
+      const u = (s - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]); return [lerpN(pts[i - 1][0], pts[i][0], u), lerpN(pts[i - 1][1], pts[i][1], u)]; };
+    const head = (s) => { const a = at(s - 0.25), b = at(s + 0.25); return Math.atan2(b[0] - a[0], b[1] - a[1]); };
+    const seg = { ...m, at, head, L, from: { ...cur }, walked0: walked, turn: m.to ? 0 : Math.abs(ang(cur.yaw, m.yaw ?? cur.yaw)) };
+    const end = pts[pts.length - 1];
+    const endYaw = m.yaw ?? (L > 0.05 ? head(L) : cur.yaw);
+    cur = { x: end[0], y: m.y ?? cur.y, z: end[1], yaw: cur.yaw + ang(cur.yaw, endYaw) };
+    walked += L + seg.turn * 0.35;
+    seg.end = { ...cur };
+    return seg;
+  });
+  const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  return (T) => {
+    let s = null; for (const g of segs) if (T >= g.t0) s = g;
+    if (!s) return { ...segs[0].from, walked: 0, gait: 0, climb: null, climbed: 0 };
+    if (T >= s.t1) return { ...s.end, walked: s.walked0 + s.L + s.turn * 0.35, gait: 0, climb: null, climbed: 0 };
+    const dur = s.t1 - s.t0, tau = T - s.t0, r = Math.min(0.3, dur / 3);
+    if (s.y !== undefined && !s.to) {   // a climb: steady, a little ease at both ends
+      const v = 1 / (dur - r), k = tau < r ? v * tau * tau / (2 * r) : tau < dur - r ? v * (tau - r / 2) : 1 - v * (dur - tau) ** 2 / (2 * r);
+      return { x: s.from.x, y: lerpN(s.from.y, s.y, k), z: s.from.z, yaw: s.from.yaw + ang(s.from.yaw, s.yaw ?? s.from.yaw) * smooth(tau / Math.min(0.4, dur)), walked: s.walked0, gait: 0, climb: k, climbed: Math.abs(s.y - s.from.y) * k };
+    }
+    if (!s.to) {   // turning on the spot
+      const k = smooth(tau / dur);
+      return { x: s.from.x, y: s.from.y, z: s.from.z, yaw: s.from.yaw + ang(s.from.yaw, s.end.yaw) * k, walked: s.walked0 + s.turn * 0.35 * k, gait: 0.35 * Math.sin(Math.PI * k), climb: null, climbed: 0 };
+    }
+    const v = s.L / (dur - r), d = tau < r ? v * tau * tau / (2 * r) : tau < dur - r ? v * (tau - r / 2) : s.L - v * (dur - tau) ** 2 / (2 * r);
+    const speed = tau < r ? v * tau / r : tau < dur - r ? v : v * (dur - tau) / r;
+    const [x, z] = s.at(d);
+    let yaw = s.head(d);
+    const kin = smooth(tau / 0.35), kout = s.yaw !== undefined ? smooth((tau - (dur - 0.35)) / 0.35) : 0;
+    yaw = s.from.yaw + ang(s.from.yaw, yaw) * kin; yaw = yaw + ang(yaw, s.end.yaw) * kout;
+    return { x, y: lerpN(s.from.y, s.end.y, smooth(tau / dur)), z, yaw, walked: s.walked0 + d, gait: Math.min(1, speed / Math.max(0.6, v)) * (s.run ? 1.3 : 1), climb: null, climbed: 0 };
+  };
+}
+const lerpN = (a, b, t) => a + (b - a) * t;
 
 /** a polyline path in (x, z) with arc length; at(s) -> [x, z, heading] */
 export function pathOf(pts) {

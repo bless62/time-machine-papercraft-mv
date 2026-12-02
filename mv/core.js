@@ -48,15 +48,16 @@ export function cameraRig(shots, { fov = 26, lens = {}, drift = 0.12 } = {}) {
   const find = (T) => { for (let i = shots.length - 1; i >= 0; i--) if (T >= shots[i].t0) return shots[i]; return shots[0]; };
   function evalAt(T) {
     const s = find(T), u = clamp01((T - s.t0) / Math.max(1e-6, (s.t1 ?? s.t0 + 1) - s.t0)), e = (EASE[s.ease || 'inout'] || s.ease)(u);
-    const b = s.b || s.a, dr = s.drift ?? drift;
+    const live = (K) => (K && typeof K.tgt === 'function' ? { ...K, tgt: K.tgt(T) } : K);   // a target may follow something
+    const A = live(s.a), b = live(s.b || s.a), dr = s.drift ?? drift;
     let k, pos;
-    if (s.a && s.a.pos) {        // a shot given as camera position + target (pans and tilts from one place)
+    if (A && A.pos) {        // a shot given as camera position + target (pans and tilts from one place)
       const L3 = (p, q) => [lerp(p[0], q[0], e), lerp(p[1], q[1], e), lerp(p[2], q[2], e)];
-      k = { tgt: L3(s.a.tgt, b.tgt), roll: lerp(s.a.roll || 0, b.roll || 0, e), fov: s.a.fov != null ? lerp(s.a.fov, b.fov ?? s.a.fov, e) : null };
-      const p0 = L3(s.a.pos, b.pos), dd = Math.hypot(p0[0] - k.tgt[0], p0[1] - k.tgt[1], p0[2] - k.tgt[2]);
+      k = { tgt: L3(A.tgt, b.tgt), roll: lerp(A.roll || 0, b.roll || 0, e), fov: A.fov != null ? lerp(A.fov, b.fov ?? A.fov, e) : null };
+      const p0 = L3(A.pos, b.pos), dd = Math.hypot(p0[0] - k.tgt[0], p0[1] - k.tgt[1], p0[2] - k.tgt[2]);
       pos = [p0[0] + Math.sin(T * 0.62) * dr * dd / 40, p0[1] + Math.sin(T * 0.85 + 1) * dr * 0.55 * dd / 40, p0[2]];
     } else {
-      k = s.path ? s.path(e, T, u) : lerpK(s.a, b, e);
+      k = s.path ? s.path(e, T, u) : lerpK(A, b, e);
       const p = THREE.MathUtils.degToRad(k.pitch), az = THREE.MathUtils.degToRad(k.az), horiz = k.dist * Math.cos(p);
       const bx = Math.sin(T * 0.62) * dr * k.dist / 40, by = Math.sin(T * 0.85 + 1) * dr * 0.55 * k.dist / 40;
       pos = [k.tgt[0] + Math.sin(az) * horiz + bx * Math.cos(az), k.tgt[1] + k.dist * Math.sin(p) + by, k.tgt[2] + Math.cos(az) * horiz - bx * Math.sin(az)];
@@ -149,7 +150,7 @@ export function track(keys, ease = 'inout') {
   };
 }
 /** a pose record with every field the dolls take (so tracks can blend any two) */
-export const POSE = (o = {}) => ({ legs: [0, 0], lspread: [0, 0], arms: [0, 0], spread: [0, 0], lean: 0, head: [0, 0], sit: 0, lie: 0, y: 0, twist: 0, ...o });
+export const POSE = (o = {}) => ({ legs: [0, 0], knees: [0, 0], lspread: [0, 0], arms: [0, 0], spread: [0, 0], lean: 0, head: [0, 0], sit: 0, lie: 0, y: 0, twist: 0, ...o });
 
 // ---- small print helpers (paint functions take the kit's P) -----------------------------------------------------
 export const { shade, mix, rgba } = P2;
