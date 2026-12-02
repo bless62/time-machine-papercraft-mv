@@ -2,12 +2,12 @@
 <html><head><meta charset="utf-8"><title>memory photos</title>
 <script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "papercraft/": "../" } }</script>
 <style>body { margin: 0; background: #2a2630; } canvas { display: block; }</style></head>
-<body><canvas id="c" width="1600" height="1600"></canvas>
+<body><canvas id="c" width="1800" height="1440"></canvas>
 <script type="module">
 // a contact sheet of every memory photo (tools/memory_sheet.html, opened by tools/memory_sheet.py)
 import { MEMORIES, memoryPicture } from '../mv/memories.js';
 const c = document.getElementById('c'), g = c.getContext('2d');
-const cols = 4, cw = 400, ch = 400, pw = 3.0, ph = 3.0;
+const cols = 5, cw = 360, ch = 360, pw = 3.0, ph = 3.0;
 MEMORIES.forEach((kind, i) => {
   const x = (i % cols) * cw, y = Math.floor(i / cols) * ch, s = (cw - 40) / pw;
   g.save(); g.fillStyle = '#fbf6ea'; g.fillRect(x + 14, y + 14, cw - 28, ch - 28);
