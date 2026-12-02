@@ -64,16 +64,16 @@ SCAN = r"""async (a) => {
 
 async def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--inst', required=True); ap.add_argument('--step', type=float, default=0.25)
-    ap.add_argument('--gl', default='vulkan'); ap.add_argument('--from', dest='t0', type=float, default=None); ap.add_argument('--to', dest='t1', type=float, default=None)
+    ap.add_argument('--gl', default='vulkan'); ap.add_argument('--size', default='640x360'); ap.add_argument('--query', default='bs=4&fs=6&taps=8&msaa=0'); ap.add_argument('--from', dest='t0', type=float, default=None); ap.add_argument('--to', dest='t1', type=float, default=None)
     a = ap.parse_args(); fps = FILM['fps']
-    srv = serve(); base = f'http://127.0.0.1:{srv.server_port}/index.html?capture&size=1280x720'
+    srv = serve(); W, Hh = map(int, a.size.split('x')); base = f'http://127.0.0.1:{srv.server_port}/index.html?capture&size={a.size}&{a.query}'
     args = ['--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-accelerated-2d-canvas']
     args += ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface'] if a.gl == 'vulkan' else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
     F0 = clock0(a.inst); I0, I1 = inst_of(a.inst)
     T0 = a.t0 if a.t0 is not None else F0 / fps; T1 = a.t1 if a.t1 is not None else min(FILM['duration'], I1 / fps + 1)
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel='chrome', headless=True, args=args)
-        page, _ = await open_page(browser, f'{base}&inst={a.inst}&f0={F0}', 1280, 720, 'scan')
+        page, _ = await open_page(browser, f'{base}&inst={a.inst}&f0={F0}', W, Hh, 'scan')
         await warm(page, (I0 + I1) / 2 / fps - F0 / fps, fps, 'scan')
         contacts, occl, T = {}, {}, T0
         first = True
