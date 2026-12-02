@@ -143,7 +143,7 @@ export default async function dawn(ctx) {
   // him, up to the walk down: arriving at the tree, sitting, the photo, her, the flower, the hollow, the flower on his chest
   const SIT = (o = {}) => POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], ...o });
   const mPos = track([[165.64, [-6.0, 7.0, 2.37]], [167.1, [-0.7, 1.7, 2.37]], [167.4, [-0.7, 1.7, 0]], [170.9, [-0.7, 1.7, 0]], [171.4, [-0.45, 2.0, 0]], [182.0, [-0.45, 2.0, 0]],
-    [182.6, [0.0, 1.25, PI - 0.6]], [184.6, [0.0, 1.25, PI - 0.6]], [185.0, [0.2, 1.6, 0.35]], [185.8, [0.2, 1.6, 0.35]]], 'inout');
+    [182.6, [-0.25, 0.8, 0.15]], [184.6, [-0.25, 0.8, 0.15]], [185.0, [0.2, 1.6, 0.35]], [185.8, [0.2, 1.6, 0.35]]], 'inout');
   const mPose = track([
     [165.64, POSE({ arms: [0.2, 0.2], lean: 0.12, head: [0.3, 0] })], [167.1, POSE({ arms: [0.3, 0.3], lean: 0.15, head: [0.3, 0] })],
     [167.7, SIT({ arms: [0.4, 0.4], lean: -0.25, head: [0.2, 0] })], [168.2, SIT({ arms: [0.35, 0.35], lean: -0.3, head: [0.3, 0] })],
@@ -153,7 +153,7 @@ export default async function dawn(ctx) {
     [177.6, SIT({ arms: [0.4, 0.5], head: [0.15, -0.5], lean: 0.08 })], [179.6, SIT({ arms: [0.5, 0.6], head: [0.1, -0.45] })],
     [180.6, SIT({ arms: [0.6, 1.3], spread: [0, 0.4], lean: 0.3, head: [0.4, -0.2] })],   // picks up the flower
     [181.6, SIT({ arms: [0.5, 1.1], lean: 0.1, head: [0.35, 0] })], [182.0, POSE({ arms: [0.9, 0.4] })],
-    [182.6, POSE({ arms: [0.6, 0.5], head: [0, 0] })], [183.2, POSE({ arms: [0.6, 1.4], lean: 0.1 })], [184.2, POSE({ arms: [0.6, 1.5], lean: 0.15 })], [184.6, POSE({ arms: [0.6, 0.4] })],   // the photo into the hollow
+    [182.6, POSE({ arms: [0.3, 0.4], head: [0, -0.3] })], [183.2, POSE({ arms: [0.3, 0.3], spread: [0.1, 1.0], head: [0.05, -0.4] })], [184.2, POSE({ arms: [0.3, 0.3], spread: [0.1, 1.05], head: [0.08, -0.4] })], [184.6, POSE({ arms: [0.3, 0.3], spread: [0.1, 0.2], head: [0, -0.2] })],   // beside the hollow, facing us: he reaches out sideways and slips the photo in
     [185.0, POSE({ arms: [1.3, 0.3], spread: [-0.6, 0], head: [0.35, 0] })], [185.6, POSE({ arms: [1.3, 0.3], spread: [-0.6, 0], head: [0.3, 0] })], [185.8, POSE({ arms: [0.2, 0.2] })],   // the flower on his chest
   ]);
   const herPose = track([[170.9, SIT({ arms: [0.4, 0.4], head: [-0.1, -0.3] })], [173.0, SIT({ arms: [0.4, 0.4], head: [-0.4, 0] })],

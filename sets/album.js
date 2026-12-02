@@ -83,7 +83,7 @@ export default async function album(ctx) {
   frameG.add(card(H, [rect(4.6, 5.4, -2.3, 0), plainP('#fbf6ea')], { holes: [rect(3.9, 4.0, -1.95, 1.0)], ppu: 50 }));
   const frame = popup(null, null, { node: frameG, height: 5.5, x: FRAME[0], z: FRAME[1], yaw: -PI / 2 + 0.25, level: true }); frame.group.position.y = PY;
   // the box he packs them into, and his roll of tape
-  const box = cardboardBox(H, { w: 1.1, d: 0.8, h: 0.6, label: 'us' }); box.group.position.set(-1.6, PY, 6.2); box.group.rotation.y = 0.3; H.scene.add(box.group);
+  const box = cardboardBox(H, { w: 1.1, d: 0.8, h: 0.6, label: 'CS' }); box.group.position.set(-1.6, PY, 6.2); box.group.rotation.y = 0.3; H.scene.add(box.group);
   const tape = card(H, [rect(0.25, 1.25, -0.125, -0.62), plainP('#c9a86a')], { ppu: 120 }); tape.rotation.x = -PI / 2; tape.visible = false; box.group.add(tape); tape.position.y = 0.62;
 
   // ---- 2. the autumn park beyond the frame: the blossom tree, the blanket and basket, ginkgos, the hill with its bench ------

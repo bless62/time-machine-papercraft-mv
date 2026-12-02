@@ -131,13 +131,15 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
 
   // ---- arms on shoulder pivots just outside the torso ------------------------------------------------------------
   const ARM = you ? 0.72 : 0.74;
-  const armArt = (c, name) => P2.drawnPiece((gg, ink) => { gg.fillStyle = ink(c); D.rect(gg, -0.095, 0.15, 0.19, ARM - 0.12, 0.08); gg.fillStyle = ink(C.trim); D.rect(gg, -0.1, 0.13, 0.2, 0.08, 0.035); gg.fillStyle = ink(C.skin); D.ell(gg, 0, 0.08, 0.085, 0.085); }, { w: 0.3, h: ARM + 0.06, name });
+  const handDraw = (gg, ink, skin, inner) => { gg.fillStyle = ink(skin); D.ell(gg, 0, 0.085, 0.072, 0.088); D.ell(gg, inner * 0.06, 0.125, 0.032, 0.05, inner * 0.5); gg.fillStyle = ink(shade(skin, -0.25), 'print'); for (const x of [-0.03, 0, 0.03]) D.rect(gg, x - 0.004, 0.012, 0.008, 0.045, 0.004); };
+  const armArt = (c, name, inner = 1) => P2.drawnPiece((gg, ink) => { gg.fillStyle = ink(c); D.poly(gg, [[-0.1, ARM - 0.02], [0.1, ARM - 0.02], [0.088, 0.17], [-0.088, 0.17]]); D.ell(gg, 0, ARM - 0.04, 0.1, 0.06);
+    gg.fillStyle = ink(C.trim); D.rect(gg, -0.095, 0.15, 0.19, 0.075, 0.03); handDraw(gg, ink, C.skin, inner); }, { w: 0.3, h: ARM + 0.06, name });
   const shoulderX = TW + ext(armArt(C.top, 'arm')).x1 + SIDE + 0.01;
   const shoulderY = torsoTop - 0.12;
   const arms = [-shoulderX, shoulderX].map((x, i) => {
-    const sh = new THREE.Group(); sh.position.set(x, shoulderY, Z.torso); body.add(sh);
+    const sh = new THREE.Group(); sh.position.set(x, shoulderY, Z.torso + 0.05); body.add(sh);   // a layer in front of the torso: a hand can cross the chest
     const side = armArt(C.topSide, `arm ${i} side`);
-    card(armArt(C.top, `arm ${i}`), { y: -ARM, parent: sh, name: `arm ${i}` });
+    card(armArt(C.top, `arm ${i}`, i ? -1 : 1), { y: -ARM, parent: sh, name: `arm ${i}` });
     return sh;
   });
 
@@ -149,7 +151,9 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
     if (sit > 0.5 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(lspread[0], lspread[1]) < 0.3) lspread = [1.3 * sit, 1.25 * sit];
     // + forward; lspread swings a leg out sideways IN the card's plane (a flat puppet sitting cross-legged still shows its legs)
     legs[0].rotation.set(-lg[0], 0, -lspread[0]); legs[1].rotation.set(-lg[1], 0, lspread[1]);
-    arms[0].rotation.set(-am[0], 0, -spread[0]); arms[1].rotation.set(-am[1], 0, spread[1]);   // + forward / + out to the side
+    const flat = (f, s) => { const lim = 0.85, ex = Math.abs(f) - lim; return ex <= 0 ? [f, s] : [Math.sign(f) * lim, Math.max(-2.2, Math.min(2.9, s < -0.15 ? s - ex : s + ex))]; };
+    const [f0, s0] = flat(am[0], spread[0]), [f1, s1] = flat(am[1], spread[1]);
+    arms[0].rotation.set(-f0, 0, -s0); arms[1].rotation.set(-f1, 0, s1);   // + forward / + out to the side
     body.rotation.set(lean, twist, 0);
     neck.rotation.set(head[0], head[1], 0);
     let by = y - sit * (hipY - 0.1);

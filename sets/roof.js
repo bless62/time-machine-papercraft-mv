@@ -94,7 +94,7 @@ export default async function roof(ctx) {
   const atticLamp = put(H, I, tableLampArt(), { x: 0.9, y: 0.55, z: 0.4 });
   put(H, I, [rect(0.8, 0.55), plainP('#9a7b66')], { x: 0.9, z: 0.4 });                                       // the stool under it
   lay(H, I, [circlePts(1.0, 28), (P) => { base(P, '#d77f86'); P.layer((g) => { g.fillStyle = '#f3d9a0'; D.ell(g, 0, 0, 0.7, 0.7); g.fillStyle = '#d77f86'; D.ell(g, 0, 0, 0.45, 0.45); }, '#f3d9a0'); }], { x: -0.6, z: 0.5 });
-  const box = cardboardBox(H, { w: 0.85, d: 0.62, h: 0.5, label: 'us' }); box.group.position.set(-1.9, 0, 0.6); box.group.rotation.y = 0.3; I.add(box.group);
+  const box = cardboardBox(H, { w: 0.85, d: 0.62, h: 0.5, label: 'CS' }); box.group.position.set(-1.9, 0, 0.6); box.group.rotation.y = 0.3; I.add(box.group);
   put(H, I, ladderArt({ h: H2 + 0.5 }), { x: 1.3, z: -1.62 });
   // the roof deck: a railing, the weathervane, the light string, plants
   const R = attic.top;

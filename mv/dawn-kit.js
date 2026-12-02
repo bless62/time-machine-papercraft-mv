@@ -113,17 +113,20 @@ export function makeFolk(H, L, { seed = 900, ppu = 120 } = {}) {
 
   // ---- arms ----
   const ARM = 0.74;
-  const armArt = P2.drawnPiece((gg, ink) => { gg.fillStyle = ink(L.skirt && !L.coat ? L.skin : L.top); D.rect(gg, -0.095, 0.15, 0.19, ARM - 0.12, 0.08);
+  const armArt = P2.drawnPiece((gg, ink) => { gg.fillStyle = ink(L.skirt && !L.coat ? L.skin : L.top); D.poly(gg, [[-0.1, ARM - 0.02], [0.1, ARM - 0.02], [0.088, 0.17], [-0.088, 0.17]]); D.ell(gg, 0, ARM - 0.04, 0.1, 0.06);
     if (L.skirt) { gg.fillStyle = ink(L.top); D.rect(gg, -0.11, ARM - 0.3, 0.22, 0.32, 0.08); }
-    gg.fillStyle = ink(L.overalls ? L.top : shade(L.top, -0.08)); D.rect(gg, -0.1, 0.13, 0.2, 0.08, 0.035); gg.fillStyle = ink(L.skin); D.ell(gg, 0, 0.08, 0.085, 0.085); }, { w: 0.3, h: ARM + 0.06, name: 'folk arm' });
+    gg.fillStyle = ink(L.overalls ? L.top : shade(L.top, -0.08)); D.rect(gg, -0.095, 0.15, 0.19, 0.075, 0.03);
+    gg.fillStyle = ink(L.skin); D.ell(gg, 0, 0.085, 0.072, 0.088); D.ell(gg, 0.06, 0.125, 0.032, 0.05, 0.5); gg.fillStyle = ink(shade(L.skin, -0.25), 'print'); for (const x of [-0.03, 0, 0.03]) D.rect(gg, x - 0.004, 0.012, 0.008, 0.045, 0.004); }, { w: 0.3, h: ARM + 0.06, name: 'folk arm' });
   const shoulderX = TW + ext(armArt).x1 + SIDE + 0.01, shoulderY = torsoTop - 0.12;
-  const arms = [-shoulderX, shoulderX].map((x) => { const sh = new THREE.Group(); sh.position.set(x, shoulderY, Z.torso); body.add(sh); mk(armArt, { y: -ARM, parent: sh, name: 'arm' }); return sh; });
+  const arms = [-shoulderX, shoulderX].map((x) => { const sh = new THREE.Group(); sh.position.set(x, shoulderY, Z.torso + 0.05); body.add(sh); mk(armArt, { y: -ARM, parent: sh, name: 'arm' }); return sh; });
   if (L.kid) neck.scale.setScalar(1.22);
 
   const height = shoulderY + 0.9;
   const pose = ({ legs: lg = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0 } = {}) => {
     legs[0].rotation.set(-lg[0], 0, -lspread[0]); legs[1].rotation.set(-lg[1], 0, lspread[1]);
-    arms[0].rotation.set(-am[0], 0, -spread[0]); arms[1].rotation.set(-am[1], 0, spread[1]);
+    const flat = (f, s) => { const lim = 0.85, ex = Math.abs(f) - lim; return ex <= 0 ? [f, s] : [Math.sign(f) * lim, Math.max(-2.2, Math.min(2.9, s < -0.15 ? s - ex : s + ex))]; };
+    const [f0, s0] = flat(am[0], spread[0]), [f1, s1] = flat(am[1], spread[1]);
+    arms[0].rotation.set(-f0, 0, -s0); arms[1].rotation.set(-f1, 0, s1);
     body.rotation.set(lean, twist, 0); neck.rotation.set(head[0], head[1], 0);
     body.position.y = y - sit * (hipY - 0.1);
     g.rotation.x = -lie * PI / 2; g.position.y = lie * 0.62;
