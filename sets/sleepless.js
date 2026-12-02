@@ -70,7 +70,7 @@ export default async function sleepless(ctx) {
   const roomH = popup(null, null, { node: rb.node, height: 3.6, x: ROOM[0], z: ROOM[1], yaw: 0.15, level: true });
   H.lamp(ROOM[0] - 1.4, 1.6, -1.6, 0.9, 7);
   const BS = 0.6, bedNode = K.makeBed(H, { seed: 6600, quilt: '#5f6fb8', quilt2: '#f3cf6a', wood: '#8a5a3e', ppu: 70 }); bedNode.scale.setScalar(BS);
-  const bed = popup(null, null, { node: bedNode, height: 2.2, scale: BS, x: ROOM[0] - 0.9, z: ROOM[1] + 1.7, yaw: 0.15, level: true });
+  const bed = popup(null, null, { node: bedNode, height: 2.2, scale: BS, x: ROOM[0] - 0.64, z: ROOM[1] + 2.42, yaw: 0.15, level: true })   // room-local foot (-1.0, 2.3): its head ends at z -0.34, clear of the desk;
   const BU = bedNode.userData;
   // her silhouette in the moonlit window: she rises on the windowsill outside, in the moon's light, and waves to him
   // (thin cards between the window and the curtains, so the curtains close over her without touching her)
@@ -130,7 +130,7 @@ export default async function sleepless(ctx) {
   const deskAt = R(-1.6, -1.0), winAt = R(1.2, -1.6), seatAt = R(1.2, -1.9), Rp = (x, z, yaw, y = 0) => [...R(x, z), yaw, y];
   const mPos = track([
     [141.3, Rp(-0.9, 1.3, 0.15, 0.7)], [142.9, Rp(-0.9, 1.3, 0.15, 0.7)], [143.15, Rp(-1.4, 1.3, 0.15, 0.7)],     // sitting up in bed; shuffles to its edge
-    [143.45, Rp(-2.15, 1.25, -1.2)], [143.95, Rp(-2.15, 0.0, PI + 0.3)], [144.4, Rp(-1.6, -1.0, PI + 0.3)], [145.3, Rp(-1.6, -1.0, 0.3)],   // steps down; round the bed's head to the desk, coffee
+    [143.45, Rp(-2.15, 1.25, -1.2)], [144.05, Rp(-2.2, -0.75, PI + 0.3)], [144.4, Rp(-1.6, -1.0, PI + 0.3)], [145.3, Rp(-1.6, -1.0, 0.3)],   // steps down; round the bed's head to the desk, coffee
     [146.1, Rp(0.45, -0.25, 1.6)], [146.6, Rp(0.9, 0.5, 0.2)], [147.3, Rp(0.9, 0.5, 0.2)],   // away from the desk, stops in the middle of the room
     [147.8, Rp(0.9, 0.35, PI + 0.25)], [149.0, Rp(0.9, 0.35, PI + 0.25)],   // turns to her in the window
     [149.4, Rp(0.9, 0.5, 0.15)], [150.0, Rp(0.9, 0.5, 0.1)], [150.6, [winAt[0], winAt[1], PI + 0.15, 0]], [151.0, [winAt[0], winAt[1], PI + 0.15, 0]], [151.3, [seatAt[0], seatAt[1], 0.15, 0]],   // the curtains

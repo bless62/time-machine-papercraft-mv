@@ -125,7 +125,7 @@ export default async function album(ctx) {
   // his path: up from the page edge, along the photos, through the frame, to the blanket, up the hill, back, the box, the arch
   const P = [
     [70.94, [-13.6, 7.0, 0.9]], [71.94, [-12.6, 6.4, 1.2]], [72.8, [-10.0, 5.0, 1.6]], [73.6, [-9.6, 4.6, 2.6]],        // up and over to the bookshop photo
-    [74.0, [-7.4, 3.7, 2.0]], [74.4, [-5.6, 0.2, 2.4]], [75.0, [-4.6, -0.5, 1.6]], [75.8, [0.6, 3.4, 1.3]], [76.2, [2.0, 3.75, 1.6]],             // the rainy eaves, the footbridge
+    [74.0, [-7.4, 3.7, 2.0]], [74.4, [-5.6, 0.2, 2.4]], [75.0, [-4.6, -0.5, 1.6]], [75.8, [0.6, 3.7, 1.3]], [76.2, [2.0, 3.95, 1.6]],             // the rainy eaves, the footbridge
     [76.45, [4.8, 3.45, 1.7]], [77.0, [10.5, -2.0, 1.75]], [77.6, [13.0, -2.6, 1.6]], [78.6, [TREE[0] - 3.4, TREE[1] + 2.5, 1.55]], [79.0, [TREE[0] - 2.4, TREE[1] + 2.4, 0.4]],   // through the frame, to the blanket
     [83.0, [TREE[0] - 2.4, TREE[1] + 2.4, 0.4]], [83.9, [TREE[0] - 1.0, TREE[1] + 1.6, 2.4]], [86.5, [HILL[0] - 1.8, HILL[1] + 3.2, 2.2]], [89.3, [HILL[0] - 1.8, HILL[1] + 3.2, 0.5]],  // up the hill
     [91.4, [12.8, -2.4, -1.9]], [92.0, [7.5, 3.9, -1.7]], [92.6, [3.2, 4.1, -1.6]], [93.2, [-3.6, -1.2, -2.2]], [93.8, [-8.6, 4.3, -1.9]], [94.4, [-2.9, 5.2, 0.9]],   // back: the photos down, to the box
@@ -136,7 +136,7 @@ export default async function album(ctx) {
   const pose = track([
     [70.94, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.3], lean: 0.2, head: [0.2, 0] })], [71.94, POSE({ arms: [0.2, 0.2], head: [0, 0] })],
     [73.6, POSE({ arms: [0.2, 1.4], spread: [0, -0.1], head: [-0.1, 0.1] })], [74.0, POSE({ arms: [0.2, 0.3] })],
-    [76.0, POSE({ arms: [0.2, 1.4], spread: [0, -0.1], head: [-0.05, 0.05] })], [76.3, POSE({ arms: [0.2, 0.3] })],
+    [76.0, POSE({ arms: [0.2, 0.6], spread: [0, -0.1], head: [-0.05, 0.05] })], [76.3, POSE({ arms: [0.2, 0.3] })],
     [79.0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 2.0], spread: [0, 0.2], head: [-0.4, 0.1] })],   // sits, holds the kite string up
     [80.9, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 2.1], spread: [0, 0.2], head: [-0.45, 0.35] })],
     [81.2, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 1.5], lean: -0.15, head: [-0.5, 0] })],         // the string snaps
@@ -178,10 +178,6 @@ export default async function album(ctx) {
     // the box: flaps open while the photos go in, then closed and taped; he carries it out
     box.open(sstep(92.0, 92.5, T) * (1 - sstep(94.2, 94.6, T)));
     tape.visible = T > 94.55; tape.scale.y = clamp01((T - 94.55) / 0.35) || 0.001;
-    if (T > 95.0) { const yaw = me.h.group.rotation.y, am = me.doll.userData.arms, h0 = new THREE.Vector3(), h1 = new THREE.Vector3(); me.h.group.updateMatrixWorld(true);
-      am[0].localToWorld(h0.set(0, -0.76, 0)); am[1].localToWorld(h1.set(0, -0.76, 0));
-      const u = sstep(95.0, 95.35, T);   // lifted from where it stood
-      box.group.position.set(lerp(-1.6, (h0.x + h1.x) / 2 + Math.sin(yaw) * 0.45, u), lerp(PY, Math.min(h0.y, h1.y) - 0.22, u), lerp(6.2, (h0.z + h1.z) / 2 + Math.cos(yaw) * 0.45, u)); box.group.rotation.y = lerp(0.3, yaw, u); }
     // him
     const [x, z, yaw] = pos(T); const onBook = Math.abs(x) < BOOK.w / 2 + 0.2 && Math.abs(z) < BOOK.d / 2 + 0.2;
     me.place(x, z, yaw, onBook ? PY : 0);
@@ -212,6 +208,13 @@ export default async function album(ctx) {
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [-13, 7], t0: 71.0, speed: 6.5, R: 9, wobble: 1.0 }), cell: 5.0, keepUp: [me.h, her.h], ignore: [frame, ...photos.map((p) => p.h), ...far],
     unAt: (x, z) => (x > 15 ? 90.0 + Math.hypot(x - 15, z + 3) * 0.08 : 1e6) });
   solidWorld(H, F);
+  // he carries the box: placed after everything has moved him this frame, just past his finger tips
+  F.each((T) => {
+    if (T > 95.0) { const yaw = me.h.group.rotation.y, am = me.doll.userData.arms, h0 = new THREE.Vector3(), h1 = new THREE.Vector3(); me.h.group.updateMatrixWorld(true);
+      am[0].localToWorld(h0.set(0, -0.76, 0)); am[1].localToWorld(h1.set(0, -0.76, 0));
+      const u = sstep(95.0, 95.35, T);   // lifted from where it stood
+      box.group.position.set(lerp(-1.6, (h0.x + h1.x) / 2 + Math.sin(yaw) * 0.45, u), lerp(PY, Math.min(h0.y, h1.y) - 0.22, u), lerp(6.2, (h0.z + h1.z) / 2 + Math.cos(yaw) * 0.45, u)); box.group.rotation.y = lerp(0.3, yaw, u); }
+  });
   window.__dbg = { me, her };
   H.start();
 }

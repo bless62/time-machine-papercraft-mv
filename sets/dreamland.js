@@ -79,8 +79,8 @@ export default async function dreamland(ctx) {
   const roomH = popup(null, null, { node: room, height: RH + 0.5, x: 0, z: 0, yaw: 0, level: true });
   H.lamp(2.7, 1.6, -1.5, 0.8, 7);
   // the bed that becomes the time machine (built for a taller figure: scaled to his size)
-  const BS = 0.6, bedNode = K.makeBed(H, { machine: true, seed: 5600, quilt: '#5f6fb8', quilt2: '#f3cf6a', wood: '#8a5a3e', ppu: 70 }); bedNode.scale.setScalar(BS);
-  const bed = popup(null, null, { node: bedNode, height: 2.2, scale: BS, x: -0.6, z: 1.6, yaw: 0, level: true });
+  const bedNode = K.makeBed(H, { machine: true, seed: 5600, quilt: '#5f6fb8', quilt2: '#f3cf6a', wood: '#8a5a3e', ppu: 70 });   // full size: he lies and rides on it
+  const bed = popup(null, null, { node: bedNode, height: 2.2, x: -0.6, z: 1.6, yaw: 0, level: true });
   const BU = bedNode.userData;
   const photo = card(H, photoArt({ w: 0.3, h: 0.36 }), { ppu: 260 });
 
@@ -187,10 +187,10 @@ export default async function dreamland(ctx) {
     else if (T < 134.4) { bed.group.updateMatrixWorld(true); const lying = T < 124.6; (lying ? BU.footSeat : BU.seat).getWorldPosition(lying ? footPos : seatPos);
       const p = lying ? footPos : seatPos; me.place(p.x, p.z, byaw, p.y - 0.02); me.pose(mPose(T)); }
     else { const jumpU = clamp01((T - 134.4) / 0.6); bed.group.updateMatrixWorld(true); BU.seat.getWorldPosition(seatPos);
-      const runTo = [HER[0] - 0.9, HER[1] + 0.3], runU = sstep(135.0, 136.9, T);
-      const rx = Math.cos(byaw), rz = -Math.sin(byaw), side = rx * (HER[0] - seatPos.x) + rz * (HER[1] - seatPos.z) >= 0 ? 1 : -1, land = [seatPos.x + rx * side * 1.45, seatPos.z + rz * side * 1.45];
+      const runTo = [HER[0] - 1.05, HER[1] + 0.35], runU = sstep(135.0, 136.9, T);
+      const rx = Math.cos(byaw), rz = -Math.sin(byaw), side = rx * (HER[0] - seatPos.x) + rz * (HER[1] - seatPos.z) >= 0 ? 1 : -1, land = [seatPos.x + rx * side * 2.1, seatPos.z + rz * side * 2.1];   // half the bed's width (1.4) and a step clear
       const x = lerp(lerp(seatPos.x, land[0], jumpU), runTo[0], runU), z = lerp(lerp(seatPos.z, land[1], jumpU), runTo[1], runU), y = T < 135 ? lerp(seatPos.y, 0, jumpU) + Math.sin(jumpU * PI) * 0.7 : 0;
-      const spin = T > 138.4 ? (T - 138.4) * 1.6 * (1 - sstep(140.2, 141.0, T)) + sstep(140.2, 141.0, T) * 1.6 * 1.8 : 0, cx = HER[0] - 0.45, cz = HER[1] + 0.15;
+      const spin = T > 138.4 ? (T - 138.4) * 1.6 * (1 - sstep(140.2, 141.0, T)) + sstep(140.2, 141.0, T) * 1.6 * 1.8 : 0, cx = HER[0] - 0.525, cz = HER[1] + 0.175;
       const sx = cx + (x - cx) * Math.cos(spin) - (z - cz) * Math.sin(spin), sz = cz + (x - cx) * Math.sin(spin) + (z - cz) * Math.cos(spin);
       me.place(sx, sz, 0.9 + spin, y); if (T > 135.0 && T < 136.9) me.stride((T - 135) * 3.4, sstep(135.0, 135.2, T) * (1 - sstep(136.7, 136.9, T))); else me.pose(mPose(T));
       const hx = cx + (HER[0] - cx) * Math.cos(spin) - (HER[1] - cz) * Math.sin(spin), hz = cz + (HER[0] - cx) * Math.sin(spin) + (HER[1] - cz) * Math.cos(spin); her.place(hx, hz, -1.2 + spin, 0); }
