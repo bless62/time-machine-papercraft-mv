@@ -2,10 +2,11 @@
 //
 // solidWorld(H, F, opts) runs after every other step hook of a set (call it last, right before H.start()), every frame:
 //   1. PAIRS    two puppets close together stand in separate depths: the one farther from the camera steps back along
-//      the view and the other forward, so arms that cross or hands that hold never cut into the other body.
+//      the view and the other forward, so arms that cross or hands that hold never cut into the other body
+//      (a.h.noPair = true while a set holds two puppets in place side by side, on a swing seat or a bench).
 //   2. SUPPORT  a puppet's feet rest on the real surface under it: a ray goes down from a step above its base onto every
 //      other piece (floors, beds, decks, roofs, paving); a surface up to a step higher than where the set put the puppet
-//      lifts it on top (it never sinks into a bed, a deck or a floor). Lying puppets keep their place.
+//      lifts it on top (it never sinks into a bed, a deck or a floor). A lying puppet is lifted from a smaller step.
 //   3. SOLIDS   every other piece is solid at the puppet's knee, hip and chest heights: rays go out round the puppet to
 //      its half width, and the cards they meet (walls, beds, posts, trunks, flats, furniture) push it back out, so it
 //      brushes past things and never walks or stands in them. The card it stands on and pieces with `h.collide = false`
@@ -13,7 +14,7 @@
 // Deep overlaps (a path straight through something) are not hidden here: tools/clip_scan.py reports them before a render.
 import * as THREE from 'three';
 
-export function solidWorld(H, F, { step = 0.5, footR = 0.3, pairGap = 1.25, pairDepth = 0.18, heights = [0.08, 0.2, 0.32, 0.45, 0.6, 0.76] } = {}) {
+export function solidWorld(H, F, { step = 0.5, footR = 0.3, pairGap = 1.25, pairDepth = 0.24, heights = [0.08, 0.2, 0.32, 0.45, 0.6, 0.76] } = {}) {
   // the puppets are the hinges actor() / folkActor() made (h.actor); everything else, dolls printed into a dollhouse too, is a piece
   const actors = [], pieces = [];
   for (const h of H.hinges) { if (h.actor && h.actor.doll) actors.push({ h, d: h.actor.doll }); else pieces.push(h); }
@@ -33,6 +34,7 @@ export function solidWorld(H, F, { step = 0.5, footR = 0.3, pairGap = 1.25, pair
     const live = actors.filter((a) => a.h.solid !== false && shown(a.h.group) && (a.h.p ?? 1) > 0.92);
     // 1. pairs
     for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      if (live[i].h.noPair || live[j].h.noPair) continue;
       const A = live[i].h.group, B = live[j].h.group;
       const dx = A.position.x - B.position.x, dz = A.position.z - B.position.z, dist = Math.hypot(dx, dz);
       const w = sm((pairGap - dist) / 0.35); if (w <= 0) continue;
@@ -47,12 +49,12 @@ export function solidWorld(H, F, { step = 0.5, footR = 0.3, pairGap = 1.25, pair
       const tall = a.d.userData.height * sc.setFromMatrixScale(a.d.matrixWorld).y;
       // 2. support
       let on = null;
-      if (!lying) {
-        const base = g.position.y, x = g.position.x, z = g.position.z;
-        from.set(x, base + step, z); rc.set(from, dir.set(0, -1, 0)); rc.near = 0; rc.far = step + 0.05;
+      {
+        const up = lying ? step / 2 : step, base = g.position.y, x = g.position.x, z = g.position.z;
+        from.set(x, base + up, z); rc.set(from, dir.set(0, -1, 0)); rc.near = 0; rc.far = up + 0.05;
         let top = -Infinity;
         for (const [h, b] of boxOf) {
-          if (h.collide === false || x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z || b.max.y < base - 0.05 || b.min.y > base + step) continue;
+          if (h.collide === false || x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z || b.max.y < base - 0.05 || b.min.y > base + up) continue;
           const hit = first(rc.intersectObjects(meshes(h), false));
           if (hit && hit.point.y > top) { top = hit.point.y; on = hit.object; }
         }

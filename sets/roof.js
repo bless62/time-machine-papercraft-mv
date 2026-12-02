@@ -233,7 +233,7 @@ export default async function roof(ctx) {
   const steps = [1, 2, 3, 4, 5].map((k) => { const [x, z] = along(k * 1.3); const o = K.hanging(H, K.starArt(0.62, { col: '#f8dc8a', inner: '#fff2c8' }), { x, z, y: 18, seed: 90 + k, swing: 0.2, ppu: 100, glow: 2.2 }); o.L1 = 90 - (ROOF_Y - 0.3 - k * 1.15); return o; });
   // the ground path of stars to the tree (they stand up one after another)
   const pathStars = [];
-  { const L = Math.hypot(TREE[0] - CORNER[0], TREE[1] - CORNER[1]) - 3; for (let s = 7.2, i = 0; s < L; s += 1.75, i++) { const [x, z] = along(s); pathStars.push(popup(...withGlow(K.starArt(0.55, { standing: true, col: '#f8dc8a', inner: '#fff2c8' }), (g) => { g.globalAlpha = 0.7; g.beginPath(); starPts(0.55, { standing: true }).forEach(([px, py], q) => (q ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); g.fill(); }), { x: x + (i % 2 ? 0.35 : -0.35), z, res: 2, level: true })); } }
+  { const L = Math.hypot(TREE[0] - CORNER[0], TREE[1] - CORNER[1]) - 4.6; for (let s = 7.2, i = 0; s < L; s += 1.75, i++) { const [x, z] = along(s); pathStars.push(popup(...withGlow(K.starArt(0.55, { standing: true, col: '#f8dc8a', inner: '#fff2c8' }), (g) => { g.globalAlpha = 0.7; g.beginPath(); starPts(0.55, { standing: true }).forEach(([px, py], q) => (q ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); g.fill(); }), { x: x + (i % 2 ? 0.35 : -0.35), z, res: 2, level: true })); } }
   // the moon on its stick behind the hills: four phase cards on a turning holder
   const moon = new THREE.Group(); moon.position.set(12, -70, -86); H.scene.add(moon);
   { const stick = card(H, [rect(0.9, 52), plainP('#3b3f66')]); stick.position.z = -0.4; moon.add(stick); }
@@ -272,7 +272,7 @@ export default async function roof(ctx) {
   { const m = card(H, [[[-0.62, 0], [0.62, 0], [0.5, -1.1], [-0.5, -1.1]], plaid]); m.rotation.y = PI; shawl.add(m); }
   shawl.rotation.x = -PI / 2; shawl.visible = false;
   const fairYou = actor(H, 'you', { x: 6.5, z: 15.5, yaw: 0, seed: 740, scale: PS });
-  const YOU_AT = [TREE[0] - 0.9, TREE[1] + 2.0];
+  const YOU_AT = [TREE[0] - 0.6, TREE[1] + 1.7];
   const treeYou = actor(H, 'you', { x: YOU_AT[0], z: YOU_AT[1], yaw: -2.4, seed: 760, scale: PS });
   for (const a of [fairYou, treeYou]) goldify(a.doll, 0.15, 0.06);
   const moonMem = new THREE.Group(); moonMem.position.z = 0.25; phaseHolder.add(moonMem);
@@ -321,8 +321,8 @@ export default async function roof(ctx) {
     [8.4, [-0.5, AT, 0.25, 1.6]], [9.1, [1.3, AT, -1.05, PI]], [9.4, [1.3, AT, -1.1, PI]],                    // up, over to the ladder
     [10.9, [1.3, RF - 0.05, -1.1, PI]], [11.4, [0.9, RF, -0.9, PI * 1.5]],                                       // up through the hatch, onto the roof
     [12.9, [-1.4, RF, -1.3, PI * 1.5]], [13.6, [lieAt[0], RF, lieAt[1], PI]],                                     // to the blanket (he lies head to the front)
-    [17.9, [lieAt[0], RF, lieAt[1], PI]], [18.6, [-1.4, RF, -1.6, 1.7]], [20.4, [1.6, RF, -1.65, 1.62]], [21.0, [1.95, RF, -1.75, 2.55]],   // to the back corner
-    [23.98, [1.95, RF, -1.75, 2.55]], [24.5, [-1.6, RF, -1.2, PI]], [26.7, [-1.6, RF, -1.2, PI]],                // back to the blanket: the nights
+    [17.9, [lieAt[0], RF, lieAt[1], PI]], [18.6, [-1.4, RF, -1.0, 1.7]], [20.4, [2.3, RF, -1.0, 1.62]], [21.0, [2.3, RF, -1.2, 2.55]],   // to the back corner
+    [23.98, [2.3, RF, -1.2, 2.55]], [24.5, [-1.6, RF, -1.2, PI]], [26.7, [-1.6, RF, -1.2, PI]],                // back to the blanket: the nights
     [27.5, [-1.5, RF, -0.9, 1.7]], [28.9, [0.95, RF, 0.0, 1.57]], [29.6, [wishAt[0], RF, wishAt[1], 0]],         // the run along the roof
     [35.6, [wishAt[0], RF, wishAt[1], 0]], [36.2, [lieAt[0], RF, lieAt[1], PI]], [41.4, [lieAt[0], RF, lieAt[1], PI]],
     [41.9, [-1.5, RF, -1.1, 1.6]], [42.4, [0.9, RF, -0.9, 1.6]], [42.7, [1.3, RF, -1.05, PI]], [42.8, [1.3, RF - 0.05, -1.1, PI]],   // up, to the hatch
@@ -332,26 +332,26 @@ export default async function roof(ctx) {
   const WALKS = [[8.0, 9.1], [11.4, 13.6], [18.0, 21.0], [23.98, 24.5], [27.5, 28.9], [35.6, 36.0], [41.9, 42.7], [43.9, 44.6]];
   const SIT = POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 0.5], head: [0.1, 0] });
   const dPose = track([
-    [0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.2], lean: 0.2, head: [0.3, -0.4], twist: -0.3 })],
-    [4.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 0.9], spread: [0, -0.3], lean: 0.35, head: [0.45, -0.5], twist: -0.5 })],   // reaching into the box
-    [6.0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.3, 1.2], spread: [0, -0.4], lean: 0.4, head: [0.5, -0.5], twist: -0.55 })],
-    [6.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.6, 1.35], lean: 0.1, head: [0.45, 0], twist: 0 })],                            // the photo in front of him
-    [7.6, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.6, 1.3], lean: 0.12, head: [0.5, 0.15], twist: 0 })],
+    [0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [0.55, 1.15], arms: [0.3, 0.2], lean: 0.2, head: [0.3, -0.4], twist: -0.3 })],
+    [4.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [0.55, 1.15], arms: [0.3, 0.9], spread: [0, -0.3], lean: 0.35, head: [0.45, -0.5], twist: -0.5 })],   // reaching into the box
+    [6.0, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [0.55, 1.15], arms: [0.3, 1.2], spread: [0, -0.4], lean: 0.4, head: [0.5, -0.5], twist: -0.55 })],
+    [6.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [0.55, 1.15], arms: [0.6, 1.35], lean: 0.1, head: [0.45, 0], twist: 0 })],                            // the photo in front of him
+    [7.6, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [0.55, 1.15], arms: [0.6, 1.3], lean: 0.12, head: [0.5, 0.15], twist: 0 })],
     [8.0, POSE({ arms: [0.2, 0.3], head: [0.1, 0] })],
     [9.1, POSE({ arms: [0.2, 0.2], head: [-0.2, 0] })], [9.4, POSE({ arms: [2.6, 2.2], legs: [0.6, 0], head: [-0.35, 0] })],                // climbing
     [10.1, POSE({ arms: [2.2, 2.7], legs: [0, 0.6], head: [-0.35, 0] })], [10.9, POSE({ arms: [2.6, 2.2], legs: [0.5, 0], head: [-0.2, 0] })],
     [11.4, POSE({ arms: [0.3, 0.3] })],
-    [13.6, POSE({ arms: [1.2, 1.2], lean: 0.6, head: [0.4, 0] })], [14.1, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 0.4], head: [0.1, 0] })],
+    [13.6, POSE({ arms: [1.2, 1.2], lean: 0.3, head: [0.3, 0] })], [14.1, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.4, 0.4], head: [0.1, 0] })],
     [14.6, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, 0] })], [15.1, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, -0.7] })],   // looks at the empty cushion
     [15.5, POSE({ lie: 1, arms: [0.3, 0.3], spread: [0.4, 0.4], head: [0, 0] })],
     [16.1, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 1.2], lean: 0.05, head: [0.1, 0] })], [16.7, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 2.5], lean: -0.1, head: [-0.45, 0] })],   // the photo held up to the moon
     [17.8, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.5, 2.5], lean: -0.1, head: [-0.45, 0.1] })],
     [18.4, POSE({ arms: [0.3, 0.3], head: [-0.1, 0] })], [21.0, POSE({ arms: [0.3, 0.3], head: [-0.1, 0] })],
-    [21.6, POSE({ arms: [0.3, 1.55], lean: 0.25, head: [-0.1, 0] })], [23.0, POSE({ arms: [0.3, 1.6], lean: 0.3, head: [-0.05, 0.1] })], [23.98, POSE({ arms: [0.3, 1.5], lean: 0.25, head: [0, 0] })],
+    [21.6, POSE({ arms: [0.3, 1.55], lean: 0.12, head: [-0.1, 0] })], [23.0, POSE({ arms: [0.3, 1.6], lean: 0.15, head: [-0.05, 0.1] })], [23.98, POSE({ arms: [0.3, 1.5], lean: 0.12, head: [0, 0] })],
     [24.5, POSE({ sit: 1, legs: [0.35, 0.35], lspread: [0.75, 0.75], arms: [1.3, 1.3], spread: [-0.3, -0.3], lean: 0.35, head: [0.25, 0] })],               // night 1: hugging his knees
     [24.95, POSE({ sit: 1, legs: [0.35, 0.35], lspread: [0.75, 0.75], arms: [1.3, 1.3], spread: [-0.3, -0.3], lean: 0.35, head: [0.1, 0.2] })],
-    [25.2, POSE({ lie: 1, arms: [1.6, 1.7], legs: [0, 0], head: [-0.6, 0] })],                                                  // night 2: (on his back) holding the photo up
-    [25.65, POSE({ lie: 1, arms: [1.7, 1.6], head: [-0.5, 0.1] })],
+    [25.2, POSE({ lie: 1, arms: [1.6, 1.7], legs: [0, 0], head: [-0.2, 0] })],                                                  // night 2: (on his back) holding the photo up
+    [25.65, POSE({ lie: 1, arms: [1.7, 1.6], head: [-0.2, 0.1] })],
     [25.9, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.25, head: [0.5, 0] })],            // night 3: dozing in the blanket
     [26.3, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.3, head: [0.7, 0.1] })],
     [26.72, POSE({ sit: 1, legs: [0.15, 0.15], lspread: [1.2, 1.15], arms: [0.8, 0.8], spread: [-0.2, -0.2], lean: 0.32, head: [0.75, 0.1] })],
@@ -436,7 +436,8 @@ export default async function roof(ctx) {
     consts.forEach((c, i) => { const t0 = 35.9 + i * 0.7; c.g.position.y = lerp(-45, 0, EASE_OUT(clamp01((T - t0) / 1.4))); c.c.userData.setGlow?.(2.4 * sstep(t0 + 0.8, t0 + 2.2, T) * (1 + (c.kind === 'heart' ? 0.4 * sstep(39, 39.6, T) : 0)) * (1 - sstep(44, 46, T))); });
     milky.position.y = lerp(-45, 0, EASE_OUT(clamp01((T - 35.7) / 1.6))); milkyCard.userData.setGlow?.(1.2 * sstep(36.2, 37.6, T) * (1 - sstep(44, 46, T)));
     // the falling star with its ribbons, into his hands
-    if (T >= FS && T < FE + 0.05) { const u = clamp01((T - FS) / (FE - FS)), uu = u * u * (0.35 + 0.65 * u); fall.visible = true; fallPos(uu, fall.position); fall.rotation.set(0, Math.atan2(cam.x - fall.position.x, cam.z - fall.position.z), -T * 6);
+    if (T >= FS && T < FE + 0.05) { { const vx = cam.x - wishAt[0], vz = cam.z - wishAt[1], vl = Math.hypot(vx, vz) || 1; fallTo.set(wishAt[0] + vx / vl * 0.8, RF + 2.35, wishAt[1] + vz / vl * 0.8); }
+      const u = clamp01((T - FS) / (FE - FS)), uu = u * u * (0.35 + 0.65 * u); fall.visible = true; fallPos(uu, fall.position); fall.rotation.set(0, Math.atan2(cam.x - fall.position.x, cam.z - fall.position.z), -T * 6);
       tail.forEach((m, i) => { fallPos(clamp01(uu - (i + 1) * 0.04), _p); m.position.copy(_p); m.lookAt(cam); m.rotation.z += Math.sin(T * 8 + i) * 0.3; m.visible = true; }); }
     else { fall.visible = false; tail.forEach((m) => (m.visible = false)); }
     // the fair: hidden until the wish, turning while it stands

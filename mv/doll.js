@@ -145,7 +145,7 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
 
   // ---- poses ---------------------------------------------------------------------------------------------------
   const height = shoulderY + 0.9;
-  const _lv = new THREE.Vector3(), LW = 0.1;
+  const _lv = new THREE.Vector3(), _lm = new THREE.Matrix4(), LW = 0.1;
   const pose = ({ legs: lg = [0, 0], lspread = [0, 0], arms: am = [0, 0], spread = [0, 0], lean = 0, head = [0, 0], sit = 0, lie = 0, y = 0, twist = 0, floor = 0 } = {}) => {
     // sitting on the floor with the legs left straight down would bury them: they swing out sideways IN the card's plane
     if (sit > 0.5 && Math.max(lg[0], lg[1]) < 0.5 && Math.max(lspread[0], lspread[1]) < 0.3) lspread = [1.3 * sit, 1.25 * sit];
@@ -167,6 +167,12 @@ export function makeDoll(H, kind = 'dreamer', { seed = 500, ppu = 120 } = {}) {
     body.position.y = by;
     g.rotation.x = -lie * Math.PI / 2;
     g.position.y = lie * 0.62;
+    // lying down or getting up the whole puppet turns about its feet: keep both feet above the floor on the way
+    if (floor !== null && lie >= 0.01) {
+      body.updateMatrix(); _lm.makeRotationX(g.rotation.x); let low = Infinity;
+      for (const hip of legs) { hip.updateMatrix(); for (const fx of [-LW, LW]) { _lv.set(fx, -hipY, 0).applyMatrix4(hip.matrix).applyMatrix4(body.matrix).applyMatrix4(_lm); low = Math.min(low, _lv.y); } }
+      g.position.y = Math.max(g.position.y, floor - low);
+    }
   };
   // the stride (motion.md section 8): stance legs linear in distance, the swing eased, arms opposite, a double bob
   const legLen = hipY, stepLen = 0.95, R = stepLen / (2 * legLen);

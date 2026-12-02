@@ -146,7 +146,8 @@ export default async function garden(ctx) {
   const { at, each } = F, cam = H.camera.position;
   const RAIN0 = 103.4;
   const sp = new THREE.Vector3();
-  const onSeat = (dx) => { gz.updateMatrixWorld(true); seatAt.getWorldPosition(sp); return [sp.x + dx, sp.z, sp.y]; };   // world x, z, y of a place on the seat
+  const sb = new THREE.Box3();
+  const onSeat = (dx, dz = 0.05) => { gz.updateMatrixWorld(true); sb.setFromObject(seatBox); return [(sb.min.x + sb.max.x) / 2 + dx, sb.max.z + dz, sb.max.y + 0.01]; };   // world x, z, y on the seat's front edge
   // him: through the gate to her, round the west side of the swing, sit; later up, after her, stop by the fallen gate
   const mPos = track([[94.94, [-0.3, -7.4, 0]], [97.2, [-0.25, -1.5, 0]], [97.5, [-0.25, -1.5, 0]], [98.3, [-1.4, -0.2, 0.3]], [99.0, [-1.4, 1.9, 0.1]], [99.4, [-0.42, 1.55, 0]]], 'inout');
   const mWalk = [[94.94, 97.2], [97.5, 99.4]];
@@ -154,11 +155,11 @@ export default async function garden(ctx) {
   const mRun = [[107.6, 110.5], [117.4, 119.32]];
   const SITM = (o = {}) => POSE({ sit: 1, legs: [0.5, 0.5], lspread: [0.08, 0.08], floor: -0.88, ...o });
   const mPose = track([
-    [94.94, POSE({ arms: [0.2, 0.2] })], [97.2, POSE({ arms: [0.2, 0.3], head: [0.1, 0.2] })], [97.5, POSE({ arms: [0.2, 0.6], spread: [0, 0.4], head: [0.05, 0.3] })],   // she takes his hand
+    [94.94, POSE({ arms: [0.2, 0.2] })], [97.2, POSE({ arms: [0.2, 0.3], head: [0.1, 0.2] })], [97.5, POSE({ arms: [0.2, 0.2], spread: [0, 0.6], head: [0.05, 0.3] })],   // she takes his hand
     [99.4, POSE({ arms: [0.2, 0.3] })], [99.7, SITM({ arms: [0.3, 0.3] })],
-    [99.9, SITM({ arms: [0.3, 0.4], spread: [0, 0.6], head: [0.1, 0.3] })], [100.5, SITM({ arms: [0.3, 0.4], spread: [0, 0.65], head: [0.15, 0.25] })],   // holds out his hand: the ring
-    [101.0, SITM({ arms: [0.3, 0.5], spread: [0, 0.2], head: [-0.05, 0.25] })], [102.0, SITM({ arms: [0.35, 0.5], spread: [0.1, 0.25], head: [-0.1, 0.1] })],
-    [104.4, SITM({ arms: [0.3, 0.5], head: [0, 0.3] })], [105.2, SITM({ arms: [0.3, 0.8], spread: [0, 0.6], head: [-0.1, 0.4] })], [106.0, SITM({ arms: [0.3, 0.4], spread: [0, 0.3], head: [0.3, 0.1] })],   // reaches after her; looks down at the ring
+    [99.9, SITM({ arms: [0.3, 0.15], spread: [0, 0.45], head: [0.1, 0.3] })], [100.5, SITM({ arms: [0.3, 0.15], spread: [0, 0.5], head: [0.15, 0.25] })],   // holds out his hand: the ring
+    [101.0, SITM({ arms: [0.3, 0.3], spread: [0, 0.2], head: [-0.05, 0.25] })], [102.0, SITM({ arms: [0.35, 0.3], spread: [0.1, 0.25], head: [-0.1, 0.1] })],
+    [104.4, SITM({ arms: [0.3, 0.3], head: [0, 0.3] })], [105.2, SITM({ arms: [0.3, 0.8], spread: [0, 0.6], head: [-0.1, 0.4] })], [106.0, SITM({ arms: [0.3, 0.4], spread: [0, 0.3], head: [0.3, 0.1] })],   // reaches after her; looks down at the ring
     [107.4, SITM({ arms: [0.3, 0.5], spread: [0, 0.4], head: [0.35, 0] })], [107.6, POSE({ arms: [0.3, 0.3] })],
     [110.5, POSE({ arms: [0.3, 0.3] })], [111.0, POSE({ arms: [0.4, 1.0], spread: [0.2, 0.6], head: [-0.15, 0] })], [111.6, POSE({ arms: [0.3, 0.3], head: [0.3, 0] })],   // reaches toward where she went
     [112.3, POSE({ sit: 1, legs: [0.15, 0.15], arms: [0.3, 0.3], lean: 0.15, head: [0.45, 0] })], [113.4, POSE({ sit: 1, legs: [0.15, 0.15], arms: [0.3, 0.3], lean: 0.15, head: [0.5, -0.3] })],   // sinks down to the ground
@@ -170,16 +171,16 @@ export default async function garden(ctx) {
   const hWalk = [[96.0, 97.2], [97.5, 99.4]];
   const awayPos = track([[104.9, [0.42, 2.1, 1.5]], [105.4, [1.45, 2.0, PI]], [106.4, [1.45, -0.3, PI]], [107.6, [0.4, -3.0, PI]], [108.8, [0.3, -5.5, PI]], [113.2, [0.3, -18.5, PI]]], 'inout');
   const hPose = track([
-    [94.94, POSE({ arms: [0.3, 0.3] })], [96.0, POSE({ arms: [0.3, 0.3], head: [0, 0.2] })], [97.5, POSE({ arms: [0.6, 0.3], spread: [0.4, 0], head: [0.05, -0.3] })],
+    [94.94, POSE({ arms: [0.3, 0.3] })], [96.0, POSE({ arms: [0.3, 0.3], head: [0, 0.2] })], [97.5, POSE({ arms: [0.2, 0.3], spread: [0.6, 0], head: [0.05, -0.3] })],
     [99.4, POSE({ arms: [0.2, 0.2] })], [99.7, SITM({ arms: [0.3, 0.3] })],
-    [99.9, SITM({ arms: [0.4, 0.4], spread: [0.65, 0], head: [0.1, -0.35] })], [100.5, SITM({ arms: [0.4, 0.4], spread: [0.7, 0], head: [0.15, -0.3] })],   // slips the ring on his finger
+    [99.9, SITM({ arms: [0.15, 0.3], spread: [0.45, 0], head: [0.1, -0.35] })], [100.5, SITM({ arms: [0.15, 0.3], spread: [0.5, 0], head: [0.15, -0.3] })],   // slips the ring on his finger
     [101.0, SITM({ arms: [0.3, 0.3], head: [-0.05, -0.3] })], [102.0, SITM({ arms: [0.35, 0.3], head: [0.0, -0.2] })], [104.4, SITM({ arms: [0.3, 0.3], head: [0.2, 0] })],
     [104.8, POSE({ arms: [0.3, 0.4], spread: [0, 0.25] })], [113.2, POSE({ arms: [0.3, 0.4], spread: [0, 0.25] })],
   ]);
   const FALL = [[row1, 108.4], [row2, 109.4], [row3, 109.9]];
   at(F.FROM, () => { far.forEach((h) => h.reset(1)); me.h.reset(1); her.h.reset(1); ring.visible = false; umbrella.visible = false; rippled.visible = false; reflection.visible = true; });
   at(100.2, () => { ring.visible = true; });
-  at(104.8, () => { umbrella.visible = true; });
+  at(107.1, () => { umbrella.visible = true; });
   for (const [row, t] of FALL) row.forEach((h, i) => at(t + i * 0.18, () => H.fold(h, false)));
   at(110.45, () => H.fold(gate, false));
   at(115.25, () => { rippled.visible = true; reflection.visible = false; });
@@ -189,7 +190,7 @@ export default async function garden(ctx) {
     H.lampLights.forEach((Lt) => { Lt.intensity = 3.5 * 0.8 * (0.6 + 0.4 * kR); });
     // the swing: a gentle sway while they sit, still when they are gone
     swing.rotation.x = Math.sin(T * 1.7) * 0.06 * sstep(99.8, 100.6, T) * (1 - sstep(104.2, 104.8, T)) + Math.sin(T * 1.1) * 0.02 * sstep(104.8, 105.4, T) * (1 - sstep(107.4, 107.7, T));
-    canopy.scale.x = lerp(0.12, 1, sstep(104.8, 105.2, T));
+    canopy.scale.x = lerp(0.12, 1, sstep(107.1, 107.5, T));
     // rain: lines falling, thicker toward the end
     const dens = clamp01((T - RAIN0) / 1.5) * (0.7 + 0.3 * sstep(116, 118.3, T)), n = Math.floor(RN * dens);
     for (let i = 0; i < RN; i++) { const o = i * 6; if (i >= n) { rainPos.fill(0, o, o + 6); continue; }
@@ -198,16 +199,17 @@ export default async function garden(ctx) {
     rainGeo.attributes.position.needsUpdate = true; rain.visible = n > 0;
     // him
     if (T < 99.4) { const [x, z, yaw] = mPos(T); me.place(x, z, yaw, 0); const w = mWalk.find(([a, b]) => T >= a && T < b);
-      if (w) me.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.6] : undefined, spread: T > 97.5 ? [0, 0.4] : undefined }); else me.pose(mPose(T)); }
-    else if (T < 107.6) { const [x, z, y] = onSeat(-0.42), up = sstep(107.3, 107.6, T); me.place(x, lerp(z, 2.1, up), 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up)); me.pose(mPose(T)); }
+      if (w) me.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0, 0.6] : undefined }); else me.pose(mPose(T)); }
+    else if (T < 107.6) { const [x, z, y] = onSeat(-0.5), up = sstep(107.3, 107.6, T); me.place(x, lerp(z, 2.1, up), 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up)); me.pose(mPose(T)); }
     else { const [x, z, yaw] = runPos(T); me.place(x, z, yaw, 0); const w = mRun.find(([a, b]) => T >= a && T < b);
       if (w) { const run = w[0] < 110; me.stride((T - w[0]) * (run ? 3.4 : 1.5), sstep(w[0], w[0] + 0.25, T) * (1 - sstep(w[1] - 0.3, w[1], T)), run ? { arms: [0.9, 0.9] } : {}); } else me.pose(mPose(T)); }
     // her
     if (T < 99.4) { const [x, z, yaw] = hPos(T); her.place(x, z, yaw, 0); const w = hWalk.find(([a, b]) => T >= a && T < b);
-      if (w) her.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.6, 0.2] : undefined, spread: T > 97.5 ? [0.4, 0] : undefined }); else her.pose(hPose(T)); }
-    else if (T < 104.9) { const [x, z, y] = onSeat(0.42), up = sstep(104.4, 104.85, T); her.place(x, lerp(z, 2.1, up), 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up)); her.pose(hPose(T)); }
+      if (w) her.stride((T - w[0]) * 2.0, sstep(w[0], w[0] + 0.2, T) * (1 - sstep(w[1] - 0.2, w[1], T)), { arms: T > 97.5 ? [0.2, 0.2] : undefined, spread: T > 97.5 ? [0.6, 0] : undefined }); else her.pose(hPose(T)); }
+    else if (T < 104.9) { const [x, z, y] = onSeat(0.5, 0.12), up = sstep(104.4, 104.85, T); her.place(x, lerp(z, 2.1, up), 0, T < 99.7 ? lerp(0, y, sstep(99.4, 99.7, T)) : lerp(y, 0, up)); her.pose(hPose(T)); }
     else { const [x, z, yaw] = awayPos(T); her.place(x, z, yaw, 0); her.stride((T - 104.9) * 2.4, sstep(104.9, 105.2, T), { arms: [0.3, 0.4], spread: [0, 0.25] }); }
     her.h.group.visible = T < 113.2;
+    me.h.noPair = T > 99.3 && T < 107.7; her.h.noPair = T > 99.3 && T < 105.0;
   });
 
   // ---- 6. the camera ---------------------------------------------------------------------------------------------------------

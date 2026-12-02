@@ -124,7 +124,7 @@ export default async function dawn(ctx) {
   const bike = makeBike(H, { col: '#3d8fb8' }); H.scene.add(bike.group);
   const walker = folkActor(H, FOLK.walker, { x: 30, z: 3, yaw: -PI / 2, seed: 930 });
   const dog = makeDog(H, {}); H.scene.add(dog.group); const leash = strand(H, { col: '#e0566a' });
-  const auntie = folkActor(H, FOLK.auntie, { x: LINE[0] + 0.4, z: LINE[1] - 0.8, yaw: 0, seed: 940 });
+  const auntie = folkActor(H, FOLK.auntie, { x: LINE[0] + 0.4, z: LINE[1] + 0.7, yaw: 0, seed: 940 });
   const CHILD = [20.0, 6.4];
   const child = folkActor(H, FOLK.child, { x: CHILD[0], z: CHILD[1], yaw: -0.5, seed: 950 });
   const grandpa = folkActor(H, FOLK.grandpa, { x: 33, z: 8.5, yaw: 0, seed: 960 });
@@ -197,7 +197,7 @@ export default async function dawn(ctx) {
     paperboy.place(bx + 0.1, 3.36, 0, 0.36); paperboy.pose(POSE({ sit: 0.8, legs: [0.5 + Math.sin(bx * 2.7) * 0.35, 0.5 - Math.sin(bx * 2.7) * 0.35], arms: [1.1, bx > 22 && bx < 27 ? 2.3 : 1.1], spread: [0, bx > 22 && bx < 27 ? 0.6 : 0], lean: 0.2 }));
     const wx = lerp(30, 6, clamp01((T - 193.5) / 24)); walker.place(wx, 2.4, noProfile(-PI / 2, wx, 2.4, cam)); walker.stride((T - 193.5) * 1.4, T > 193.5 && T < 217.5 ? 1 : 0);
     dog.group.position.set(wx - 1.5, 0, 2.6); dog.group.rotation.y = PI; dog.update(T, T < 217.5 ? 1 : 0); leash.set(handAt(walker.doll, 1), V(wx - 1.85, 0.62, 2.62));
-    auntie.place(LINE[0] + 0.4 + Math.sin(T * 0.3) * 0.5, LINE[1] - 0.8, 0); auntie.pose(POSE({ arms: T > 196.2 && T < 200.4 ? [2.5 + Math.sin(T * 3) * 0.2, 2.3] : [0.3, 0.3], head: [-0.25, 0] }));
+    auntie.place(LINE[0] + 0.4 + Math.sin(T * 0.3) * 0.5, LINE[1] + 0.7, 0); auntie.pose(POSE({ arms: T > 196.2 && T < 200.4 ? [2.5 + Math.sin(T * 3) * 0.2, 2.3] : [0.3, 0.3], head: [-0.25, 0] }));
     grandpa.place(33, 8.5, 0, 0.5); grandpa.pose(POSE({ sit: 1, legs: [0.25, 0.2], lspread: [0.15, 0.15], arms: [0.5, 0.6], head: [0.1, Math.sin(T * 0.4) * 0.3], floor: -0.7 }));
     // him
     face.lids(T > 167.9 && T < 168.5 ? sstep(167.9, 168.1, T) * (1 - sstep(168.3, 168.5, T)) : 0);
@@ -256,6 +256,8 @@ export default async function dawn(ctx) {
 
   sketchReveal(H, F, sheet, { at: frontAt({ origin: [-3, 4], t0: 165.8, speed: 7.0, R: 9, wobble: 1.0 }), cell: 5.5, keepUp: [me.h, ...folk.map((a) => a.h)], ignore: [her.h, flower, ...far],
     unAt: (x, z) => 214.6 + Math.max(0, 75 - Math.hypot(x - 20, z)) * 0.035 });
+  // the book closes: a puppet folded flat onto the page is put away (it never lies through the other folded pieces)
+  F.each((T) => { if (T > 215.3) for (const a of [...folk, me]) if ((a.h.p ?? 1) < 0.04) a.h.group.visible = false; });
   paperboy.h.solid = false;
   solidWorld(H, F);
   window.__dbg = { me, her, child };

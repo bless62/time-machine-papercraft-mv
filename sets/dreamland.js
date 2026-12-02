@@ -80,7 +80,7 @@ export default async function dreamland(ctx) {
   H.lamp(2.7, 1.6, -1.5, 0.8, 7);
   // the bed that becomes the time machine (built for a taller figure: scaled to his size)
   const BS = 0.6, bedNode = K.makeBed(H, { machine: true, seed: 5600, quilt: '#5f6fb8', quilt2: '#f3cf6a', wood: '#8a5a3e', ppu: 70 }); bedNode.scale.setScalar(BS);
-  const bed = popup(null, null, { node: bedNode, height: 2.2, x: -0.6, z: 1.6, yaw: 0, level: true });
+  const bed = popup(null, null, { node: bedNode, height: 2.2, scale: BS, x: -0.6, z: 1.6, yaw: 0, level: true });
   const BU = bedNode.userData;
   const photo = card(H, photoArt({ w: 0.3, h: 0.36 }), { ppu: 260 });
 
