@@ -47,7 +47,7 @@ def ts(t):
     return f'{h}:{m:02d}:{s:05.2f}'
 
 # every line sits at the same place, a little below the lower third (tools/font_preview.py uses the same numbers)
-EN_Y, CN_Y, EN_SIZE, CN_SIZE = 860, 936, 84, 72
+EN_Y, CN_Y, EN_SIZE, CN_SIZE = 856, 944, 84, 88
 head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920
