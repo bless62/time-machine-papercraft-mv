@@ -8,7 +8,7 @@ closing in on his bed, a plain dissolve where night turns into dawn in one shot)
 
     python tools/film_render.py render --procs 2 --tabs 2            # every section -> out/film/segs/seg_<f0>_<inst>.mp4
     python tools/film_render.py render --procs 2 --tabs 1 --limit 48 --only dawn    # a quick benchmark
-    python tools/film_render.py assemble --ass out/lyrics.ass --fonts fonts         # -> out/film/time_machine_1080.mp4, _720.mp4
+    python tools/film_render.py assemble --ass out/lyrics.ass --fonts fonts         # -> out/film/time_machine_1080.mp4 (+ _720.mp4 with --also-720)
 """
 import argparse, glob, json, os, shutil, subprocess, sys, time
 
@@ -106,6 +106,7 @@ def assemble(a):
             '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f1080]
     t0 = time.time(); subprocess.run(cmd, check=True)
     print(f'wrote {f1080} ({frames_of(f1080)} frames, {time.time() - t0:.0f} s)', flush=True)
+    if not a.also_720: return   # the film is delivered whole in 1080p; a 720p copy only on request (--also-720)
     v720 = (['-c:v', 'h264_nvenc', '-preset', 'p7', '-tune', 'hq', '-rc', 'vbr', '-cq', '27', '-b:v', '0', '-maxrate', '6M', '-bufsize', '12M', '-profile:v', 'high']
             if a.encoder == 'nvenc' else ['-c:v', 'libx264', '-preset', 'medium', '-crf', '25'])
     subprocess.run([FF, '-nostdin', '-y', '-v', 'error', '-i', f1080, '-vf', 'scale=1280:720:flags=lanczos', *v720, '-pix_fmt', 'yuv420p',
@@ -121,6 +122,6 @@ if __name__ == '__main__':
     r.add_argument('--query', default=''); r.add_argument('--keep', action='store_true'); r.add_argument('--flags', default='')
     s = sp.add_parser('assemble'); s.add_argument('--segdir', default='out/film/segs'); s.add_argument('--out', default='out/film')
     s.add_argument('--ass', default=''); s.add_argument('--fonts', default=''); s.add_argument('--crf', type=int, default=17); s.add_argument('--preset', default='medium')
-    s.add_argument('--encoder', default='nvenc', help="nvenc (the GPU's H.264 encoder) | x264 (CPU)")
+    s.add_argument('--encoder', default='nvenc', help="nvenc (the GPU's H.264 encoder) | x264 (CPU)"); s.add_argument('--also-720', action='store_true')
     a = ap.parse_args()
     sys.exit(render(a) if a.cmd == 'render' else assemble(a))
