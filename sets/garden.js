@@ -230,8 +230,9 @@ export default async function garden(ctx) {
     // she gets up, opens the umbrella and walks away through the gate; he stays on the swing with the ring
     { t0: 104.4, t1: 107.58, a: { tgt: [0, 1.4, -1.2], az: 5, pitch: 9, dist: 10.5 }, b: { tgt: [0, 1.4, -1.8], az: 3, pitch: 8, dist: 9.6 }, ease: 'sine', focus: (T) => (T < 106 ? [0.2, 1.3, 1.5] : [-0.4, 1.1, 1.55]), lens: { focusBand: 0.5, ramp: 0.38, maxBlur: 11 } },
     // 19 he runs after her; the flats fall away from him one after another; the gate goes down in front of him
-    { t0: 107.58, t1: 110.9, path: () => ({ tgt: [me.x, 1.3, me.z - 3.4], az: 8, pitch: 24, dist: 9 }), ease: 'lin', focus: meAt(1.2), lens: { focusBand: 0.48, ramp: 0.38, maxBlur: 11 } },
-    { t0: 110.9, t1: 113.4, path: (e) => ({ tgt: [me.x, lerp(1.3, 0.9, e), me.z], az: lerp(8, 152, e), pitch: lerp(24, 14, e), dist: lerp(9, 5.6, e) }), ease: 'inout', focus: meAt(1.0), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
+    { t0: 107.58, t1: 110.9, path: () => ({ tgt: [me.x, 1.3, me.z - 3.4], az: 8, pitch: 33, dist: 10.5 }), ease: 'lin',   // high enough to look over the gazebo roof as they leave it
+      focus: meAt(1.2), lens: { focusBand: 0.48, ramp: 0.38, maxBlur: 11 } },
+    { t0: 110.9, t1: 113.4, path: (e) => ({ tgt: [me.x, lerp(1.3, 0.9, e), me.z], az: lerp(8, 152, e), pitch: lerp(33, 14, e), dist: lerp(10.5, 5.6, e) }), ease: 'inout', focus: meAt(1.0), lens: { focusBand: 0.44, ramp: 0.34, maxBlur: 12 } },
     // 20 the puddle at his side: the two of them still on the swing in the sun; his hand; the ripples
     { t0: 113.4, t1: 117.0, a: { tgt: [0.45, 0.45, -4.85], az: 152, pitch: 32, dist: 4.4 }, b: { tgt: [0.5, 0.4, -4.8], az: 140, pitch: 26, dist: 4.8 }, ease: 'sine', focus: [PUDDLE[0] - 0.2, 0.2, PUDDLE[1]], lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
     { t0: 117.0, t1: 119.32, path: (e) => ({ tgt: [me.x, 1.3, me.z], az: lerp(140, 110, e), pitch: lerp(16, 22, e), dist: lerp(6.5, 10, e) }), ease: 'inout', focus: meAt(1.2), lens: { focusBand: 0.46, ramp: 0.36, maxBlur: 12 } },
