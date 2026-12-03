@@ -48,7 +48,7 @@ def ts(t):
     return f'{h}:{m:02d}:{s:05.2f}'
 
 # every line sits at the same place, a little below the lower third (tools/font_preview.py uses the same numbers)
-EN_Y, CN_Y, EN_SIZE, CN_SIZE = 882, 970, 88, 75   # the brush kaishu sits small in its em square: 80 sits beside the English (the size chosen)
+EN_Y, CN_Y, EN_SIZE, CN_SIZE = 882, 970, 88, 74   # the brush kaishu sits small in its em square: 80 sits beside the English (the size chosen)
 head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920
